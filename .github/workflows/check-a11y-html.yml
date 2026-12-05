@@ -1,0 +1,14 @@
+name: Check HTML and accessibility invariants
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check-a11y-html:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check HTML, accessibility, high-contrast/forced-colors, and llms.txt links
+        run: python3 .github/scripts/check_a11y_html.py
