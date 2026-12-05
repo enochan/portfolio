@@ -599,12 +599,27 @@ footer{text-align:center;padding-block:1.5rem 3rem;padding-inline:0;color:var(--
  });
  applyFilter();
 
+ var eventTypes={talk:true,write:true,career:true};
+ function nonEmpty(v){return typeof v==='string'&&v.trim().length>0}
+ function validDate(s){
+  if(typeof s!=='string')return false;
+  var m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!m)return false;
+  var y=+m[1],mo=+m[2],da=+m[3],dt=new Date(Date.UTC(y,mo-1,da));
+  return dt.getUTCFullYear()===y&&dt.getUTCMonth()===mo-1&&dt.getUTCDate()===da;
+ }
+ function validUrl(u){
+  if(typeof u!=='string')return false;
+  try{var p=new URL(u);return p.protocol==='https:'||p.protocol==='http:'}catch(e){return false}
+ }
+
  fetch('events.json',{cache:'no-cache'})
   .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
   .then(function(data){
    if(!Array.isArray(data))throw new Error('トップレベルが配列ではありません');
    data.forEach(function(d){
-    if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d.date||'')||!d.title||!d.type||!d.label){console.error('events.json の項目に date（YYYY-MM-DD）、type、label、title のいずれかがありません',d);return}
+    if(!d||!validDate(d.date)||!eventTypes[d.type]||!nonEmpty(d.label)||!nonEmpty(d.title)){console.error('events.json の項目に有効な date（YYYY-MM-DD）、type（talk/write/career）、label、title がありません',d);return}
+    if(d.url!=null&&!validUrl(d.url)){console.error('events.json の url は http:// または https:// で指定してください',d);return}
     var li=buildItem(d);
     if(today&&d.date>today)toPlan(li);else insertSorted(yearList(d.date.slice(0,4)),li,false);
    });
@@ -661,8 +676,9 @@ footer{text-align:center;padding-block:1.5rem 3rem;padding-inline:0;color:var(--
   .then(function(data){
    if(!Array.isArray(data))throw new Error('トップレベルが配列ではありません');
    data.forEach(function(d){
-    if(!d||!d.type||!d.title||!workLabel[d.type]){console.error('works.json の項目に type か title がありません',d);return}
-    if(d.type==='patent'&&!d.number){console.error('works.json の特許に番号がありません',d);return}
+    if(!d||!workLabel[d.type]||!nonEmpty(d.title)){console.error('works.json の項目に有効な type か title がありません',d);return}
+    if(d.type==='patent'){if(!nonEmpty(d.number)){console.error('works.json の特許に番号がありません',d);return}}
+    else if(!/^\d{4}$/.test(String(d.year||''))){console.error('works.json の項目に4桁の year がありません',d);return}
     worksList.appendChild(buildWork(d));
    });
    worksLoaded=true;
