@@ -68,15 +68,10 @@ header nav ul{display:flex;gap:0.375rem;list-style:none;margin:0;padding:0;flex-
 header nav a{display:inline-block;padding-block:.35em;padding-inline:1em;border-radius:62.4375rem;background:var(--card);color:var(--fg);text-decoration:none;font-size:0.9375rem;box-shadow:0 1px 0 var(--nav-shadow)}
 header nav a:hover{background:var(--mint)}
 /* hero (C) */
-.hero{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:2rem;padding-block:2.5rem 4rem;padding-inline:0}
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:end;gap:3.5rem;padding-block:3.5rem 4rem;padding-inline:0}
 .eyebrow{display:inline-block;background:var(--lav);padding-block:.2em;padding-inline:.9em;border-radius:62.4375rem;font-size:0.875rem;font-weight:500;margin:0}
-.hero h1{font-size:clamp(2.5rem,6vw,4rem);line-height:1.3;margin-block:.3em .2em;margin-inline:0;font-weight:700;word-break:auto-phrase}
-.hero .role{font-size:1rem;color:var(--sub);margin-block:0 1.4em;margin-inline:0}
-.hero .msg{font-size:clamp(1.25rem,2.4vw,1.625rem);font-weight:700;line-height:1.7;margin-block:0 .8em;margin-inline:0;word-break:auto-phrase}
-.hero .msg em{font-style:normal;background:linear-gradient(transparent 60%,var(--peach) 60%)}
-.hero{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:end;gap:3.5rem;padding-block:3.5rem 4rem;padding-inline:0}
-.hero .who h1{margin-block-end:.15em}
-.hero .who .role{margin:0;line-height:1.8}
+.hero h1{font-size:clamp(2.5rem,6vw,4rem);line-height:1.3;margin-block:.3em .15em;margin-inline:0;font-weight:700;word-break:auto-phrase}
+.hero .role{font-size:1rem;color:var(--sub);margin:0;line-height:1.8}
 .hero .aim{border-inline-start:4px solid var(--peach);padding-inline-start:1.75rem}
 .hero .aim .vision{margin-block:0 .7em;margin-inline:0;font-size:clamp(1.5rem,2.9vw,2.125rem);font-weight:700;line-height:1.6;word-break:auto-phrase}
 .hero .aim .vision em{font-style:normal;background:linear-gradient(transparent 62%,var(--mint) 62%)}
@@ -146,7 +141,6 @@ ol.tl li.plan::before{background:var(--bg);box-shadow:inset 0 0 0 0.25rem var(--
 .theme{font:inherit;font-size:0.9375rem;font-weight:700;min-block-size:2.75rem;min-inline-size:2.75rem;padding-block:0;padding-inline:1rem;border-radius:62.4375rem;border:2px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
 .theme:hover{border-color:var(--teal)}
 :root[data-theme="light"]{color-scheme:light}
-:root[data-theme="dark"]{color-scheme:dark}
 .works{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0.875rem}
 .meta .when{font-weight:700;color:var(--fg)}
 li[data-type="paper"]{--c:var(--write);--cb:var(--write-bg);--cf:var(--write-fg)}
@@ -218,7 +212,7 @@ footer{text-align:center;padding-block:1.5rem 3rem;padding-inline:0;color:var(--
   --on-fg:#1f1b18;--tl-line:#5e5246;--shadow:rgba(0,0,0,.3);--nav-shadow:rgba(0,0,0,.4);--invalid-bg:#3a2620}
 }
 /* 暗い表示に固定したとき（OS がライトでも同じ変数） */
-:root[data-theme="dark"]{--bg:#1f1b18;--fg:#f3ece4;--sub:#c8bdb0;--peach:#56352a;--mint:#21423a;--lav:#353050;--accent:#ff9d7a;--teal:#6fd4bd;--card:#2a2521;--line:#9a8468;
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1f1b18;--fg:#f3ece4;--sub:#c8bdb0;--peach:#56352a;--mint:#21423a;--lav:#353050;--accent:#ff9d7a;--teal:#6fd4bd;--card:#2a2521;--line:#9a8468;
   --talk:#ff8a5c;--talk-bg:#4a2b1f;--talk-fg:#ffc6ad;
   --write:#4fc7a5;--write-bg:#173f35;--write-fg:#aaeedb;
   --career:#a69cff;--career-bg:#332e5a;--career-fg:#d4ceff;
@@ -237,7 +231,7 @@ footer{text-align:center;padding-block:1.5rem 3rem;padding-inline:0;color:var(--
  :focus-visible{outline-width:4px}
  header nav a,.links a,.layers li,.ev,.role-box,.notice,.contact form,.status.done,.status.error{border:2px solid var(--line)}
  .choice,.theme,.reset,.field input,.field textarea{border-width:3px}
- .badge,.eyebrow{border:1.5px solid currentColor}
+ .badge,.tag,.eyebrow{border:1.5px solid currentColor}
  .badge.plan{box-shadow:none;border:2px solid var(--c)}
  .layers .n{box-shadow:inset 0 0 0 2px var(--fg)}
  ol.tl{border-inline-start-style:solid}
@@ -258,7 +252,7 @@ footer{text-align:center;padding-block:1.5rem 3rem;padding-inline:0;color:var(--
   --career:#b5adff;--career-bg:#29244c;--career-fg:#e2ddff;
   --on-fg:#14110f;--invalid-bg:#2e1c16}
  :focus-visible{outline:3px solid Highlight}
- header nav a,.to-contact a,.layers li,.ev,.role-box,.notice,.layers .n,.badge,.eyebrow,.theme,.choice,.reset,.contact form,.status.done,.status.error,.submit{border:1px solid CanvasText}
+ header nav a,.to-contact a,.layers li,.ev,.role-box,.notice,.layers .n,.badge,.tag,.eyebrow,.theme,.choice,.reset,.contact form,.status.done,.status.error,.submit{border:1px solid CanvasText}
  .choice:has(:checked){forced-color-adjust:none;background:SelectedItem;border-color:SelectedItem;color:SelectedItemText}
  .choice:has(:focus-visible){outline:3px solid Highlight}
  .sw{forced-color-adjust:none;background:ButtonText!important;box-shadow:none}
@@ -599,12 +593,27 @@ footer{text-align:center;padding-block:1.5rem 3rem;padding-inline:0;color:var(--
  });
  applyFilter();
 
+ var eventTypes={talk:true,write:true,career:true};
+ function nonEmpty(v){return typeof v==='string'&&v.trim().length>0}
+ function validDate(s){
+  if(typeof s!=='string')return false;
+  var m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!m)return false;
+  var y=+m[1],mo=+m[2],da=+m[3],dt=new Date(Date.UTC(y,mo-1,da));
+  return dt.getUTCFullYear()===y&&dt.getUTCMonth()===mo-1&&dt.getUTCDate()===da;
+ }
+ function validUrl(u){
+  if(typeof u!=='string')return false;
+  try{var p=new URL(u);return p.protocol==='https:'||p.protocol==='http:'}catch(e){return false}
+ }
+
  fetch('events.json',{cache:'no-cache'})
   .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
   .then(function(data){
    if(!Array.isArray(data))throw new Error('トップレベルが配列ではありません');
    data.forEach(function(d){
-    if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d.date||'')||!d.title||!d.type||!d.label){console.error('events.json の項目に date（YYYY-MM-DD）、type、label、title のいずれかがありません',d);return}
+    if(!d||!validDate(d.date)||!eventTypes[d.type]||!nonEmpty(d.label)||!nonEmpty(d.title)){console.error('events.json の項目に有効な date（YYYY-MM-DD）、type（talk/write/career）、label、title がありません',d);return}
+    if(d.url!=null&&!validUrl(d.url)){console.error('events.json の url は http:// または https:// で指定してください',d);return}
     var li=buildItem(d);
     if(today&&d.date>today)toPlan(li);else insertSorted(yearList(d.date.slice(0,4)),li,false);
    });
@@ -661,8 +670,9 @@ footer{text-align:center;padding-block:1.5rem 3rem;padding-inline:0;color:var(--
   .then(function(data){
    if(!Array.isArray(data))throw new Error('トップレベルが配列ではありません');
    data.forEach(function(d){
-    if(!d||!d.type||!d.title||!workLabel[d.type]){console.error('works.json の項目に type か title がありません',d);return}
-    if(d.type==='patent'&&!d.number){console.error('works.json の特許に番号がありません',d);return}
+    if(!d||!workLabel[d.type]||!nonEmpty(d.title)){console.error('works.json の項目に有効な type か title がありません',d);return}
+    if(d.type==='patent'){if(!nonEmpty(d.number)){console.error('works.json の特許に番号がありません',d);return}}
+    else if(!/^\d{4}$/.test(String(d.year||''))){console.error('works.json の項目に4桁の year がありません',d);return}
     worksList.appendChild(buildWork(d));
    });
    worksLoaded=true;
