@@ -8,6 +8,8 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
+from _html_css import extract_style_and_rest, iter_css_rules
+
 VOID_ELEMENTS = {
     "area",
     "base",
@@ -101,24 +103,14 @@ class AuditParser(HTMLParser):
             self._time_buf.append(data)
 
 
-def extract_media_block(css: str, media_query: str) -> str:
-    pattern = re.compile(r"@media\s*" + re.escape(media_query) + r"\s*\{")
-    blocks: list[str] = []
-    for m in pattern.finditer(css):
-        i = m.end()
-        depth = 1
-        while i < len(css) and depth > 0:
-            if css[i] == "{":
-                depth += 1
-            elif css[i] == "}":
-                depth -= 1
-            i += 1
-        blocks.append(css[m.end() : i - 1])
-    return "\n".join(blocks)
-
-
-def has_border_rule_for_class(media_css: str, cls: str) -> bool:
-    for sel, body in re.findall(r"([^{}]+)\{([^{}]+)\}", media_css):
+def has_border_rule_for_class(
+    rules: list[tuple[str | None, str, str]],
+    media_header: str,
+    cls: str,
+) -> bool:
+    for at_header, sel, body in rules:
+        if at_header != media_header:
+            continue
         if re.search(rf"\.{re.escape(cls)}\b", sel) and re.search(r"\bborder\s*:", body):
             return True
     return False
@@ -194,20 +186,21 @@ def check_html_and_links(index_path: Path, llms_path: Path | None) -> list[str]:
         )
 
     # 7. Pill/badge classes used in HTML must have border rules in prefers-contrast:more & forced-colors:active
-    style_m = re.search(r"<style>(.*?)</style>", html, re.S)
-    if style_m:
-        css = re.sub(r"/\*.*?\*/", "", style_m.group(1), flags=re.S)
-        hc_css = extract_media_block(css, "(prefers-contrast:more)")
-        fc_css = extract_media_block(css, "(forced-colors:active)")
+    try:
+        raw_css, _ = extract_style_and_rest(html)
+    except ValueError:
+        raw_css = ""
+    if raw_css:
+        rules = iter_css_rules(raw_css)
         for cls in PILL_CLASSES:
             if cls not in parser.used_classes:
                 continue
-            if not has_border_rule_for_class(hc_css, cls):
+            if not has_border_rule_for_class(rules, "@media (prefers-contrast:more)", cls):
                 errors.append(
                     f"HTML で使用中の `.{cls}` に `@media (prefers-contrast:more)` の枠線（border）指定がありません。"
                     f"`@media (prefers-contrast:more)` の `.badge,.eyebrow` 等に `.{cls}` を追加してください。"
                 )
-            if not has_border_rule_for_class(fc_css, cls):
+            if not has_border_rule_for_class(rules, "@media (forced-colors:active)", cls):
                 errors.append(
                     f"HTML で使用中の `.{cls}` に `@media (forced-colors:active)` の枠線（border）指定がありません。"
                     f"`@media (forced-colors:active)` の CanvasText 枠線ルールに `.{cls}` を追加してください。"

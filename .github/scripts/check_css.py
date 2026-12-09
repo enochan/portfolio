@@ -8,55 +8,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-
-def strip_comments(css: str) -> str:
-    return re.sub(r"/\*.*?\*/", "", css, flags=re.S)
-
-
-def extract_style_and_rest(html: str) -> tuple[str, str]:
-    m = re.search(r"<style>(.*?)</style>", html, re.S)
-    if not m:
-        raise ValueError("index.html に <style> ブロックが見つかりません。")
-    return m.group(1), html[: m.start()] + html[m.end() :]
-
-
-def iter_css_rules(css: str) -> list[tuple[str | None, str, str]]:
-    """Return list of (at_rule_header_or_None, selector, declarations)."""
-    rules: list[tuple[str | None, str, str]] = []
-    i = 0
-    n = len(css)
-
-    def parse_block(text: str, at_header: str | None) -> None:
-        pos = 0
-        length = len(text)
-        while pos < length:
-            while pos < length and text[pos].isspace():
-                pos += 1
-            if pos >= length:
-                break
-            brace = text.find("{", pos)
-            if brace == -1:
-                break
-            header = re.sub(r"\s+", " ", text[pos:brace].strip())
-            depth = 1
-            j = brace + 1
-            while j < length and depth > 0:
-                if text[j] == "{":
-                    depth += 1
-                elif text[j] == "}":
-                    depth -= 1
-                j += 1
-            body = text[brace + 1 : j - 1]
-            if header.startswith("@media"):
-                parse_block(body, header)
-            elif header.startswith("@"):
-                pass
-            else:
-                rules.append((at_header, header, body.strip()))
-            pos = j
-
-    parse_block(css, None)
-    return rules
+from _html_css import extract_style_and_rest, iter_css_rules
 
 
 def collect_used_classes(non_style_html: str) -> set[str]:
@@ -94,8 +46,7 @@ def extract_custom_props(decls: str) -> dict[str, str]:
 def check_css(index_path: Path) -> list[str]:
     html = index_path.read_text(encoding="utf-8")
     raw_css, rest = extract_style_and_rest(html)
-    css = strip_comments(raw_css)
-    rules = iter_css_rules(css)
+    rules = iter_css_rules(raw_css)
     errors: list[str] = []
 
     # 1. Unused CSS classes
@@ -133,21 +84,20 @@ def check_css(index_path: Path) -> list[str]:
         props = extract_custom_props(decls)
         if not props:
             continue
-        norm_at = re.sub(r"\s*:\s*", ":", at_header) if at_header else None
-        if norm_at is None and selector == ':root[data-theme="dark"]':
+        if at_header is None and selector == ':root[data-theme="dark"]':
             dark_blocks[':root[data-theme="dark"]'] = props
-        elif norm_at == "@media (prefers-color-scheme:dark)" and selector == ':root:not([data-theme="light"])':
+        elif at_header == "@media (prefers-color-scheme:dark)" and selector == ':root:not([data-theme="light"])':
             dark_blocks['@media (prefers-color-scheme:dark) :root:not([data-theme="light"])'] = props
-        elif norm_at in {
+        elif at_header in {
             "@media (prefers-contrast:more)",
             "@media (forced-colors:active)",
         } and selector == ':root[data-theme="dark"]':
-            dark_hc_blocks[f"{norm_at} {selector}"] = props
-        elif norm_at in {
+            dark_hc_blocks[f"{at_header} {selector}"] = props
+        elif at_header in {
             "@media (prefers-color-scheme:dark) and (prefers-contrast:more)",
             "@media (forced-colors:active) and (prefers-color-scheme:dark)",
         } and selector == ':root:not([data-theme="light"])':
-            dark_hc_blocks[f"{norm_at} {selector}"] = props
+            dark_hc_blocks[f"{at_header} {selector}"] = props
 
     def verify_parity(label: str, blocks: dict[str, dict[str, str]]) -> None:
         if len(blocks) < 2:
