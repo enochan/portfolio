@@ -14,6 +14,7 @@
 | `events.json` | タイムラインに追加する項目（予定を含む）のデータ。ページが読み込み時に取得して表示します |
 | `works.json` | 研究業績（論文・特許・受賞・書籍）。題名を確認できたものだけを書きます |
 | `favicon.ico` / `apple-touch-icon.png` | ファビコン（ブラウザのタブ用、16・32・48px）と、スマホのホーム画面用アイコン（180px）。どちらも「みんなのアクセス」のロゴの Q! のマーク（文字なし）から作成 |
+| `manazashi/` | iPhoneアプリ「まなざし」の紹介ページとプライバシーポリシー。Googleのログイン画面からリンクしているため、URLを変えないこと。原本は `enochan/meta-glass-poc1` の `site/manazashi/` |
 | `.nojekyll` | GitHub Pages で Jekyll の処理を無効にするための空ファイル |
 | `llms.txt` | AI エージェント向けの案内（[llmstxt.org](https://llmstxt.org/) の形式）。人物の要約、主な活動、連絡方法、リンクを Markdown で書いています。公開URLは https://enochan.github.io/portfolio/llms.txt |
 
