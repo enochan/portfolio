@@ -245,9 +245,9 @@ def validate_site(data: object, works: object, errors: list[str]) -> None:
             if not isinstance(link, dict) or not is_non_empty_str(link.get("label")) or not is_valid_http_url(link.get("url")):
                 errors.append(f"data/site.json: links[{idx}] に label と URL が必要です。")
     themes = data.get("themes")
-    expected_themes = ["アクセシビリティ", "AI", "障害福祉", "読書・勉強"]
+    expected_themes = ["アクセシビリティ", "AI", "障害福祉", "読書・勉強", "公衆衛生", "品質マネジメント", "手話", "支援"]
     if themes != expected_themes:
-        errors.append("data/site.json: themes は アクセシビリティ、AI、障害福祉、読書・勉強 の順にしてください。")
+        errors.append("data/site.json: themes は アクセシビリティ、AI、障害福祉、読書・勉強、公衆衛生、品質マネジメント、手話、支援 の順にしてください。")
     hero_links = data.get("heroLinks")
     if not isinstance(hero_links, list) or not hero_links:
         errors.append("data/site.json: heroLinks が空です。")
