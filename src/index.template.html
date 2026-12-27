@@ -76,6 +76,7 @@ header nav a:hover{background:var(--mint)}
 .hero .msg em{font-style:normal;background:linear-gradient(transparent 60%,var(--peach) 60%)}
 .hero{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:end;gap:3.5rem;padding-block:3.5rem 4rem;padding-inline:0}
 .hero .who h1{margin-block-end:.15em}
+.hero .who .photo{display:block;inline-size:7.5rem;block-size:7.5rem;object-fit:cover;border-radius:50%;margin-block:0 1rem;margin-inline:0}
 .hero .who .role{margin:0;line-height:1.8}
 .hero .aim{border-inline-start:4px solid var(--peach);padding-inline-start:1.75rem}
 .hero .aim .vision{margin-block:0 .7em;margin-inline:0;font-size:clamp(1.5rem,2.9vw,2.125rem);font-weight:700;line-height:1.6;word-break:auto-phrase}
@@ -299,7 +300,7 @@ footer{text-align:center;padding-block:1.5rem 3rem;padding-inline:0;color:var(--
  <div class="wrap">
   <div class="hero">
    <div class="who">
-    <p class="eyebrow">{{EYEBROW}}</p>
+{{PHOTO}}    <p class="eyebrow">{{EYEBROW}}</p>
     <h1>{{NAME}}</h1>
     <p class="role">{{ROLE}}</p>
    </div>

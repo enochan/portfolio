@@ -150,11 +150,27 @@ const events = readJson("events.json");
 const works = readJson("works.json");
 const template = fs.readFileSync(path.join(root, "src/index.template.html"), "utf8");
 
+function photoHtml(site) {
+  const photo = site.photo;
+  if (!photo || typeof photo !== "object") return "";
+  const src = typeof photo.src === "string" ? photo.src.trim() : "";
+  const alt = typeof photo.alt === "string" ? photo.alt.trim() : "";
+  if (!src) return "";
+  if (!alt) throw new Error("data/site.json: 顔写真を出すときは alt が必要です。");
+  if (!/^[A-Za-z0-9._-]+\.(jpg|jpeg|png|webp)$/i.test(src)) {
+    throw new Error("data/site.json: photo.src は public/ 内の画像ファイル名にしてください。");
+  }
+  const file = path.join(root, "public", src);
+  if (!fs.existsSync(file)) throw new Error("顔写真のファイルがありません: public/" + src);
+  return `    <img class="photo" src="${esc(src)}" alt="${esc(alt)}" width="120" height="120">\n`;
+}
+
 const html = fill(template, {
   TITLE: esc(site.title),
   DESCRIPTION: esc(site.description),
   SITE_URL: esc(site.siteUrl),
   NAME: esc(site.name),
+  PHOTO: photoHtml(site),
   EYEBROW: esc(site.eyebrow),
   ROLE: site.roleLines.map(esc).join("<br>"),
   VISION_LEAD: esc(site.visionLead),
@@ -191,5 +207,7 @@ for (const name of ["favicon.ico", "apple-touch-icon.png", "events.json", "works
   fs.copyFileSync(path.join(root, name), path.join(dist, name));
 }
 fs.copyFileSync(path.join(root, "public/_headers"), path.join(dist, "_headers"));
+const photoSrc = site.photo && typeof site.photo.src === "string" ? site.photo.src.trim() : "";
+if (photoSrc) fs.copyFileSync(path.join(root, "public", photoSrc), path.join(dist, photoSrc));
 
 console.log("built dist/");

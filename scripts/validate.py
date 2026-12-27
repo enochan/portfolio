@@ -41,6 +41,17 @@ PUBLIC_FILES = {
 }
 
 SITE_URL = "https://denomoto.ai/"
+PHOTO_NAME = re.compile(r"^[A-Za-z0-9._-]+\.(jpg|jpeg|png|webp)$", re.IGNORECASE)
+
+
+def photo_src(site: object) -> str:
+    if not isinstance(site, dict):
+        return ""
+    photo = site.get("photo")
+    if not isinstance(photo, dict):
+        return ""
+    src = photo.get("src")
+    return src.strip() if isinstance(src, str) else ""
 
 
 def is_non_empty_str(value: object) -> bool:
@@ -168,6 +179,27 @@ def validate_site(data: object, works: object, errors: list[str]) -> None:
         return
     if data.get("siteUrl") != SITE_URL:
         errors.append(f"data/site.json: siteUrl は {SITE_URL} にしてください。")
+    photo = data.get("photo")
+    if photo is None:
+        pass
+    elif not isinstance(photo, dict):
+        errors.append("data/site.json: photo は src と alt を持つオブジェクトにしてください。")
+    else:
+        unknown = sorted(set(photo) - {"src", "alt"})
+        if unknown:
+            errors.append(f"data/site.json: photo に未定義のキー {unknown} があります。")
+        src = photo.get("src", "")
+        alt = photo.get("alt", "")
+        if src in ("", None) and alt in ("", None):
+            pass
+        elif not isinstance(src, str) or not src.strip():
+            errors.append("data/site.json: 顔写真を出すときは photo.src にファイル名を書いてください。")
+        elif not PHOTO_NAME.fullmatch(src.strip()):
+            errors.append("data/site.json: photo.src は public/ 内の jpg / jpeg / png / webp のファイル名にしてください。")
+        elif not is_non_empty_str(alt):
+            errors.append("data/site.json: 顔写真を出すときは photo.alt に代替テキストを書いてください。")
+        elif not (ROOT / "public" / src.strip()).is_file():
+            errors.append(f"data/site.json: 顔写真のファイルがありません: public/{src.strip()}")
     for key in (
         "title",
         "description",
@@ -233,8 +265,12 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         errors.append("dist/: 先に npm run build を実行してください。")
         return
     names = {path.name for path in DIST.iterdir() if path.is_file()}
-    extra = sorted(names - PUBLIC_FILES)
-    missing = sorted(PUBLIC_FILES - names)
+    allowed = set(PUBLIC_FILES)
+    src = photo_src(site)
+    if src:
+        allowed.add(src)
+    extra = sorted(names - allowed)
+    missing = sorted(allowed - names)
     if extra:
         errors.append(f"dist/: 公開しないファイルがあります: {extra}")
     if missing:
@@ -263,6 +299,15 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
                 errors.append(f"dist/index.html: 業績の題名がありません: {item['title']}")
     if isinstance(site, dict) and is_non_empty_str(site.get("name")) and site["name"] not in html:
         errors.append("dist/index.html: 名前がありません。")
+    src = photo_src(site)
+    if src:
+        if f'src="{src}"' not in html or 'class="photo"' not in html:
+            errors.append("dist/index.html: 設定した顔写真が出ていません。")
+        alt = site.get("photo", {}).get("alt", "") if isinstance(site, dict) else ""
+        if is_non_empty_str(alt) and f'alt="{alt}"' not in html:
+            errors.append("dist/index.html: 顔写真の代替テキストがありません。")
+    elif 'class="photo"' in html or "<img" in html:
+        errors.append("dist/index.html: 写真が未設定なのに画像が出ています。")
 
 
 def main() -> int:
