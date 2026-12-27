@@ -1,0 +1,75 @@
+{
+  "siteUrl": "https://denomoto.ai/",
+  "title": "榎本大貴 | ポートフォリオ",
+  "description": "株式会社LITALICO 執行役員／LITALICO研究所 所長／AI統括部長、任意団体「みんなのアクセス」代表 榎本大貴のポートフォリオ。誰もがアクセシビリティを身近に感じ、実践したくなる社会を目指す。",
+  "name": "榎本大貴",
+  "eyebrow": "アクセシビリティ × 障害 × AI",
+  "roleLines": [
+    "株式会社LITALICO",
+    "執行役員／LITALICO研究所 所長／AI統括部長",
+    "任意団体「みんなのアクセス」代表"
+  ],
+  "visionLead": "誰もがアクセシビリティを身近に感じ、",
+  "visionRest": "実践したくなる社会を目指す",
+  "definition": "必要とする人にちゃんと届くようにすること",
+  "career": "発達支援の現場から入り、研究所の設立、サービス品質のマネジメントを経て、いまは全社の生成AI活用と研究開発に取り組んでいます。",
+  "layers": [
+    {
+      "title": "非支援業務を減らす",
+      "body": "LITALICOワークスでは AI議事録ツール Notta の活用で、記録にかかる時間が60〜70%減りました。"
+    },
+    {
+      "title": "支援の質を高める",
+      "body": "ロジックモデルで、支援の質を定義・測定・改善します。"
+    },
+    {
+      "title": "社会側の障害を減らす",
+      "body": "「みんなのアクセス」で、アクセシビリティを身近にする活動をしています。"
+    }
+  ],
+  "currentRoleTitle": "執行役員／LITALICO研究所 所長／AI統括部長",
+  "currentRoleItems": [
+    "任意団体「みんなのアクセス」代表",
+    "修士（学際情報学）東京大学大学院 学際情報学府"
+  ],
+  "links": [
+    {"label": "note", "url": "https://note.com/enomotod"},
+    {"label": "Zenn", "url": "https://zenn.dev/enochan"},
+    {"label": "Speaker Deck", "url": "https://speakerdeck.com/enochan"},
+    {"label": "researchmap", "url": "https://researchmap.jp/denomoto"},
+    {"label": "LITALICO研究所", "url": "https://litalico.co.jp/about/lab/"},
+    {"label": "みんなのアクセス（YouTube）", "url": "https://youtube.com/@everyonesaccesscollective"}
+  ],
+  "presentationsUrl": "https://researchmap.jp/denomoto/presentations",
+  "researchmapUrl": "https://researchmap.jp/denomoto",
+  "worksIntro": "全一覧と書誌は researchmap が正本です。特許は researchmap に登録されているもののうち、題名を確認できた4件です。",
+  "education": [
+    "2017–2019 東京大学大学院 情報学環・学際情報学府 修士（学際情報学）",
+    "2008–2012 北海道大学 農学部 応用生命科学科"
+  ],
+  "societies": "日本認知・行動療法学会、日本自閉症スペクトラム学会、日本行動分析学会、日本児童青年精神医学会。",
+  "practice": [
+    "ページの先頭から「本文へスキップ」で、本文へ直接移動できます。",
+    "活動の種類は、色だけでなくバッジの文字でも示しています。",
+    "端末の「動きを減らす」設定に従い、アニメーションを止めます。"
+  ],
+  "practiceOutside": "note、Zenn、YouTube、researchmap の先は、このサイトの範囲外です。",
+  "llms": {
+    "summary": "株式会社LITALICO 執行役員／LITALICO研究所 所長／AI統括部長、任意団体「みんなのアクセス」代表。誰もがアクセシビリティを身近に感じ、実践したくなる社会を目指しています。",
+    "intro": "アクセシビリティとは「必要とする人にちゃんと届くようにすること」だと考えています。発達支援の現場から入り、研究所の設立、サービス品質のマネジメントを経て、いまは全社の生成AI活用と研究開発に取り組んでいます。修士（学際情報学）東京大学大学院 学際情報学府。",
+    "talks": "登壇・講座：障害福祉や就労支援の現場での生成AI活用などをテーマに、学会のシンポジウム、大学のゲスト講義、ウェビナーなどで話しています。",
+    "writes": "執筆・インタビュー：note と Zenn で執筆しています。「LITALICO｜Technology」「LITALICOストーリーズ」でインタビューを受けています。",
+    "researchLead": "全一覧と書誌は [researchmap](https://researchmap.jp/denomoto) が正本です。学会発表の全件はこのサイトには複製していません。",
+    "patents": "特許は researchmap に登録されているもののうち、題名を確認できた4件です。",
+    "worksNote": "題名と著者、掲載先は `works.json` にあります。",
+    "education": "学歴：2017–2019 東京大学大学院 情報学環・学際情報学府 修士（学際情報学）。2008–2012 北海道大学 農学部 応用生命科学科。",
+    "societies": "所属学会：日本認知・行動療法学会、日本自閉症スペクトラム学会、日本行動分析学会、日本児童青年精神医学会。",
+    "contactLead": "連絡はこのフォームから送ってください。",
+    "contactFields": "項目：お名前、メールアドレス、ご所属（任意）、お問い合わせ内容",
+    "contactRequest": "依頼の場合は、お問い合わせ内容に「用件」「希望日程」「形式（登壇／寄稿／取材など）」「連絡先」を書いてください。",
+    "contactReply": "返信は本人が行います。",
+    "contactFormSubmit": "送信内容は、外部サービスの FormSubmit を経由して届きます。",
+    "siteBlurb": "プロフィール、AI活用の3つのレイヤー、活動のタイムライン（登壇・講座、執筆・インタビュー、経歴）、研究業績",
+    "presentationsNote": "学会発表の一覧は [researchmap の発表ページ](https://researchmap.jp/denomoto/presentations)"
+  }
+}

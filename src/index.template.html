@@ -6,17 +6,17 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fffaf3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1f1b18" media="(prefers-color-scheme: dark)">
-<title>榎本大貴 | ポートフォリオ</title>
-<meta name="description" content="株式会社LITALICO 執行役員／LITALICO研究所 所長／AI統括部長、任意団体「みんなのアクセス」代表 榎本大貴のポートフォリオ。誰もがアクセシビリティを身近に感じ、実践したくなる社会を目指す。">
-<link rel="canonical" href="https://enochan.github.io/portfolio/">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<link rel="canonical" href="{{SITE_URL}}">
 <link rel="alternate" type="text/markdown" href="llms.txt" title="llms.txt">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta property="og:title" content="榎本大貴 | ポートフォリオ">
-<meta property="og:description" content="株式会社LITALICO 執行役員／LITALICO研究所 所長／AI統括部長、任意団体「みんなのアクセス」代表 榎本大貴のポートフォリオ。誰もがアクセシビリティを身近に感じ、実践したくなる社会を目指す。">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESCRIPTION}}">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://enochan.github.io/portfolio/">
-<meta property="og:site_name" content="榎本大貴">
+<meta property="og:url" content="{{SITE_URL}}">
+<meta property="og:site_name" content="{{NAME}}">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary">
 <script>
@@ -159,7 +159,6 @@ li[data-type="book"]{--c:var(--teal);--cb:var(--mint);--cf:var(--teal)}
 .facts ul{margin-block:0 .4em;margin-inline:0;padding-inline-start:1.2em}
 .facts p{margin:0}
 .practice{margin-block:0 1em;margin-inline:0;padding-inline-start:1.2em}
-.js .noscript-works{display:none}
 /* contact */
 .contact{max-inline-size:45rem}
 .contact p{margin-block:0 1em;margin-inline:0}
@@ -285,7 +284,7 @@ footer{text-align:center;padding-block:1.5rem 3rem;padding-inline:0;color:var(--
 </div>
 <header class="top">
  <div class="wrap">
-  <a class="logo" href="#main">榎本大貴</a>
+  <a class="logo" href="#main">{{NAME}}</a>
   <div class="head-tools"><button type="button" class="theme" id="theme">暗い表示にする</button><button type="button" class="theme" id="theme-reset" hidden>端末の設定に戻す</button><script>
 (function(){
  var t=document.documentElement.getAttribute('data-theme');
@@ -300,23 +299,21 @@ footer{text-align:center;padding-block:1.5rem 3rem;padding-inline:0;color:var(--
  <div class="wrap">
   <div class="hero">
    <div class="who">
-    <p class="eyebrow">アクセシビリティ × 障害 × AI</p>
-    <h1>榎本大貴</h1>
-    <p class="role">株式会社LITALICO<br>執行役員／LITALICO研究所 所長／AI統括部長<br>任意団体「みんなのアクセス」代表</p>
+    <p class="eyebrow">{{EYEBROW}}</p>
+    <h1>{{NAME}}</h1>
+    <p class="role">{{ROLE}}</p>
    </div>
    <div class="aim">
-    <p class="vision"><em>誰もがアクセシビリティを身近に感じ、</em>実践したくなる社会を目指す</p>
-    <p class="def">アクセシビリティとは、<q>必要とする人にちゃんと届くようにすること</q>だと考えます。</p>
-    <p class="career">発達支援の現場から入り、研究所の設立、サービス品質のマネジメントを経て、いまは全社の生成AI活用と研究開発に取り組んでいます。</p>
+    <p class="vision"><em>{{VISION_LEAD}}</em>{{VISION_REST}}</p>
+    <p class="def">アクセシビリティとは、<q>{{DEFINITION}}</q>だと考えます。</p>
+    <p class="career">{{CAREER}}</p>
    </div>
   </div>
 
   <section id="layers" aria-labelledby="h-ai" class="reveal">
    <h2 id="h-ai"><span class="dot" aria-hidden="true"></span>AI活用の3つのレイヤー</h2>
    <ol class="layers">
-    <li><span class="n" aria-hidden="true">1</span><h3>非支援業務を減らす</h3><p>LITALICOワークスでは AI議事録ツール Notta の活用で、記録にかかる時間が60〜70%減りました。</p></li>
-    <li><span class="n" aria-hidden="true">2</span><h3>支援の質を高める</h3><p>ロジックモデルで、支援の質を定義・測定・改善します。</p></li>
-    <li><span class="n" aria-hidden="true">3</span><h3>社会側の障害を減らす</h3><p>「みんなのアクセス」で、アクセシビリティを身近にする活動をしています。</p></li>
+{{LAYERS}}
    </ol>
   </section>
 
@@ -326,20 +323,14 @@ footer{text-align:center;padding-block:1.5rem 3rem;padding-inline:0;color:var(--
     <aside class="side" aria-labelledby="h-role">
      <div class="role-box">
       <h3 id="h-role">現在の役割</h3>
-      <p class="title">執行役員／LITALICO研究所 所長／AI統括部長</p>
+      <p class="title">{{CURRENT_ROLE_TITLE}}</p>
       <ul>
-       <li>任意団体「みんなのアクセス」代表</li>
-       <li>修士（学際情報学）東京大学大学院 学際情報学府</li>
+{{CURRENT_ROLE_ITEMS}}
       </ul>
      </div>
      <h3 class="lh" id="links" tabindex="-1">リンク</h3>
      <ul class="links" aria-labelledby="links">
-      <li><a href="https://note.com/enomotod">note</a></li>
-      <li><a href="https://zenn.dev/enochan">Zenn</a></li>
-      <li><a href="https://speakerdeck.com/enochan">Speaker Deck</a></li>
-      <li><a href="https://researchmap.jp/denomoto">researchmap</a></li>
-      <li><a href="https://litalico.co.jp/about/lab/">LITALICO研究所</a></li>
-      <li><a href="https://youtube.com/@everyonesaccesscollective">みんなのアクセス（YouTube）</a></li>
+{{LINKS}}
      </ul>
      <p class="to-contact"><a href="#contact">お問い合わせ</a></p>
     </aside>
@@ -355,7 +346,7 @@ footer{text-align:center;padding-block:1.5rem 3rem;padding-inline:0;color:var(--
       </div>
      </fieldset>
      <div id="count" class="live" aria-live="polite">
-      <p id="count-text">すべて：16件を表示しています</p>
+      <p id="count-text">すべて：{{EVENT_COUNT}}件を表示しています</p>
       <p id="tl-empty" class="empty" hidden>該当する活動はありません</p>
      </div>
      <p id="tl-reset-wrap" hidden><button type="button" class="reset" id="tl-reset">条件を戻す</button></p>
@@ -366,60 +357,15 @@ footer{text-align:center;padding-block:1.5rem 3rem;padding-inline:0;color:var(--
       <ol class="tl"></ol>
      </div>
 
-     <div class="year">
-      <h3>2026</h3>
-      <ol class="tl">
-       <li data-type="talk"><div class="ev"><div class="meta"><span class="badge">登壇</span><time datetime="2026-10-30">2026年10月30日</time></div><h4>障害福祉の現場での生成AI活用</h4><span class="w">明石市 サービス管理責任者・児童発達支援管理責任者向けAIレクチャー</span></div></li>
-       <li data-type="talk"><div class="ev"><div class="meta"><span class="badge">登壇</span><time datetime="2026-10-21">2026年10月21日</time></div><h4>測ること・評価することが、支援と人を変える</h4><span class="w">KEIO-RRI ELSI/RRI Meetup Vol.2（SHIBUYA QWS）</span></div></li>
-       <li data-type="write"><div class="ev"><div class="meta"><span class="badge">執筆</span><time datetime="2026-10-15">2026年10月15日</time><span>Zenn</span></div><h4><a href="https://zenn.dev/enochan/articles/exocortex-grokbot-update-2026-09">AIエージェントと共有する「外脳」の2026年9月アップデート——ManusからGrokBotへ</a></h4></div></li>
-       <li data-type="write"><div class="ev"><div class="meta"><span class="badge">執筆</span><time datetime="2026-10-06">2026年10月6日</time><span>note</span></div><h4><a href="https://note.com/enomotod/n/n73e9b3be4ab5">支援者は、生成AIに置き換わるのか。日本職業リハビリテーション学会シンポでの記録</a></h4></div></li>
-       <li data-type="write"><div class="ev"><div class="meta"><span class="badge">インタビュー</span><time datetime="2026-09-28">2026年9月28日</time><span>LITALICO｜Technology</span></div><h4><a href="https://note.com/litalico_tech/n/n8664813978c1">「テレパシー」から始まった。いまAIで、一人ひとりの「できる」を拡げる</a></h4></div></li>
-       <li data-type="talk"><div class="ev"><div class="meta"><span class="badge">登壇</span><time datetime="2026-09-19">2026年9月19日</time></div><h4>就労支援の現場での生成AI活用</h4><span class="w">日本職業リハビリテーション学会 第53回埼玉大会 シンポジウム</span></div></li>
-       <li data-type="talk"><div class="ev"><div class="meta"><span class="badge">登壇</span><time datetime="2026-08-19">2026年8月19日</time></div><h4>「データは人を自由にするか」での講演</h4><span class="w">Social Science Boot Camp 2026</span></div></li>
-       <li data-type="write"><div class="ev"><div class="meta"><span class="badge">インタビュー</span><time datetime="2026-08-19">2026年8月19日</time><span>LITALICOストーリーズ</span></div><h4><a href="https://litalico.co.jp/stories/detail/yxcezjylt">トークセッション：LITALICOワークスのDX・AI推進</a></h4></div></li>
-       <li data-type="talk"><div class="ev"><div class="meta"><span class="badge">講義</span><time datetime="2026-06-18">2026年6月18日</time></div><h4>AIと障害福祉におけるサービスデザイン</h4><span class="w">一橋大学 商学部「メディア・サービスデザイン」ゲスト講義</span></div></li>
-       <li data-type="talk"><div class="ev"><div class="meta"><span class="badge">ウェビナー</span><time datetime="2026-06-15">2026年6月15日</time></div><h4>児発・放デイ向け 生成AIとの付き合い方</h4><span class="w">LITALICO発達ナビ ウェビナー</span></div></li>
-      </ol>
-     </div>
-
-     <div class="year">
-      <h3>2025</h3>
-      <ol class="tl">
-       <li data-type="talk"><div class="ev"><div class="meta"><span class="badge">登壇</span><time datetime="2025-08-24">2025年8月24日</time></div><h4>実践・研究開発・品質マネジメント経験を通じた社会実装への貢献</h4><span class="w">日本認知・行動療法学会 第51回大会 自主企画シンポジウム</span></div></li>
-       <li data-type="talk"><div class="ev"><div class="meta"><span class="badge">登壇</span><time datetime="2025-04-23">2025年4月23日</time></div><h4>福祉分野におけるAI利活用の事例・未来予想</h4><span class="w">AI Leaders Connect #3</span></div></li>
-       <li data-type="talk"><div class="ev"><div class="meta"><span class="badge">登壇</span><time datetime="2025-03-06">2025年3月6日</time></div><h4>就労移行支援の実践からみた「適応」</h4><span class="w">日本発達心理学会 第36回大会</span></div></li>
-      </ol>
-     </div>
-
-     <div class="year">
-      <h3>2020</h3>
-      <ol class="tl">
-       <li data-type="career"><div class="ev"><div class="meta"><span class="badge">経歴</span><time datetime="2020-10">2020年10月</time></div><h4>執行役員に就任</h4><span class="w">2025年3月まで 執行役員CQO／LITALICO研究所 所長</span></div></li>
-      </ol>
-     </div>
-
-     <div class="year">
-      <h3>2017</h3>
-      <ol class="tl">
-       <li data-type="career"><div class="ev"><div class="meta"><span class="badge">経歴</span><time datetime="2017-03">2017年3月〜</time></div><h4>退職し、大学院で画像認識AIを研究</h4><span class="w">東京大学大学院で修士（学際情報学）を取得</span></div></li>
-      </ol>
-     </div>
-
-     <div class="year">
-      <h3>2012</h3>
-      <ol class="tl">
-       <li data-type="career"><div class="ev"><div class="meta"><span class="badge">経歴</span><time datetime="2012-04">2012年4月</time></div><h4>LITALICOに新卒入社</h4><span class="w">LITALICOジュニアの支援員、スーパーバイザー、教材・サービス開発のディレクター。LITALICO研究所と発達ナビの立ち上げに関わる</span></div></li>
-      </ol>
-     </div>
-     <p class="more">学会発表の一覧は <a href="https://researchmap.jp/denomoto/presentations">researchmap</a> にあります。</p>
+{{TIMELINE}}
+     <p class="more">学会発表の一覧は <a href="{{PRESENTATIONS_URL}}">researchmap</a> にあります。</p>
     </div>
    </div>
   </section>
 
   <section id="works" aria-labelledby="h-works" class="reveal">
    <h2 id="h-works"><span class="dot" aria-hidden="true"></span>研究業績</h2>
-   <p>全一覧と書誌は researchmap が正本です。特許は researchmap に登録されているもののうち、題名を確認できた4件です。</p>
-   <p class="noscript-works">一覧の表示には JavaScript を使っています。全一覧は <a href="https://researchmap.jp/denomoto">researchmap</a> にあります。</p>
+   <p>{{WORKS_INTRO}}</p>
    <fieldset class="filters" id="works-filters">
     <legend>表示する種類</legend>
     <div class="choices">
@@ -436,26 +382,25 @@ footer{text-align:center;padding-block:1.5rem 3rem;padding-inline:0;color:var(--
    </div>
    <p id="works-reset-wrap" hidden><button type="button" class="reset" id="works-reset">条件を戻す</button></p>
    <p id="works-error" class="notice" role="status"></p>
-   <ol class="works" id="works-list"></ol>
+   <ol class="works" id="works-list">
+{{WORKS}}
+   </ol>
    <div class="facts">
     <h3>学歴</h3>
     <ul>
-     <li>2017–2019 東京大学大学院 情報学環・学際情報学府 修士（学際情報学）</li>
-     <li>2008–2012 北海道大学 農学部 応用生命科学科</li>
+{{EDUCATION}}
     </ul>
     <h3>所属学会</h3>
-    <p>日本認知・行動療法学会、日本自閉症スペクトラム学会、日本行動分析学会、日本児童青年精神医学会。</p>
+    <p>{{SOCIETIES}}</p>
    </div>
   </section>
 
   <section id="practice" aria-labelledby="h-practice" class="reveal">
    <h2 id="h-practice"><span class="dot" aria-hidden="true"></span>このサイトで守っていること</h2>
    <ul class="practice">
-    <li>ページの先頭から「本文へスキップ」で、本文へ直接移動できます。</li>
-    <li>活動の種類は、色だけでなくバッジの文字でも示しています。</li>
-    <li>端末の「動きを減らす」設定に従い、アニメーションを止めます。</li>
+{{PRACTICE}}
    </ul>
-   <p>note、Zenn、YouTube、researchmap の先は、このサイトの範囲外です。</p>
+   <p>{{PRACTICE_OUTSIDE}}</p>
    <p>使いにくい点は、<a href="#contact">お問い合わせ</a>から送ってください。</p>
   </section>
 
@@ -494,7 +439,7 @@ footer{text-align:center;padding-block:1.5rem 3rem;padding-inline:0;color:var(--
   </section>
  </div>
 </main>
-<footer>© 榎本大貴</footer>
+<footer>© {{NAME}}</footer>
 <script>
 (function(){
  var els=document.querySelectorAll('.reveal');
@@ -599,24 +544,8 @@ footer{text-align:center;padding-block:1.5rem 3rem;padding-inline:0;color:var(--
  });
  applyFilter();
 
- fetch('events.json',{cache:'no-cache'})
-  .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
-  .then(function(data){
-   if(!Array.isArray(data))throw new Error('トップレベルが配列ではありません');
-   data.forEach(function(d){
-    if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d.date||'')||!d.title||!d.type||!d.label){console.error('events.json の項目に date（YYYY-MM-DD）、type、label、title のいずれかがありません',d);return}
-    var li=buildItem(d);
-    if(today&&d.date>today)toPlan(li);else insertSorted(yearList(d.date.slice(0,4)),li,false);
-   });
-   upcoming.hidden=!upList.children.length;
-   applyFilter();
-  })
-  .catch(function(e){
-   console.error('events.json を読み込めませんでした',e);
-   tlError.textContent='追加の予定を表示できませんでした';
-  });
 
- var worksLoaded=false,worksCurrent='all';
+ var worksLoaded=true,worksCurrent='all';
  var worksList=document.getElementById('works-list');
  var worksCountText=document.getElementById('works-count-text');
  var worksEmpty=document.getElementById('works-empty'),worksResetWrap=document.getElementById('works-reset-wrap');
@@ -656,22 +585,7 @@ footer{text-align:center;padding-block:1.5rem 3rem;padding-inline:0;color:var(--
   all.focus();
   applyWorks();
  });
- fetch('works.json',{cache:'no-cache'})
-  .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
-  .then(function(data){
-   if(!Array.isArray(data))throw new Error('トップレベルが配列ではありません');
-   data.forEach(function(d){
-    if(!d||!d.type||!d.title||!workLabel[d.type]){console.error('works.json の項目に type か title がありません',d);return}
-    if(d.type==='patent'&&!d.number){console.error('works.json の特許に番号がありません',d);return}
-    worksList.appendChild(buildWork(d));
-   });
-   worksLoaded=true;
-   applyWorks();
-  })
-  .catch(function(e){
-   console.error('works.json を読み込めませんでした',e);
-   worksError.textContent='研究業績を表示できませんでした';
-  });
+ applyWorks();
 
 
  var form=document.getElementById('contact-form'),status=document.getElementById('form-status'),submit=form.querySelector('.submit'),sending=false,tried=false;
