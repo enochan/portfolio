@@ -18,7 +18,6 @@
     "detail": "明石市 サービス管理責任者・児童発達支援管理責任者向けAIレクチャー",
     "keywords": [
       "AI",
-      "生成AI",
       "障害福祉"
     ]
   },
@@ -27,7 +26,11 @@
     "type": "talk",
     "label": "登壇",
     "title": "測ること・評価することが、支援と人を変える",
-    "detail": "KEIO-RRI ELSI/RRI Meetup Vol.2（SHIBUYA QWS）"
+    "detail": "KEIO-RRI ELSI/RRI Meetup Vol.2（SHIBUYA QWS）",
+    "keywords": [
+      "AI",
+      "障害福祉"
+    ]
   },
   {
     "date": "2026-10-15",
@@ -49,7 +52,7 @@
     "url": "https://note.com/enomotod/n/n73e9b3be4ab5",
     "keywords": [
       "AI",
-      "生成AI"
+      "障害福祉"
     ]
   },
   {
@@ -60,7 +63,9 @@
     "media": "LITALICO｜Technology",
     "url": "https://note.com/litalico_tech/n/n8664813978c1",
     "keywords": [
-      "AI"
+      "アクセシビリティ",
+      "AI",
+      "障害福祉"
     ]
   },
   {
@@ -71,8 +76,7 @@
     "detail": "日本職業リハビリテーション学会 第53回埼玉大会 シンポジウム",
     "keywords": [
       "AI",
-      "生成AI",
-      "就労"
+      "障害福祉"
     ]
   },
   {
@@ -80,7 +84,12 @@
     "type": "talk",
     "label": "登壇",
     "title": "「データは人を自由にするか」での講演",
-    "detail": "Social Science Boot Camp 2026"
+    "detail": "Social Science Boot Camp 2026",
+    "keywords": [
+      "アクセシビリティ",
+      "AI",
+      "障害福祉"
+    ]
   },
   {
     "date": "2026-08-19",
@@ -90,7 +99,8 @@
     "media": "LITALICOストーリーズ",
     "url": "https://litalico.co.jp/stories/detail/yxcezjylt",
     "keywords": [
-      "AI"
+      "AI",
+      "障害福祉"
     ]
   },
   {
@@ -112,7 +122,7 @@
     "detail": "LITALICO発達ナビ ウェビナー",
     "keywords": [
       "AI",
-      "生成AI"
+      "障害福祉"
     ]
   },
   {
@@ -129,7 +139,8 @@
     "title": "福祉分野におけるAI利活用の事例・未来予想",
     "detail": "AI Leaders Connect #3",
     "keywords": [
-      "AI"
+      "AI",
+      "障害福祉"
     ]
   },
   {
@@ -139,7 +150,7 @@
     "title": "就労移行支援の実践からみた「適応」",
     "detail": "日本発達心理学会 第36回大会",
     "keywords": [
-      "就労"
+      "障害福祉"
     ]
   },
   {
@@ -165,6 +176,9 @@
     "type": "career",
     "label": "経歴",
     "title": "LITALICOに新卒入社",
-    "detail": "LITALICOジュニアの支援員、スーパーバイザー、教材・サービス開発のディレクター。LITALICO研究所と発達ナビの立ち上げに関わる"
+    "detail": "LITALICOジュニアの支援員、スーパーバイザー、教材・サービス開発のディレクター。LITALICO研究所と発達ナビの立ち上げに関わる",
+    "keywords": [
+      "障害福祉"
+    ]
   }
 ]

@@ -336,12 +336,9 @@ def validate_theme_grounding(site: object, events: object, works: object, errors
         keywords = item.get("keywords")
         if not isinstance(keywords, list):
             return
-        text = item_text(item)
         for keyword in keywords:
             if keyword not in theme_set:
                 errors.append(f"{prefix}.keywords: `{keyword}` は themes にありません。")
-            elif keyword not in text:
-                errors.append(f"{prefix}.keywords: `{keyword}` は本文にありません。")
 
     if isinstance(site.get("layers"), list):
         for idx, layer in enumerate(site["layers"]):

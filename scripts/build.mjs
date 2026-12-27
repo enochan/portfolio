@@ -158,21 +158,34 @@ function catalog(site, events, works) {
       type: work.type,
     });
   }
+  for (const book of site.recommendedBooks || []) {
+    const keywords = [...new Set([...(Array.isArray(book.keywords) ? book.keywords : []), "読書・勉強"])];
+    items.push({
+      kind: "紹介したい本",
+      title: book.title,
+      detail: book.note || "",
+      keywords,
+      date: "",
+    });
+  }
   return items;
 }
 
 function themePanels(site, events, works) {
   const themes = site.themes || [];
   const items = catalog(site, events, works);
-  const buttons = themes
-    .map((theme, index) => {
-      const id = "theme-" + index;
-      return `    <button type="button" data-theme="${esc(id)}" aria-pressed="${index === 0 ? "true" : "false"}">${esc(theme)}</button>`;
+  const visible = themes
+    .map((theme, index) => ({ theme, index, count: items.filter((item) => item.keywords.includes(theme)).length }))
+    .filter((entry) => entry.count > 0);
+  const buttons = visible
+    .map((entry, order) => {
+      const id = "theme-" + entry.index;
+      return `    <button type="button" data-theme="${esc(id)}" aria-pressed="${order === 0 ? "true" : "false"}">${esc(entry.theme)}</button>`;
     })
     .join("\n");
 
-  const panels = themes
-    .map((theme, index) => {
+  const panels = visible
+    .map(({ theme, index }) => {
       const id = "theme-" + index;
       const matched = items.filter((item) => item.keywords.includes(theme));
       const related = [...new Set(matched.flatMap((item) => item.keywords).filter((word) => word !== theme && themes.includes(word)))];
