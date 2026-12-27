@@ -371,7 +371,7 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
             errors.append("dist/index.html: 関心のある分野がありません。")
         if isinstance(site.get("themes"), list):
             for theme in site["themes"]:
-                if is_non_empty_str(theme) and f"<li>{theme}</li>" not in html:
+                if is_non_empty_str(theme) and f'<li><span aria-hidden="true">#</span>{theme}</li>' not in html:
                     errors.append(f"dist/index.html: 関心のある分野に {theme} がありません。")
         if isinstance(site.get("roleLines"), list) and any("執行役員" in str(line) for line in site["roleLines"]) and "執行役員" not in html:
             errors.append("dist/index.html: 肩書きの執行役員がありません。")

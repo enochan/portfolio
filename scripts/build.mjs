@@ -222,7 +222,7 @@ const html = fill(template, {
   LAYERS: site.layers
     .map((layer, index) => `    <li><h3>${esc(layer.title)}</h3><p>${esc(layer.body)}</p></li>`)
     .join("\n"),
-  INTERESTS: (site.themes || []).map((theme) => `    <li>${esc(theme)}</li>`).join("\n"),
+  INTERESTS: (site.themes || []).map((theme) => `    <li><span aria-hidden="true">#</span>${esc(theme)}</li>`).join("\n"),
   NAV_PRODUCTS: site.products && site.products.length ? `<li><a href="#products">プロダクト</a></li>` : "",
   PRODUCTS: optionalSection("products", "関わったプロダクト", site.products, (item) => `    <li><div class="ev"><h3>${esc(item.name)}</h3><p class="w">${esc(item.role)}</p><p>${esc(item.description)}</p></div></li>`),
   CAREER: esc(site.career),
