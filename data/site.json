@@ -20,7 +20,10 @@
   "layers": [
     {
       "title": "非支援業務を減らす",
-      "body": "LITALICOワークスでは AI議事録ツール Notta の活用で、記録にかかる時間が60〜70%減りました。"
+      "body": "LITALICOワークスでは AI議事録ツール Notta の活用で、記録にかかる時間が60〜70%減りました。",
+      "keywords": [
+        "AI"
+      ]
     },
     {
       "title": "支援の質を高める",
@@ -28,7 +31,10 @@
     },
     {
       "title": "社会側の障害を減らす",
-      "body": "「みんなのアクセス」で、アクセシビリティを身近にする活動をしています。"
+      "body": "「みんなのアクセス」で、アクセシビリティを身近にする活動をしています。",
+      "keywords": [
+        "アクセシビリティ"
+      ]
     }
   ],
   "currentRoleTitle": "執行役員／LITALICO研究所 所長／AI統括部長",
@@ -37,12 +43,54 @@
     "修士（学際情報学）東京大学大学院 学際情報学府"
   ],
   "links": [
-    {"label": "note", "url": "https://note.com/enomotod"},
-    {"label": "Zenn", "url": "https://zenn.dev/enochan"},
-    {"label": "Speaker Deck", "url": "https://speakerdeck.com/enochan"},
-    {"label": "researchmap", "url": "https://researchmap.jp/denomoto"},
-    {"label": "LITALICO研究所", "url": "https://litalico.co.jp/about/lab/"},
-    {"label": "みんなのアクセス（YouTube）", "url": "https://youtube.com/@everyonesaccesscollective"}
+    {
+      "label": "X",
+      "url": "https://twitter.com/enochan"
+    },
+    {
+      "label": "note",
+      "url": "https://note.com/enomotod"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/daiki-enomoto-a0045613b"
+    },
+    {
+      "label": "researchmap",
+      "url": "https://researchmap.jp/denomoto"
+    },
+    {
+      "label": "YouTube（みんなのアクセス）",
+      "url": "https://youtube.com/@everyonesaccesscollective"
+    },
+    {
+      "label": "Instagram",
+      "url": "https://instagram.com/enomoto.d"
+    },
+    {
+      "label": "Facebook",
+      "url": "https://m.facebook.com/profile.php?id=100001662883801"
+    },
+    {
+      "label": "mixi2",
+      "url": "https://mixi.social/@enomoto"
+    },
+    {
+      "label": "Prairie Card",
+      "url": "https://my.prairie.cards/u/enochan"
+    },
+    {
+      "label": "Zenn",
+      "url": "https://zenn.dev/enochan"
+    },
+    {
+      "label": "Speaker Deck",
+      "url": "https://speakerdeck.com/enochan"
+    },
+    {
+      "label": "LITALICO研究所",
+      "url": "https://litalico.co.jp/about/lab/"
+    }
   ],
   "presentationsUrl": "https://researchmap.jp/denomoto/presentations",
   "researchmapUrl": "https://researchmap.jp/denomoto",
@@ -73,7 +121,33 @@
     "contactRequest": "依頼の場合は、お問い合わせ内容に「用件」「希望日程」「形式（登壇／寄稿／取材など）」「連絡先」を書いてください。",
     "contactReply": "返信は本人が行います。",
     "contactFormSubmit": "送信内容は、外部サービスの FormSubmit を経由して届きます。",
-    "siteBlurb": "プロフィール、AI活用の3つのレイヤー、活動のタイムライン（登壇・講座、執筆・インタビュー、経歴）、研究業績",
-    "presentationsNote": "学会発表の一覧は [researchmap の発表ページ](https://researchmap.jp/denomoto/presentations)"
-  }
+    "siteBlurb": "プロフィール、考えていること、テーマから探す活動、研究、経歴、リンク、お問い合わせ",
+    "presentationsNote": "学会発表の一覧は [researchmap の発表ページ](https://researchmap.jp/denomoto/presentations)",
+    "archive": "活動と研究の全件はアーカイブにあります。"
+  },
+  "themes": [
+    "アクセシビリティ",
+    "AI",
+    "障害福祉",
+    "生成AI",
+    "就労"
+  ],
+  "heroLinks": [
+    {
+      "label": "note",
+      "url": "https://note.com/enomotod"
+    },
+    {
+      "label": "Zenn",
+      "url": "https://zenn.dev/enochan"
+    },
+    {
+      "label": "researchmap",
+      "url": "https://researchmap.jp/denomoto"
+    }
+  ],
+  "products": [],
+  "recommendedBooks": [],
+  "apps": [],
+  "worksGuide": "全一覧と書誌は researchmap が正本です。"
 }
