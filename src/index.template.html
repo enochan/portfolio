@@ -45,7 +45,7 @@ header.top{position:sticky;inset-block-start:0;z-index:20;background:var(--bg);b
 header.top .bar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-block-size:4.25rem}
 .logo{font-weight:700;color:var(--fg);text-decoration:none;font-size:1.0625rem}
 .menu{display:none;font:inherit;font-size:1rem;font-weight:700;min-block-size:2.75rem;padding-inline:1rem;border-radius:62.4375rem;border:2px solid var(--line);background:var(--card);color:var(--fg)}
-html:not(.js) .menu,html:not(.js) .view-toggle{display:none}
+html:not(.js) .menu{display:none}
 header nav ul{display:flex;gap:.35rem;list-style:none;margin:0;padding:0;flex-wrap:wrap;justify-content:flex-end}
 header nav a{display:inline-block;padding:.4em .85em;border-radius:62.4375rem;background:var(--card);color:var(--fg);text-decoration:none;font-size:1rem;border:2px solid var(--line)}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.25rem;align-items:center;padding-block:2rem 1.5rem}
@@ -61,24 +61,14 @@ h3{font-size:1.125rem;margin:0 0 .35em}
 .layers{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;list-style:none;padding:0;margin:1rem 0 0}
 .layers li,.ev,.contact form,.status.done{background:var(--card);border-radius:1.25rem;padding:1.1rem 1.2rem;box-shadow:0 .25rem 1rem var(--shadow)}
 .layers p,.ev .w{margin:0;color:var(--sub);font-size:1rem}
-.theme-pick{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem}
-.theme-pick button,.view-toggle,.reset,.theme,.to-top{font:inherit;font-size:1rem;font-weight:700;min-block-size:2.75rem;padding-inline:1rem;border-radius:62.4375rem;border:2px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
-.theme-pick button[aria-pressed="true"],.view-toggle[aria-pressed="true"]{background:var(--fg);color:var(--on-fg);border-color:var(--fg)}
-.theme-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.25rem;align-items:start}
-.related{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:.4rem 0 1rem}
-.related button{font:inherit;font-size:1rem;min-block-size:2.75rem;padding-inline:.9rem;border-radius:62.4375rem;border:2px solid var(--line);background:var(--card);color:var(--fg)}
-.hits,.plain{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.75rem}
+.theme,.to-top{font:inherit;font-size:1rem;font-weight:700;min-block-size:2.75rem;padding-inline:1rem;border-radius:62.4375rem;border:2px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.interests{display:flex;flex-wrap:wrap;gap:.35rem 1.25rem;list-style:none;padding:0;margin:0}
+.interests li{font-size:1.0625rem;font-weight:700}
+.plain{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.75rem}
 .badge{display:inline-block;font-size:.875rem;font-weight:700;border-radius:62.4375rem;padding:0 .7em;background:var(--talk-bg);color:var(--talk-fg)}
 .badge.write{background:var(--write-bg);color:var(--write-fg)}
 .badge.career{background:var(--career-bg);color:var(--career-fg)}
 .badge.plan{background:var(--fg);color:var(--on-fg)}
-.graph{border:2px solid var(--line);border-radius:1.25rem;background:var(--card);padding:1rem}
-.graph .node{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:1rem;font-weight:700;line-height:1.4;min-block-size:2.75rem;padding:.4em .8em;border-radius:1rem;border:2px solid var(--teal);background:var(--bg);color:var(--fg);text-align:start}
-.graph .node.main{background:var(--fg);color:var(--on-fg);border-color:var(--fg);margin:0 0 .75rem}
-.graph .node.hit{font-weight:500;inline-size:100%}
-.graph-branch{list-style:none;margin:.75rem 0 0;padding:.75rem 0 0 1rem;border-inline-start:2px solid var(--teal);display:flex;flex-direction:column;gap:.5rem}
-.graph.open .graph-branch,.graph.open .node{transform:none;opacity:1}
-.js .theme-panel[hidden],.js .graph[hidden]{display:none}
 .more{font-size:1rem}
 .facts ul,.practice{padding-inline-start:1.2em}
 .contact{max-inline-size:45rem}
@@ -102,10 +92,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-c
 details.practice-box{flex:1 1 100%;background:var(--card);border-radius:1rem;padding:.8rem 1rem;border:2px solid var(--line)}
 details.practice-box summary{font-weight:700;cursor:pointer;font-size:1rem}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:no-preference){
- .graph .graph-branch,.graph .node{opacity:0;transform:translateY(-.6rem);transition:opacity .35s ease, transform .35s ease}
- .graph.open .graph-branch,.graph.open .node{opacity:1;transform:none}
-}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (prefers-color-scheme:dark){
  :root:not([data-theme="light"]){--bg:#1f1b18;--fg:#f3ece4;--sub:#c8bdb0;--peach:#56352a;--mint:#21423a;--lav:#353050;--accent:#ff9d7a;--teal:#6fd4bd;--card:#2a2521;--line:#9a8468;--talk:#ff8a5c;--talk-bg:#4a2b1f;--talk-fg:#ffc6ad;--write:#4fc7a5;--write-bg:#173f35;--write-fg:#aaeedb;--career:#a69cff;--career-bg:#332e5a;--career-fg:#d4ceff;--on-fg:#1f1b18;--shadow:rgba(0,0,0,.3);--invalid-bg:#3a2620}
@@ -121,7 +107,8 @@ details.practice-box summary{font-weight:700;cursor:pointer;font-size:1rem}
  header nav ul{justify-content:flex-start}
  .hero{grid-template-columns:minmax(0,1fr) auto;padding-block:1.25rem}
  .hero .photo{inline-size:3.75rem;block-size:3.75rem}
- .layers,.theme-layout{grid-template-columns:1fr}
+ .layers{grid-template-columns:1fr}
+ .interests li{font-size:1rem}
 }
 </style>
 </head>
@@ -134,7 +121,7 @@ details.practice-box summary{font-weight:700;cursor:pointer;font-size:1rem}
   <nav id="site-nav" aria-label="サイト内">
    <ul>
     <li><a href="#statement">考え</a></li>
-    <li><a href="#themes">テーマ</a></li>
+    <li><a href="#interests">関心</a></li>
     {{NAV_PRODUCTS}}
     <li><a href="#activity">活動</a></li>
     <li><a href="#contact">お問い合わせ</a></li>
@@ -162,13 +149,11 @@ details.practice-box summary{font-weight:700;cursor:pointer;font-size:1rem}
    </ol>
   </section>
 
-  <section id="themes" aria-labelledby="h-themes">
-   <h2 id="h-themes">テーマから探す</h2>
-   <div class="theme-pick" role="group" aria-label="テーマ">
-{{THEME_BUTTONS}}
-   </div>
-   <p><button type="button" class="view-toggle" id="view-toggle" aria-pressed="false">グラフで見る</button></p>
-{{THEME_PANELS}}
+  <section id="interests" aria-labelledby="h-interests">
+   <h2 id="h-interests">関心のある分野</h2>
+   <ul class="interests">
+{{INTERESTS}}
+   </ul>
   </section>
 
   {{PRODUCTS}}
@@ -291,45 +276,6 @@ details.practice-box summary{font-weight:700;cursor:pointer;font-size:1rem}
    menu.focus();
   }
  });
-
- var panels=[].slice.call(document.querySelectorAll('.theme-panel'));
- var buttons=[].slice.call(document.querySelectorAll('.theme-pick button'));
- var view=document.getElementById('view-toggle');
- var graphMode=false;
- var reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
- function openGraph(graph){
-  if(!graph)return;
-  graph.classList.remove('open');
-   if(reduceMotion.matches){graph.classList.add('open');return;}
-  requestAnimationFrame(function(){
-   requestAnimationFrame(function(){graph.classList.add('open')});
-  });
- }
- function showTheme(id){
-  buttons.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.theme===id?'true':'false')});
-  panels.forEach(function(p){
-   var on=p.dataset.theme===id;
-   p.hidden=!on;
-   var list=p.querySelector('.theme-list'), graph=p.querySelector('.graph');
-   if(list) list.hidden=graphMode;
-   if(graph){
-    graph.hidden=!graphMode;
-    if(on&&graphMode) openGraph(graph);
-   }
-  });
- }
- buttons.forEach(function(b){b.addEventListener('click',function(){showTheme(b.dataset.theme)})});
- document.querySelectorAll('.related button, .graph button[data-theme]').forEach(function(b){
-  b.addEventListener('click',function(){showTheme(b.dataset.theme)});
- });
- view.addEventListener('click',function(){
-  graphMode=!graphMode;
-  view.setAttribute('aria-pressed', graphMode?'true':'false');
-  view.textContent=graphMode?'一覧で見る':'グラフで見る';
-  var current=buttons.find(function(b){return b.getAttribute('aria-pressed')==='true'});
-  if(current) showTheme(current.dataset.theme);
- });
- if(buttons[0]) showTheme(buttons[0].dataset.theme);
 
  function todayTokyo(){
   try{

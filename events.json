@@ -4,33 +4,21 @@
     "type": "talk",
     "label": "研修",
     "title": "福祉事業所のAI導入と活用セミナー",
-    "detail": "神奈川県後援・障害福祉サービス事業所の方向け／ユニコムプラザさがみはら",
-    "keywords": [
-      "AI",
-      "障害福祉"
-    ]
+    "detail": "神奈川県後援・障害福祉サービス事業所の方向け／ユニコムプラザさがみはら"
   },
   {
     "date": "2026-10-30",
     "type": "talk",
     "label": "登壇",
     "title": "障害福祉の現場での生成AI活用",
-    "detail": "明石市 サービス管理責任者・児童発達支援管理責任者向けAIレクチャー",
-    "keywords": [
-      "AI",
-      "障害福祉"
-    ]
+    "detail": "明石市 サービス管理責任者・児童発達支援管理責任者向けAIレクチャー"
   },
   {
     "date": "2026-10-21",
     "type": "talk",
     "label": "登壇",
     "title": "測ること・評価することが、支援と人を変える",
-    "detail": "KEIO-RRI ELSI/RRI Meetup Vol.2（SHIBUYA QWS）",
-    "keywords": [
-      "AI",
-      "障害福祉"
-    ]
+    "detail": "KEIO-RRI ELSI/RRI Meetup Vol.2（SHIBUYA QWS）"
   },
   {
     "date": "2026-10-15",
@@ -38,10 +26,7 @@
     "label": "執筆",
     "title": "AIエージェントと共有する「外脳」の2026年9月アップデート——ManusからGrokBotへ",
     "media": "Zenn",
-    "url": "https://zenn.dev/enochan/articles/exocortex-grokbot-update-2026-09",
-    "keywords": [
-      "AI"
-    ]
+    "url": "https://zenn.dev/enochan/articles/exocortex-grokbot-update-2026-09"
   },
   {
     "date": "2026-10-06",
@@ -49,11 +34,7 @@
     "label": "執筆",
     "title": "支援者は、生成AIに置き換わるのか。日本職業リハビリテーション学会シンポでの記録",
     "media": "note",
-    "url": "https://note.com/enomotod/n/n73e9b3be4ab5",
-    "keywords": [
-      "AI",
-      "障害福祉"
-    ]
+    "url": "https://note.com/enomotod/n/n73e9b3be4ab5"
   },
   {
     "date": "2026-09-28",
@@ -61,35 +42,21 @@
     "label": "インタビュー",
     "title": "「テレパシー」から始まった。いまAIで、一人ひとりの「できる」を拡げる",
     "media": "LITALICO｜Technology",
-    "url": "https://note.com/litalico_tech/n/n8664813978c1",
-    "keywords": [
-      "アクセシビリティ",
-      "AI",
-      "障害福祉"
-    ]
+    "url": "https://note.com/litalico_tech/n/n8664813978c1"
   },
   {
     "date": "2026-09-19",
     "type": "talk",
     "label": "登壇",
     "title": "就労支援の現場での生成AI活用",
-    "detail": "日本職業リハビリテーション学会 第53回埼玉大会 シンポジウム",
-    "keywords": [
-      "AI",
-      "障害福祉"
-    ]
+    "detail": "日本職業リハビリテーション学会 第53回埼玉大会 シンポジウム"
   },
   {
     "date": "2026-08-19",
     "type": "talk",
     "label": "登壇",
     "title": "「データは人を自由にするか」での講演",
-    "detail": "Social Science Boot Camp 2026",
-    "keywords": [
-      "アクセシビリティ",
-      "AI",
-      "障害福祉"
-    ]
+    "detail": "Social Science Boot Camp 2026"
   },
   {
     "date": "2026-08-19",
@@ -97,33 +64,21 @@
     "label": "インタビュー",
     "title": "トークセッション：LITALICOワークスのDX・AI推進",
     "media": "LITALICOストーリーズ",
-    "url": "https://litalico.co.jp/stories/detail/yxcezjylt",
-    "keywords": [
-      "AI",
-      "障害福祉"
-    ]
+    "url": "https://litalico.co.jp/stories/detail/yxcezjylt"
   },
   {
     "date": "2026-06-18",
     "type": "talk",
     "label": "講義",
     "title": "AIと障害福祉におけるサービスデザイン",
-    "detail": "一橋大学 商学部「メディア・サービスデザイン」ゲスト講義",
-    "keywords": [
-      "AI",
-      "障害福祉"
-    ]
+    "detail": "一橋大学 商学部「メディア・サービスデザイン」ゲスト講義"
   },
   {
     "date": "2026-06-15",
     "type": "talk",
     "label": "ウェビナー",
     "title": "児発・放デイ向け 生成AIとの付き合い方",
-    "detail": "LITALICO発達ナビ ウェビナー",
-    "keywords": [
-      "AI",
-      "障害福祉"
-    ]
+    "detail": "LITALICO発達ナビ ウェビナー"
   },
   {
     "date": "2025-08-24",
@@ -137,21 +92,14 @@
     "type": "talk",
     "label": "登壇",
     "title": "福祉分野におけるAI利活用の事例・未来予想",
-    "detail": "AI Leaders Connect #3",
-    "keywords": [
-      "AI",
-      "障害福祉"
-    ]
+    "detail": "AI Leaders Connect #3"
   },
   {
     "date": "2025-03-06",
     "type": "talk",
     "label": "登壇",
     "title": "就労移行支援の実践からみた「適応」",
-    "detail": "日本発達心理学会 第36回大会",
-    "keywords": [
-      "障害福祉"
-    ]
+    "detail": "日本発達心理学会 第36回大会"
   },
   {
     "date": "2020-10",
@@ -166,19 +114,13 @@
     "label": "経歴",
     "title": "退職し、大学院で画像認識AIを研究",
     "detail": "東京大学大学院で修士（学際情報学）を取得",
-    "dateLabel": "2017年3月〜",
-    "keywords": [
-      "AI"
-    ]
+    "dateLabel": "2017年3月〜"
   },
   {
     "date": "2012-04",
     "type": "career",
     "label": "経歴",
     "title": "LITALICOに新卒入社",
-    "detail": "LITALICOジュニアの支援員、スーパーバイザー、教材・サービス開発のディレクター。LITALICO研究所と発達ナビの立ち上げに関わる",
-    "keywords": [
-      "障害福祉"
-    ]
+    "detail": "LITALICOジュニアの支援員、スーパーバイザー、教材・サービス開発のディレクター。LITALICO研究所と発達ナビの立ち上げに関わる"
   }
 ]

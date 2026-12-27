@@ -124,122 +124,6 @@ function photoHtml(site) {
   return `<img class="photo" src="${esc(src)}" alt="${esc(alt)}" width="88" height="88">`;
 }
 
-function itemText(item) {
-  return [item.title, item.detail, item.media, item.body, item.work, item.note, item.venue].filter(Boolean).join(" ");
-}
-
-function keywordsOf(item) {
-  return Array.isArray(item.keywords) ? item.keywords : [];
-}
-
-function catalog(site, events, works) {
-  const items = [];
-  for (const layer of site.layers || []) {
-    items.push({ kind: "考え", title: layer.title, detail: layer.body, keywords: keywordsOf(layer), date: "" });
-  }
-  for (const event of events) {
-    items.push({
-      kind: event.label,
-      title: event.title,
-      detail: event.detail || event.media || "",
-      url: event.url,
-      keywords: keywordsOf(event),
-      date: event.date,
-      type: event.type,
-    });
-  }
-  for (const work of works) {
-    items.push({
-      kind: { paper: "論文", patent: "特許", award: "受賞", book: "書籍" }[work.type] || work.type,
-      title: work.title,
-      detail: work.venue || work.work || work.note || "",
-      keywords: keywordsOf(work),
-      date: work.year || "",
-      type: work.type,
-    });
-  }
-  for (const book of site.recommendedBooks || []) {
-    const keywords = [...new Set([...(Array.isArray(book.keywords) ? book.keywords : []), "読書・勉強"])];
-    items.push({
-      kind: "紹介したい本",
-      title: book.title,
-      detail: book.note || "",
-      keywords,
-      date: "",
-    });
-  }
-  return items;
-}
-
-function themePanels(site, events, works) {
-  const themes = site.themes || [];
-  const items = catalog(site, events, works);
-  const visible = themes
-    .map((theme, index) => ({ theme, index, count: items.filter((item) => item.keywords.includes(theme)).length }))
-    .filter((entry) => entry.count > 0);
-  const buttons = visible
-    .map((entry, order) => {
-      const id = "theme-" + entry.index;
-      return `    <button type="button" data-theme="${esc(id)}" aria-pressed="${order === 0 ? "true" : "false"}">${esc(entry.theme)}</button>`;
-    })
-    .join("\n");
-
-  const panels = visible
-    .map(({ theme, index }) => {
-      const id = "theme-" + index;
-      const matched = items.filter((item) => item.keywords.includes(theme));
-      const related = [...new Set(matched.flatMap((item) => item.keywords).filter((word) => word !== theme && themes.includes(word)))];
-      const hits = matched
-        .slice()
-        .sort((a, b) => String(b.date).localeCompare(String(a.date)))
-        .slice(0, 5);
-      const relatedHtml = related.length
-        ? `<ul class="related">${related
-            .map((word) => {
-              const target = "theme-" + themes.indexOf(word);
-              return `<li><button type="button" data-theme="${esc(target)}">${esc(word)}</button></li>`;
-            })
-            .join("")}</ul>`
-        : `<p>関連する言葉はありません。</p>`;
-      const hitsHtml = hits.length
-        ? `<ol class="hits">${hits
-            .map((item) => {
-              const title = item.url ? `<a href="${esc(item.url)}">${esc(item.title)}</a>` : esc(item.title);
-              const detail = item.detail ? `<span class="w">${esc(item.detail)}</span>` : "";
-              return `<li><div class="ev"><span class="badge">${esc(item.kind)}</span><h3>${title}</h3>${detail}</div></li>`;
-            })
-            .join("")}</ol>`
-        : `<p>このテーマの実績はまだありません。</p>`;
-      const relatedNodes = related
-        .map((word) => {
-          const target = "theme-" + themes.indexOf(word);
-          return `<li><button type="button" class="node" data-theme="${esc(target)}">${esc(word)}</button></li>`;
-        })
-        .join("");
-      const hitNodes = hits
-        .map((item) => `<li><span class="node hit">${esc(item.title)}</span></li>`)
-        .join("");
-      return `   <div class="theme-panel" data-theme="${esc(id)}">
-    <div class="theme-layout">
-     <div class="theme-list">
-      <h3>${esc(theme)}</h3>
-      <p>関連する言葉</p>
-      ${relatedHtml}
-      <p>実績</p>
-      ${hitsHtml}
-     </div>
-     <div class="graph" hidden>
-      <p class="node main">${esc(theme)}</p>
-      ${related.length ? `<ul class="graph-branch">${relatedNodes}</ul>` : ""}
-      ${hits.length ? `<ul class="graph-branch">${hitNodes}</ul>` : `<p>このテーマの実績はまだありません。</p>`}
-     </div>
-    </div>
-   </div>`;
-    })
-    .join("\n");
-  return { buttons, panels };
-}
-
 function optionalSection(id, heading, items, render) {
   if (!Array.isArray(items) || items.length === 0) return "";
   return `<section id="${id}" aria-labelledby="h-${id}">
@@ -321,7 +205,6 @@ const featuredWorks = (
     : works.slice().sort((a, b) => workSortKey(b).localeCompare(workSortKey(a)))
 ).slice(0, 4);
 const authoredBooks = works.filter((item) => item.type === "book");
-const themes = themePanels(site, events, works);
 const upcomingBlock = upcomingItems.length
   ? `<h3>今後の予定</h3>\n   <ol class="plain" id="upcoming-list">\n${upcomingItems.map((item) => "    " + eventCard(item)).join("\n")}\n   </ol>`
   : `<div id="upcoming-empty" hidden></div>`;
@@ -339,8 +222,7 @@ const html = fill(template, {
   LAYERS: site.layers
     .map((layer, index) => `    <li><h3>${esc(layer.title)}</h3><p>${esc(layer.body)}</p></li>`)
     .join("\n"),
-  THEME_BUTTONS: themes.buttons,
-  THEME_PANELS: themes.panels,
+  INTERESTS: (site.themes || []).map((theme) => `    <li>${esc(theme)}</li>`).join("\n"),
   NAV_PRODUCTS: site.products && site.products.length ? `<li><a href="#products">プロダクト</a></li>` : "",
   PRODUCTS: optionalSection("products", "関わったプロダクト", site.products, (item) => `    <li><div class="ev"><h3>${esc(item.name)}</h3><p class="w">${esc(item.role)}</p><p>${esc(item.description)}</p></div></li>`),
   CAREER: esc(site.career),
