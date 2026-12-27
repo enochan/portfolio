@@ -1,0 +1,14 @@
+{
+  "name": "portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "validate": "python3 scripts/validate.py",
+    "check": "npm run build && npm run validate",
+    "preview": "npm run build && python3 -m http.server 8000 --directory dist"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

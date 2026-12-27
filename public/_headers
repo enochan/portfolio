@@ -1,0 +1,8 @@
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+
+/events.json
+  Content-Type: application/json; charset=utf-8
+
+/works.json
+  Content-Type: application/json; charset=utf-8
