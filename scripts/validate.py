@@ -40,7 +40,13 @@ PUBLIC_FILES = {
     "apple-touch-icon.png",
     "_headers",
 }
-PUBLIC_DIRS = {"archive"}
+PUBLIC_DIRS = {"archive", "logos"}
+LOGO_FILES = {
+    "x-logo-black.png",
+    "note-square.svg",
+    "zenn-mark.svg",
+    "researchmap-130.gif",
+}
 
 SITE_URL = "https://denomoto.ai/"
 PHOTO_NAME = re.compile(r"^[A-Za-z0-9._-]+\.(jpg|jpeg|png|webp)$", re.IGNORECASE)
@@ -330,6 +336,17 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         errors.append(f"dist/: 公開しないディレクトリがあります: {extra_dirs}")
     if missing_dirs:
         errors.append(f"dist/: 必要なディレクトリがありません: {missing_dirs}")
+    logo_dir = DIST / "logos"
+    if logo_dir.is_dir():
+        logo_names = {path.name for path in logo_dir.iterdir() if path.is_file()}
+        logo_extra = sorted(logo_names - LOGO_FILES)
+        logo_missing = sorted(LOGO_FILES - logo_names)
+        if logo_extra:
+            errors.append(f"dist/logos/: 公開しないファイルがあります: {logo_extra}")
+        if logo_missing:
+            errors.append(f"dist/logos/: 必要なファイルがありません: {logo_missing}")
+        if any(path.is_dir() for path in logo_dir.iterdir()):
+            errors.append("dist/logos/: 公開しないディレクトリがあります。")
     archive_path = DIST / "archive" / "index.html"
     if not archive_path.exists():
         errors.append("dist/archive/index.html: 全件ページがありません。")
@@ -407,8 +424,21 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         alt = site.get("photo", {}).get("alt", "") if isinstance(site, dict) else ""
         if is_non_empty_str(alt) and f'alt="{alt}"' not in html:
             errors.append("dist/index.html: 顔写真の代替テキストがありません。")
-    elif 'class="photo"' in html or "<img" in html:
-        errors.append("dist/index.html: 写真が未設定なのに画像が出ています。")
+    else:
+        if 'class="photo"' in html:
+            errors.append("dist/index.html: 写真が未設定なのに画像が出ています。")
+        for img in re.findall(r"<img\b[^>]*>", html):
+            if 'class="link-logo' not in img or 'alt=""' not in img or 'aria-hidden="true"' not in img:
+                errors.append("dist/index.html: 写真以外の画像は、装飾のリンクロゴだけにしてください。")
+                break
+        for label, src in (
+            ("X", "logos/x-logo-black.png"),
+            ("note", "logos/note-square.svg"),
+            ("researchmap", "logos/researchmap-130.gif"),
+            ("Zenn", "logos/zenn-mark.svg"),
+        ):
+            if f">{label}</a>" in html and f'src="{src}"' not in html:
+                errors.append(f"dist/index.html: {label} の公式ロゴがありません。")
 
 
 def main() -> int:

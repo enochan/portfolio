@@ -207,6 +207,21 @@ function roleHtml(lines) {
   return lines.map((line) => `<span class="grp">${phraseHtml(line)}</span>`).join("<br>");
 }
 
+const LINK_LOGOS = {
+  X: { file: "x-logo-black.png", width: 24, height: 25, kind: "x" },
+  note: { file: "note-square.svg", width: 56, height: 56, kind: "note" },
+  researchmap: { file: "researchmap-130.gif", width: 130, height: 40, kind: "researchmap" },
+  Zenn: { file: "zenn-mark.svg", width: 28, height: 28, kind: "zenn" },
+};
+
+function linkHtml(link) {
+  const logo = LINK_LOGOS[link.label];
+  const mark = logo
+    ? `<img class="link-logo link-logo-${logo.kind}" src="logos/${logo.file}" alt="" width="${logo.width}" height="${logo.height}" aria-hidden="true">`
+    : "";
+  return `    <li><a href="${esc(link.url)}">${mark}${esc(link.label)}</a></li>`;
+}
+
 function resolveHeroLinks(site) {
   const byLabel = new Map((site.links || []).map((link) => [link.label, link]));
   return (site.heroLinks || []).map((entry) => {
@@ -324,7 +339,7 @@ const html = fill(template, {
   EDUCATION: site.education.map((line) => `     <li>${phraseHtml(line)}</li>`).join("\n"),
   SOCIETIES: phraseHtml(site.societies),
   APPS: optionalSection("apps", "試してみる", site.apps, (item) => `    <li><p class="rec-title"><a href="${esc(item.url)}">${phraseHtml(item.name)}</a></p><p class="rec-sub">${phraseHtml(item.description || "")}</p></li>`),
-  LINKS: site.links.map((link) => `    <li><a href="${esc(link.url)}">${esc(link.label)}</a></li>`).join("\n"),
+  LINKS: site.links.map((link) => linkHtml(link)).join("\n"),
   PRACTICE: site.practice.map((line) => `    <li>${esc(line)}</li>`).join("\n"),
   PRACTICE_OUTSIDE: esc(site.practiceOutside),
 });
@@ -353,6 +368,11 @@ for (const name of ["favicon.ico", "apple-touch-icon.png", "events.json", "works
   fs.copyFileSync(path.join(root, name), path.join(dist, name));
 }
 fs.copyFileSync(path.join(root, "public/_headers"), path.join(dist, "_headers"));
+const logoDir = path.join(root, "public", "logos");
+fs.mkdirSync(path.join(dist, "logos"), { recursive: true });
+for (const name of fs.readdirSync(logoDir)) {
+  fs.copyFileSync(path.join(logoDir, name), path.join(dist, "logos", name));
+}
 const photoSrc = site.photo && typeof site.photo.src === "string" ? site.photo.src.trim() : "";
 if (photoSrc) fs.copyFileSync(path.join(root, "public", photoSrc), path.join(dist, photoSrc));
 

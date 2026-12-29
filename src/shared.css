@@ -165,7 +165,12 @@ html.mode-wide .career-list li { padding: 21px 0; }
 .facts p { margin: 0; color: var(--cobalt-sub); }
 
 .f-links { display: flex; flex-wrap: wrap; gap: 2px 20px; margin: 0; padding: 0; list-style: none; }
-.f-links a { color: var(--ink); min-height: 44px; min-width: 28px; display: inline-flex; align-items: center; font-weight: 700; text-decoration: underline; }
+.f-links a { color: var(--ink); min-height: 44px; min-width: 28px; max-width: 100%; display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.45em; font-weight: 700; text-decoration: underline; }
+.link-logo { display: block; flex: 0 0 auto; }
+.link-logo-x { width: 24px; height: 25px; margin: 24px; }
+.link-logo-note { width: 56px; height: 56px; margin: 8px; }
+.link-logo-zenn { width: 28px; height: 28px; margin: 14px; }
+.link-logo-researchmap { width: 130px; height: 40px; }
 .contact { max-width: var(--read); }
 .contact .note, .reply { font-size: 1rem; color: var(--ink-sub); }
 .field { margin: 0 0 1.1rem; }

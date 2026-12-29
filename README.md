@@ -114,6 +114,22 @@ Asia/Tokyo の今日より後の日付は、トップでは「今後の予定」
 
 `data/site.json` を編集します。ページの文章と `llms.txt` の文章は、このファイルから作られます。`llms.txt` を手で同期する必要はありません。リンク欄は `links` です。`heroLinks` には `links` の label だけを書き、同じ URL を重ねて書きません。Facebook は `https://www.facebook.com/` にします。
 
+リンク欄の X、note、researchmap、Zenn には、各公式配布元のロゴを添えています。ロゴは装飾で、リンク名は文字のままです。GitHub は、このサイトの `links` に GitHub の URL がないため、ロゴを付けていません。
+
+| サービス | ファイル | 取得元 | 使った版 |
+| --- | --- | --- | --- |
+| X | `public/logos/x-logo-black.png` | [X Brand Toolkit](https://about.x.com/en/who-we-are/brand-toolkit) の X logo ダウンロード。ガイドラインは [X Brand Guidelines](https://about.x.com/assets/x/brand-toolkit/x-brand-guidelines.pdf) | 黒の単色。配布 SVG は白なので、淡い黄色の背景には黒 PNG を使う |
+| note | `public/logos/note-square.svg` | [ブランドガイドライン](https://www.help-note.com/hc/ja/articles/360000235582) の note Visual Identity.zip。同封の Design System Manual | 黒の square。ヘルプは、ソーシャルアイコンと並ぶときは square を使うよう指定している |
+| Zenn | `public/logos/zenn-mark.svg` | [Zenn メディアキット](https://zenn.dev/mediakit) の zenn-logo.zip 内 `logo-only.svg` | フルカラー（`#3EA8FF`）。ガイドラインは原則フルカラー |
+| researchmap | `public/logos/researchmap-130.gif` | [リンクについて](https://researchmap.jp/public/about-link) の 130×40 リンクバナー | 公式バナーのカラー版。単体のロゴマーク配布はない |
+
+利用上の要点:
+
+- X: 黒か白だけ。淡い背景では黒。形を変えない。周囲の余白はロゴの幅以上。外部向けには大きくはっきり出す。素材の利用はブランドガイドラインと商標ガイドラインに従う。
+- note: 基本色は黒 `#000000` と白 `#FFFFFF`。比率、字間、傾斜、影、装飾、識別しにくい背景は禁止。モニター上の最小サイズはロゴ幅 30pixel。周囲に、n と o の間隔の 1.7 倍の余白。
+- Zenn: 配布素材を使い、変形や装飾をしない。マーク単体は可。ロゴタイプ単体は不可。余白はマークの大きさの半分程度。フルカラーが使えないときだけグレースケール。
+- researchmap: [リンクについて](https://researchmap.jp/public/about-link) はリンク許可を不要とし、公式バナーの保存と利用を案内している。バナーは予告なく変わることがある。[サービス基本規約](https://researchmap.jp/public/terms-of-service/basic-terms) 第3条は、ロゴを無断で使えないとしている。今回は、リンク用に公開されているバナーを改変せずに使っている。
+
 ### 顔写真を足す
 
 今は写真がありません。`photo.src` が空のあいだ、公開ページには写真の枠も仮画像も出ません。
