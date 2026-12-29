@@ -117,6 +117,8 @@ html.mode-ruby rt {
   font-weight: 500;
   letter-spacing: 0;
   color: inherit;
+  position: relative;
+  top: -0.22em;
 }
 html.mode-ruby:not(.mode-wide):not(.mode-wider) { --leading: 2; }
 ruby { ruby-align: center; max-width: 100%; }
@@ -715,6 +717,36 @@ html.interactive .settings-btn { transition: none; }
   from { opacity: 1; transform: translate(-50%, 0); }
   to { opacity: 0; transform: translate(-50%, 10px); }
 }
+html.mode-ruby .poster-headline,
+html.mode-ruby .id-name,
+html.mode-ruby .id-role,
+html.mode-ruby .sec-title,
+html.mode-ruby .def,
+html.mode-ruby .def-frame,
+html.mode-ruby .tags li,
+html.mode-ruby .kind-tag,
+html.mode-ruby .tag,
+html.mode-ruby .rec-title,
+html.mode-ruby .career-list h3,
+html.mode-ruby .archive-main h1,
+html.mode-ruby .privacy-main h1,
+html.mode-ruby .settings-title,
+html.mode-ruby .opt-set legend,
+html.mode-ruby .reset-btn,
+html.mode-ruby .close-btn,
+html.mode-ruby .reset-status,
+html.mode-ruby .opt-level,
+html.mode-ruby .opt-btn,
+html.mode-ruby .opt-note,
+html.mode-ruby .opt-state,
+html.mode-ruby .choice {
+  line-height: max(1.85, var(--leading));
+}
+html.mode-ruby .opt-level,
+html.mode-ruby .choice {
+  padding-block: 8px;
+}
+
 html.reduce-motion, html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
   animation: none !important; transition: none !important; scroll-behavior: auto !important;
 }

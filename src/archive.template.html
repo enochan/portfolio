@@ -175,9 +175,14 @@
   });
  }
  upcoming.hidden=!upList.children.length;
+ function plainText(el){
+  var copy=el.cloneNode(true);
+  copy.querySelectorAll('rt, rp').forEach(function(node){ node.remove(); });
+  return copy.textContent.replace(/[\u200b\u2060]/g,'').replace(/\s+/g,' ').trim();
+ }
  function choiceOf(root){
   var input=root.querySelector('input:checked');
-  return {value:input.value,label:input.closest('label').textContent.replace(/\s+/g,' ').trim()};
+  return {value:input.value,label:plainText(input.closest('label'))};
  }
  function apply(listSel, filterId, countId, emptyId){
   var picked=choiceOf(document.getElementById(filterId)), n=0, plans=0;

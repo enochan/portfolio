@@ -23,6 +23,74 @@ def visible(html: str) -> str:
     return html.replace("\u200b", "").replace("\u2060", "").replace("\u00a0", " ")
 
 
+FILTER_LABELS = {
+    "all": "すべて",
+    "talk": "登壇・講座",
+    "write": "執筆・インタビュー",
+    "make": "製作",
+    "career": "経歴",
+    "paper": "論文",
+    "patent": "特許",
+    "award": "受賞",
+    "book": "書籍",
+}
+
+
+def compact_text(html: str) -> str:
+    text = re.sub(r"<[^>]+>", "", html)
+    text = text.replace("\u200b", "").replace("\u2060", "").replace("\u00a0", "")
+    return re.sub(r"\s+", "", text)
+
+
+def check_filter_count_labels(archive_raw: str, *, require_make: bool = False) -> list[str]:
+    errors: list[str] = []
+    if "closest('label').textContent" in archive_raw:
+        errors.append("archive/index.html: 絞り込みラベルを textContent のまま読んではいけません。")
+    if "querySelectorAll('rt, rp')" not in archive_raw and 'querySelectorAll("rt, rp")' not in archive_raw:
+        errors.append("archive/index.html: 件数表示の前にルビを除いてください。")
+    if "plainText(input.closest('label'))" not in archive_raw:
+        errors.append("archive/index.html: 件数表示はルビを除いたラベルを使ってください。")
+
+    found = set(re.findall(r'name="tl-kind" value="([^"]+)"', archive_raw))
+    expected_values = set(FILTER_LABELS)
+    if not require_make:
+        expected_values.discard("make")
+    missing = expected_values - found
+    extra = found - set(FILTER_LABELS)
+    if missing:
+        errors.append("archive/index.html: 絞り込みが足りません: " + "、".join(sorted(missing)))
+    if extra:
+        errors.append("archive/index.html: 想定外の絞り込みがあります: " + "、".join(sorted(extra)))
+    if require_make and "make" not in found:
+        errors.append("archive/index.html: 製作の項目があるのに絞り込みが出ていません。")
+
+    for value in sorted(found):
+        expected = FILTER_LABELS.get(value)
+        if not expected:
+            continue
+        match = re.search(
+            rf'<label class="choice"><input type="radio" name="tl-kind" value="{re.escape(value)}"[^>]*>(.*?)</label>',
+            archive_raw,
+        )
+        if not match:
+            errors.append(f"archive/index.html: 絞り込み {value} がありません。")
+            continue
+        visible_label = compact_text(visible(match.group(1)))
+        raw_label = compact_text(match.group(1))
+        if visible_label != expected:
+            errors.append(f"archive/index.html: 絞り込み {value} の表示は {expected} にしてください。")
+        if "<rt" in match.group(1) and raw_label == visible_label:
+            errors.append(f"archive/index.html: 絞り込み {value} の textContent からルビの読みが消えていません。")
+        if value == "talk":
+            if "とうだん" not in match.group(1):
+                errors.append("archive/index.html: 登壇のルビがありません。")
+            if "とうだん" not in raw_label:
+                errors.append("archive/index.html: ルビ付きラベルの textContent には読みが含まれます。")
+            if visible_label != "登壇・講座":
+                errors.append("archive/index.html: 件数表示用の登壇ラベルは 登壇・講座 にしてください。")
+    return errors
+
+
 def check_make_fixture() -> list[str]:
     fixture_path = ROOT / "test" / "fixtures" / "make-event.json"
     events_path = ROOT / "events.json"
@@ -37,7 +105,8 @@ def check_make_fixture() -> list[str]:
         if built.returncode != 0:
             return ["製作のテスト用データでビルドできませんでした。"]
         index = visible((DIST / "index.html").read_text(encoding="utf-8"))
-        archive = visible((DIST / "archive" / "index.html").read_text(encoding="utf-8"))
+        archive_raw = (DIST / "archive" / "index.html").read_text(encoding="utf-8")
+        archive = visible(archive_raw)
         llms_full = (DIST / "llms-full.txt").read_text(encoding="utf-8")
         title = fixture["title"]
         detail = fixture["detail"]
@@ -57,6 +126,7 @@ def check_make_fixture() -> list[str]:
             errors.append("index.html: 製作のテスト項目が、タグ・日付・GitHubリンク付きタイトル・補足の形で出ていません。")
         if 'name="tl-kind" value="make"' not in archive or ">製作</label>" not in archive:
             errors.append("archive/index.html: 製作の項目があるのに絞り込みが出ていません。")
+        errors.extend(check_filter_count_labels(archive_raw, require_make=True))
         expected_llms = f"- 製作 ｜ 2026年12月1日 ｜ [{title}]({url}) — {detail}"
         if expected_llms not in llms_full:
             errors.append("llms-full.txt: 製作のテスト項目が種類、日付、リンク付きタイトル、補足の順で出ていません。")
@@ -150,6 +220,9 @@ def main() -> int:
         errors.append("archive/index.html: 製作の項目がないのに絞り込みが出ています。")
     if "テスト用の製作物（例）" in index or "テスト用の製作物（例）" in archive or "テスト用の製作物（例）" in llms_full:
         errors.append("サイトデータにテスト用の製作項目が入っています。")
+
+    archive_raw = (DIST / "archive" / "index.html").read_text(encoding="utf-8")
+    errors.extend(check_filter_count_labels(archive_raw))
 
     fixture_errors = check_make_fixture()
     errors.extend(fixture_errors)
