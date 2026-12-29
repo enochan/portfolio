@@ -375,8 +375,10 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         errors.append("dist/index.html: ヘッダーのリンクは サイト内リンク のナビに入れてください。")
     if ">denomoto.ai</a>" in html:
         errors.append("dist/index.html: ヘッダー左上は 榎本大貴 にしてください。")
-    if 'href="#activity">最近の活動を見る</a>' not in html or 'href="#career">略歴を見る</a>' not in html:
-        errors.append("dist/index.html: 最初の画面に活動と略歴のボタンがありません。")
+    if "最近の活動を見る" in html or "略歴を見る" in html or "hero-actions" in html:
+        errors.append("dist/index.html: 最初の画面の活動と略歴のボタンが残っています。")
+    if 'href="#activity">活動</a>' not in html or 'href="#career">略歴</a>' not in html:
+        errors.append("dist/index.html: ヘッダーの活動と略歴がありません。")
     if SITE_URL not in html or "https://enochan.github.io/portfolio/" in html:
         errors.append("dist/index.html: canonical などの URL が https://denomoto.ai/ になっていません。")
     if SITE_URL not in llms or "enochan.github.io" in llms:
