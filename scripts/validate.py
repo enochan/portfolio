@@ -421,6 +421,35 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         errors.append("dist/index.html: 名前がありません。")
     if "返信は本人が行います。" not in html:
         errors.append("dist/index.html: 返信は本人が行います、の案内がありません。")
+    if "formsubmit.co" in html.lower() or "FormSubmit" in html:
+        errors.append("dist/index.html: 外部の送信サービスが残っています。")
+    if 'action="/api/contact"' not in html or 'method="POST"' not in html:
+        errors.append("dist/index.html: 問い合わせは /api/contact へ POST してください。")
+    if "入力内容は、お問い合わせへの対応にだけ使います。" not in html:
+        errors.append("dist/index.html: 個人情報の扱いの説明がありません。")
+    for needle in (
+        'for="f-name"',
+        'for="f-org"',
+        'for="f-email"',
+        'for="f-message"',
+        "用件の種類",
+        "登壇・講演のご依頼",
+        "取材・執筆のご依頼",
+        "共同研究・ご相談",
+        'value="その他"',
+        'autocomplete="name"',
+        'autocomplete="organization"',
+        'autocomplete="email"',
+        'name="website"',
+        'id="contact-turnstile"',
+        'role="status"',
+    ):
+        if needle not in html:
+            errors.append(f"dist/index.html: 問い合わせフォームに {needle} がありません。")
+    if html.count(">必須<") < 4:
+        errors.append("dist/index.html: 必須の印は文字で示してください。")
+    if "FormSubmit" in llms or "formsubmit.co" in llms.lower():
+        errors.append("dist/llms.txt: 外部の送信サービスが残っています。")
     if isinstance(site, dict):
         products = site.get("products") if isinstance(site.get("products"), list) else []
         apps = site.get("apps") if isinstance(site.get("apps"), list) else []

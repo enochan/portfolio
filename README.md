@@ -20,7 +20,10 @@
 | `src/display-settings.js` | 表示設定。ビルド時に両方へ入れる |
 | `scripts/build.mjs` | データから `dist/index.html`、`dist/archive/index.html`、`dist/llms.txt` を作る |
 | `scripts/validate.py` | データの書き間違いと、生成結果を確認する |
-| `src/worker.js` | Cloudflare Workers の入口。いまは静的ファイルを返し、`/api/` は後から足す場所 |
+| `src/worker.js` | Cloudflare Workers の入口。静的ファイルを返し、`/api/contact` で問い合わせを受け付ける |
+| `src/contact.js` | 問い合わせの入力確認、Turnstile の確認、D1 への保存 |
+| `migrations/` | D1 の `contact_submissions` などを作る SQL |
+| `docs/contact.md` | 本番とプレビューで必要な Cloudflare 側の準備 |
 | `wrangler.jsonc` | Worker 名、アカウント、独自ドメイン `denomoto.ai`、配信する `dist/` |
 | `dist/` | ビルド結果。公開サイトに出すのはこの中だけ。Git には入れない |
 | `favicon.ico` / `apple-touch-icon.png` | ファビコンとホーム画面用アイコン |
@@ -28,7 +31,7 @@
 
 `README.md`、`wrangler.jsonc`、`package.json`、テンプレート、検証スクリプト、`data/site.json` は `dist/` に入らないので、公開サイトからは見えません。
 
-ページの URL（canonical、OGP、`llms.txt`）は `https://denomoto.ai/` です。全件は `https://denomoto.ai/archive/` です。問い合わせフォームは、これまでどおり FormSubmit を使います。
+ページの URL（canonical、OGP、`llms.txt`）は `https://denomoto.ai/` です。全件は `https://denomoto.ai/archive/` です。問い合わせは、同じ Worker の `/api/contact` で受け付け、D1 に保存します。準備は [docs/contact.md](docs/contact.md) です。
 
 ## ローカルでの確認
 
@@ -42,7 +45,9 @@ python3 -m http.server 8000 --directory dist
 
 ブラウザで http://localhost:8000/ と http://localhost:8000/archive/ を開きます。`npm run check` はビルドと検証をまとめて実行します。
 
-配信される HTML には本文が入っているので、JavaScript が無効でもプロフィール、考え、関心のある分野、直近の活動、研究、経歴、全件を読めます。メニュー、絞り込み、予定の移動、フォームの入力チェックは JavaScript を使います。
+配信される HTML には本文が入っているので、JavaScript が無効でもプロフィール、考え、関心のある分野、直近の活動、研究、経歴、全件を読めます。メニュー、絞り込み、予定の移動は JavaScript を使います。問い合わせは JavaScript がなくても POST でき、結果のページが出ます。入力チェックの補助は JavaScript を使います。
+
+問い合わせをローカルで試すときは、`.dev.vars.example` を `.dev.vars` にコピーし、`npm run build` のあと `npx wrangler d1 migrations apply DB --local` と `npx wrangler dev` を実行します。Turnstile はテスト用キーで動きます。
 
 ## コンテンツの追加・修正
 
@@ -216,4 +221,4 @@ npx wrangler deploy
 
 GitHub Pages（https://enochan.github.io/portfolio/）は、独自ドメインへ切り替えたあと、リポジトリの Settings → Pages で止めてください。止めるまでは、古い公開が残ることがあります。
 
-問い合わせフォームや、後から足すサーバー処理は、`src/worker.js` の `/api/` 以下に追加します。静的ファイルの配信はそのまま使えます。
+問い合わせの受け付けは `src/worker.js` の `/api/contact` です。静的ファイルの配信はそのまま使えます。D1 と Turnstile の準備は [docs/contact.md](docs/contact.md) を見てください。

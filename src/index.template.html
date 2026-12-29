@@ -11,6 +11,7 @@
 <link rel="alternate" type="text/markdown" href="llms.txt" title="llms.txt">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <meta property="og:title" content="{{TITLE}}">
 <meta property="og:description" content="{{DESCRIPTION}}">
 <meta property="og:type" content="website">
@@ -136,32 +137,46 @@
    <h2 class="sec-title" id="h-contact">お問い合わせ</h2>
    <div class="contact">
     <p class="reply">返信は本人が行います。</p>
-    <p class="note">送信内容は、外部サービスの <a href="https://formsubmit.co/">FormSubmit</a> を経由して届きます。</p>
+    <p class="note" id="privacy-note">入力内容は、お問い合わせへの対応にだけ使います。</p>
     <div id="form-status" class="status" role="status" aria-live="polite" tabindex="-1"></div>
-    <form id="contact-form" action="https://formsubmit.co/dffb1aba5090e823fb3f12306cceace2" method="POST">
-     <input type="hidden" name="_subject" value="ポートフォリオサイトからのお問い合わせ">
-     <input type="hidden" name="_template" value="table">
-     <input type="hidden" name="_captcha" value="false">
-     <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <form id="contact-form" action="/api/contact" method="POST">
+     <input type="hidden" name="client" id="f-client" value="">
+     <div class="honey" aria-hidden="true">
+      <label for="f-website">ウェブサイト</label>
+      <input id="f-website" type="text" name="website" tabindex="-1" autocomplete="off">
+     </div>
      <div class="field">
       <label for="f-name">お名前<span class="tag req">必須</span></label>
-      <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-err">
+      <input id="f-name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="f-name-err">
       <p class="err" id="f-name-err"></p>
      </div>
      <div class="field">
-      <label for="f-email">メールアドレス<span class="tag req">必須</span></label>
-      <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="f-email-err">
+      <label for="f-org">ご所属<span class="tag opt">任意</span></label>
+      <input id="f-org" name="affiliation" type="text" autocomplete="organization" maxlength="200" aria-describedby="f-org-err">
+      <p class="err" id="f-org-err"></p>
+     </div>
+     <div class="field">
+      <label for="f-email">メール<span class="tag req">必須</span></label>
+      <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="f-email-err">
       <p class="err" id="f-email-err"></p>
      </div>
+     <fieldset class="field" id="f-category-set" aria-describedby="f-category-err">
+      <legend>用件の種類<span class="tag req">必須</span></legend>
+      <label class="choice"><input type="radio" name="category" value="登壇・講演のご依頼" required> 登壇・講演のご依頼</label>
+      <label class="choice"><input type="radio" name="category" value="取材・執筆のご依頼"> 取材・執筆のご依頼</label>
+      <label class="choice"><input type="radio" name="category" value="共同研究・ご相談"> 共同研究・ご相談</label>
+      <label class="choice"><input type="radio" name="category" value="その他"> その他</label>
+      <p class="err" id="f-category-err"></p>
+     </fieldset>
      <div class="field">
-      <label for="f-org">ご所属<span class="tag opt">任意</span></label>
-      <input id="f-org" name="organization" type="text" autocomplete="organization">
-     </div>
-     <div class="field">
-      <label for="f-message">お問い合わせ内容<span class="tag req">必須</span></label>
-      <textarea id="f-message" name="message" required aria-describedby="f-message-err"></textarea>
+      <label for="f-message">内容<span class="tag req">必須</span></label>
+      <textarea id="f-message" name="message" maxlength="4000" required aria-describedby="f-message-err"></textarea>
       <p class="err" id="f-message-err"></p>
      </div>
+     <div class="cf-turnstile" id="contact-turnstile"></div>
+     <noscript>
+      <p class="note">JavaScript が無効でも送信できます。確認の部品は表示されないことがあります。</p>
+     </noscript>
      <button type="submit" class="submit">送信する</button>
     </form>
    </div>
@@ -248,23 +263,60 @@
  }
 
  var form=document.getElementById('contact-form'),status=document.getElementById('form-status'),submit=form.querySelector('.submit'),sending=false,tried=false;
+ var client=document.getElementById('f-client');
+ if(client) client.value='js';
+ var turnstileWidgetId;
+ function renderTurnstile(){
+  var host=document.getElementById('contact-turnstile');
+  if(!host||!window.turnstile)return;
+  fetch('/api/contact-config',{headers:{'Accept':'application/json'}})
+   .then(function(r){return r.json()})
+   .then(function(cfg){
+    if(!cfg||!cfg.siteKey)return;
+    turnstileWidgetId=window.turnstile.render(host,{sitekey:cfg.siteKey,action:'contact',language:'ja',theme:'light'});
+   })
+   .catch(function(){});
+ }
+ if(window.turnstile) renderTurnstile();
+ else window.addEventListener('load',function(){if(window.turnstile)renderTurnstile()});
  form.noValidate=true;
  var checks=[
-  {el:form.elements.namedItem('name'),msg:function(v){return v?'':'お名前を入力してください。'}},
-  {el:form.elements.namedItem('email'),msg:function(v,e){return !v?'メールアドレスを入力してください。':e.validity.typeMismatch?'メールアドレスの形式で入力してください（例：name@example.com）。':''}},
-  {el:form.elements.namedItem('message'),msg:function(v){return v?'':'お問い合わせ内容を入力してください。'}}
+  {el:form.elements.namedItem('name'),err:'f-name-err',msg:function(v){return !v?'お名前を入力してください。':v.length>100?'お名前は100文字以内で入力してください。':''}},
+  {el:form.elements.namedItem('affiliation'),err:'f-org-err',msg:function(v){return v.length>200?'ご所属は200文字以内で入力してください。':''}},
+  {el:form.elements.namedItem('email'),err:'f-email-err',msg:function(v,e){return !v?'メールアドレスを入力してください。':e.validity.typeMismatch?'メールアドレスの形式で入力してください（例：name@example.com）。':''}},
+  {el:form.elements.namedItem('message'),err:'f-message-err',msg:function(v){return v?'':'内容を入力してください。'}}
  ];
+ function categoryValue(){
+  var picked=form.querySelector('input[name="category"]:checked');
+  return picked?picked.value:'';
+ }
+ function setFieldError(el, errId, message){
+  var err=document.getElementById(errId);
+  if(err) err.textContent=message;
+  if(!el) return;
+  if(el instanceof RadioNodeList || (el.length && !el.tagName)){
+   [].forEach.call(el,function(item){if(message)item.setAttribute('aria-invalid','true');else item.removeAttribute('aria-invalid')});
+   var set=document.getElementById('f-category-set');
+   if(set){if(message)set.setAttribute('aria-invalid','true');else set.removeAttribute('aria-invalid')}
+   return;
+  }
+  if(message) el.setAttribute('aria-invalid','true'); else el.removeAttribute('aria-invalid');
+ }
  function validate(){
   var bad=[];
   checks.forEach(function(c){
    var m=c.msg(c.el.value.trim(),c.el);
-   document.getElementById(c.el.id+'-err').textContent=m;
-   if(m){c.el.setAttribute('aria-invalid','true');bad.push(c.el)}else c.el.removeAttribute('aria-invalid');
+   setFieldError(c.el,c.err,m);
+   if(m) bad.push(c.el);
   });
+  var categoryMsg=categoryValue()?'':'用件の種類を選んでください。';
+  setFieldError(form.elements.namedItem('category'),'f-category-err',categoryMsg);
+  if(categoryMsg) bad.push(form.querySelector('input[name="category"]'));
   return bad;
  }
  function setStatus(cls,text){status.className='status'+(cls?' '+cls:'');status.textContent=text}
  checks.forEach(function(c){c.el.addEventListener('input',function(){if(tried)validate()})});
+ form.querySelectorAll('input[name="category"]').forEach(function(el){el.addEventListener('change',function(){if(tried)validate()})});
  form.addEventListener('submit',function(e){
   e.preventDefault();
   if(sending)return;
@@ -274,11 +326,20 @@
   sending=true;
   submit.setAttribute('aria-disabled','true');
   setStatus('sending','送信しています…');
-  var body={};new FormData(form).forEach(function(v,k){body[k]=v});
-  fetch('https://formsubmit.co/ajax/dffb1aba5090e823fb3f12306cceace2',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)})
-   .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||String(j.success)!=='true')throw new Error(j.message||r.status)})})
-   .then(function(){form.reset();tried=false;setStatus('done','お問い合わせを送信しました。ありがとうございました。');status.focus()})
-   .catch(function(){setStatus('error','送信できませんでした。通信状況を確認して、もう一度お試しください。')})
+  fetch('/api/contact',{method:'POST',headers:{'Accept':'application/json'},body:new FormData(form)})
+   .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||j.ok!==true)throw j})})
+   .then(function(){form.reset();if(client)client.value='js';tried=false;setStatus('done','お問い合わせを受け付けました。ありがとうございました。');status.focus();if(window.turnstile&&turnstileWidgetId!==undefined)try{window.turnstile.reset(turnstileWidgetId)}catch(err){}})
+   .catch(function(j){
+    if(j&&j.errors){
+     Object.keys(j.errors).forEach(function(key){
+      var map={name:'f-name-err',affiliation:'f-org-err',email:'f-email-err',category:'f-category-err',message:'f-message-err'};
+      var err=document.getElementById(map[key]);
+      if(err) err.textContent=j.errors[key];
+     });
+    }
+    setStatus('error',(j&&j.message)||'送信できませんでした。通信状況を確認して、もう一度お試しください。');
+    if(window.turnstile&&turnstileWidgetId!==undefined)try{window.turnstile.reset(turnstileWidgetId)}catch(err){}
+   })
    .then(function(){sending=false;submit.removeAttribute('aria-disabled')});
  });
 })();

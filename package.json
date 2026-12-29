@@ -6,10 +6,13 @@
     "build": "node scripts/build.mjs",
     "validate": "python3 scripts/validate.py",
     "check": "npm run build && npm run validate",
+    "test": "npm run build && vitest run",
     "preview": "npm run build && python3 -m http.server 8000 --directory dist"
   },
   "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.2",
     "budoux": "^0.11.0",
+    "vitest": "^5.1.2",
     "wrangler": "^4.177.0"
   }
 }

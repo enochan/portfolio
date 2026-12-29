@@ -1,9 +1,24 @@
+import { handleContact, turnstileSiteKey } from "./contact.js";
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // 今後のサーバー処理（問い合わせ、訪問者メモ、ミニアプリなど）は
-    // /api/ 以下に足し、それ以外は静的ファイルへ渡します。
+    if (url.pathname === "/api/contact") {
+      return handleContact(request, env);
+    }
+
+    if (url.pathname === "/api/contact-config" && request.method === "GET") {
+      return new Response(JSON.stringify({
+        siteKey: turnstileSiteKey(env, url.hostname),
+      }), {
+        headers: {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": "no-store",
+        },
+      });
+    }
+
     if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
       return new Response("Not found", {
         status: 404,
