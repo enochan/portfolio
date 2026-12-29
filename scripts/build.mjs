@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadDefaultJapaneseParser } from "budoux";
+import { createRubyEngine, rubyDocument } from "./ruby.mjs";
 
 const jaParser = loadDefaultJapaneseParser();
 
@@ -118,7 +119,7 @@ function phraseBreaks(text) {
 }
 
 function phraseDocument(html) {
-  return html.replace(/<title\b[\s\S]*?<\/title>|<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<[^>]+>|[^<]+/gi, (chunk) => (
+  return html.replace(/<title\b[\s\S]*?<\/title>|<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<ruby\b[\s\S]*?<\/ruby>|<[^>]+>|[^<]+/gi, (chunk) => (
     chunk.startsWith("<") ? chunk : phraseBreaks(chunk)
   ));
 }
@@ -201,7 +202,7 @@ function eventLine2(item) {
 
 const FILTER_KINDS = [
   { type: "talk", label: "登壇・講座", swatch: "var(--cobalt)" },
-  { type: "write", label: "執筆・インタビュー", swatch: "var(--ink)" },
+  { type: "write", label: "執筆・インタビュー", labelHtml: '執筆・<span class="choice-keep">インタビュー</span>', swatch: "var(--ink)" },
   { type: "make", label: "製作", swatch: "var(--invalid)" },
   { type: "career", label: "経歴", swatch: "var(--yellow)" },
   { type: "paper", label: "論文", swatch: "var(--ink)" },
@@ -218,7 +219,7 @@ function filterChoicesHtml(events, works) {
   );
   return FILTER_KINDS
     .filter((kind) => present.has(kind.type))
-    .map((kind) => `      <label class="choice"><input type="radio" name="tl-kind" value="${esc(kind.type)}"><span class="sw" style="background:${kind.swatch}" aria-hidden="true"></span>${esc(kind.label)}</label>`)
+    .map((kind) => `      <label class="choice"><input type="radio" name="tl-kind" value="${esc(kind.type)}"><span class="sw" style="background:${kind.swatch}" aria-hidden="true"></span>${kind.labelHtml || esc(kind.label)}</label>`)
     .join("\n");
 }
 
@@ -238,6 +239,25 @@ function workLine2(item) {
   return "";
 }
 
+function peopleHtml(people) {
+  const text = textBit(people);
+  return text ? `<span class="no-ruby">${esc(text)}</span>` : "";
+}
+
+function workLine2Html(item) {
+  const bits = [];
+  if (item.type === "paper") {
+    bits.push(textBit(item.venue) ? keepHtmlText(item.venue) : "", peopleHtml(item.people), item.reviewed === true ? "査読あり" : "");
+  } else if (item.type === "book") {
+    bits.push(textBit(item.venue) ? keepHtmlText(item.venue) : "", peopleHtml(item.people), textBit(item.note) ? keepHtmlText(item.note) : "");
+  } else if (item.type === "award") {
+    bits.push(textBit(item.work) ? keepHtmlText(item.work) : "", peopleHtml(item.people));
+  } else if (item.type === "patent") {
+    bits.push(textBit(item.number) ? keepHtmlText(item.number) : "", peopleHtml(item.people));
+  }
+  return bits.filter(Boolean).join(LINE2_SEP);
+}
+
 function dateSlotHtml(datetime, visible, plan) {
   const planHtml = plan ? `<span class="plan">予定</span> ｜ ` : "";
   if (datetime && visible) {
@@ -250,6 +270,10 @@ function line2Html(text) {
   return text ? `<p class="rec-sub">${keepHtmlText(text)}</p>` : "";
 }
 
+function line2RawHtml(html) {
+  return html ? `<p class="rec-sub">${html}</p>` : "";
+}
+
 function eventCard(item, heading = "h3") {
   const title = item.url ? `<a href="${esc(item.url)}">${esc(item.title)}</a>` : esc(item.title);
   return `<li class="rec-item" data-type="${esc(item.type || "")}" data-date="${esc(item.date || "")}">${tagHtml(eventTag(item))}${dateSlotHtml(item.date, visibleDate(item.date, item.dateLabel), item.plan)}<div class="rec-body"><${heading} class="rec-title">${title}</${heading}>${line2Html(eventLine2(item))}</div></li>`;
@@ -260,7 +284,7 @@ function workCard(item, heading = "h3") {
   const lang = english ? ' lang="en"' : "";
   const title = english ? esc(item.title) : phraseHtml(item.title);
   const dateAttr = item.year ? ` data-date="${esc(item.year)}"` : "";
-  return `<li class="rec-item" data-type="${esc(item.type || "")}"${dateAttr}>${tagHtml(workTag(item))}${dateSlotHtml(item.year, item.year, false)}<div class="rec-body"><${heading} class="rec-title"${lang}>${title}</${heading}>${line2Html(workLine2(item))}</div></li>`;
+  return `<li class="rec-item" data-type="${esc(item.type || "")}"${dateAttr}>${tagHtml(workTag(item))}${dateSlotHtml(item.year, item.year, false)}<div class="rec-body"><${heading} class="rec-title"${lang}>${title}</${heading}>${line2RawHtml(workLine2Html(item))}</div></li>`;
 }
 
 function careerCard(item) {
@@ -689,12 +713,14 @@ const privacy = fill(privacyTemplate, {
 
 if (html.includes("{{") || archive.includes("{{") || privacy.includes("{{")) throw new Error("unfilled placeholder remains");
 
+const rubyEngine = await createRubyEngine(root);
+
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(path.join(dist, "archive"), { recursive: true });
 fs.mkdirSync(path.join(dist, "privacy"), { recursive: true });
-fs.writeFileSync(path.join(dist, "index.html"), phraseDocument(html));
-fs.writeFileSync(path.join(dist, "archive", "index.html"), phraseDocument(archive));
-fs.writeFileSync(path.join(dist, "privacy", "index.html"), phraseDocument(privacy));
+fs.writeFileSync(path.join(dist, "index.html"), phraseDocument(rubyDocument(html, rubyEngine)));
+fs.writeFileSync(path.join(dist, "archive", "index.html"), phraseDocument(rubyDocument(archive, rubyEngine)));
+fs.writeFileSync(path.join(dist, "privacy", "index.html"), phraseDocument(rubyDocument(privacy, rubyEngine)));
 fs.writeFileSync(path.join(dist, "llms.txt"), llmsText(site));
 fs.writeFileSync(path.join(dist, "llms-full.txt"), llmsFullText(site, events, works));
 for (const name of ["favicon.ico", "apple-touch-icon.png", "events.json", "works.json"]) {
@@ -705,6 +731,11 @@ const logoDir = path.join(root, "public", "logos");
 fs.mkdirSync(path.join(dist, "logos"), { recursive: true });
 for (const name of fs.readdirSync(logoDir)) {
   fs.copyFileSync(path.join(logoDir, name), path.join(dist, "logos", name));
+}
+const fontDir = path.join(root, "public", "fonts");
+fs.mkdirSync(path.join(dist, "fonts"), { recursive: true });
+for (const name of fs.readdirSync(fontDir)) {
+  fs.copyFileSync(path.join(fontDir, name), path.join(dist, "fonts", name));
 }
 const photoSrc = site.photo && typeof site.photo.src === "string" ? site.photo.src.trim() : "";
 if (photoSrc) {
