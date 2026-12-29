@@ -233,7 +233,7 @@ html.mode-wide .rec-title { line-height: 1.95; }
 .plus { display: grid; gap: 32px; }
 .plus > * { min-width: 0; }
 .more { margin: 16px 0 0; }
-.more a, .note a, .archive-main a, .practice-box a {
+.more a, .note a, .archive-main a, .privacy-main a, .practice-box a, .f-privacy a, footer a {
   display: inline-flex; align-items: center; min-height: 24px; min-width: 24px;
 }
 .archive-main .rec-title a { display: inline; min-height: 0; padding-block: 2px; }
@@ -421,6 +421,14 @@ html.mode-contrast .opt-btn { border-width: 2px; border-color: #000; }
 .year h3 { font-size: 1.25rem; margin: 1.25rem 0 .5rem; }
 .archive-main h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 .75rem; }
 .archive-main h2 { font-size: 1.25rem; }
+.privacy-main { max-width: none; }
+.privacy-main .band-inner { max-width: var(--read); }
+.privacy-main h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 .75rem; }
+.privacy-main h2 { font-size: 1.25rem; margin: 1.6rem 0 .6rem; }
+.privacy-main ul { margin: .4rem 0 1rem; padding-inline-start: 1.2em; }
+.privacy-main li { margin: .25rem 0; }
+.f-privacy { margin: 18px 0 0; }
+.f-privacy a { font-weight: 700; }
 
 @media (max-width: 350px) {
   .band-inner { padding-left: 16px; padding-right: 16px; }

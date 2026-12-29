@@ -452,6 +452,7 @@ ${site.practice.map((line) => `- ${line}`).join("\n")}
 - ${site.llms.contactRequest}
 - ${site.llms.contactReply}
 - ${site.llms.contactFormSubmit}
+- [プライバシーポリシー](${url}privacy/)
 
 ## リンク
 
@@ -465,6 +466,7 @@ const events = readJson("events.json");
 const works = readJson("works.json");
 const template = fs.readFileSync(path.join(root, "src/index.template.html"), "utf8");
 const archiveTemplate = fs.readFileSync(path.join(root, "src/archive.template.html"), "utf8");
+const privacyTemplate = fs.readFileSync(path.join(root, "src/privacy.template.html"), "utf8");
 const sharedCss = fs.readFileSync(path.join(root, "src/shared.css"), "utf8");
 const displayJs = fs.readFileSync(path.join(root, "src/display-settings.js"), "utf8");
 const linkNamesJs = fs.readFileSync(path.join(root, "src/link-names.js"), "utf8");
@@ -539,12 +541,21 @@ const archive = fill(archiveTemplate, {
   PRESENTATIONS: esc(site.presentationsUrl),
 });
 
-if (html.includes("{{") || archive.includes("{{")) throw new Error("unfilled placeholder remains");
+const privacy = fill(privacyTemplate, {
+  SHARED_CSS: sharedCss,
+  DISPLAY_JS: displayJs,
+  NAME: esc(site.name),
+  SITE_URL: esc(site.siteUrl),
+});
+
+if (html.includes("{{") || archive.includes("{{") || privacy.includes("{{")) throw new Error("unfilled placeholder remains");
 
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(path.join(dist, "archive"), { recursive: true });
+fs.mkdirSync(path.join(dist, "privacy"), { recursive: true });
 fs.writeFileSync(path.join(dist, "index.html"), phraseDocument(html));
 fs.writeFileSync(path.join(dist, "archive", "index.html"), phraseDocument(archive));
+fs.writeFileSync(path.join(dist, "privacy", "index.html"), phraseDocument(privacy));
 fs.writeFileSync(path.join(dist, "llms.txt"), llmsText(site, works));
 for (const name of ["favicon.ico", "apple-touch-icon.png", "events.json", "works.json"]) {
   fs.copyFileSync(path.join(root, name), path.join(dist, name));

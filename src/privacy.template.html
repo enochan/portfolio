@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#294799">
+<title>プライバシーポリシー｜{{NAME}}</title>
+<meta name="description" content="{{NAME}}のポートフォリオサイトのプライバシーポリシー。">
+<link rel="canonical" href="{{SITE_URL}}privacy/">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<script>
+(function () {
+  const root = document.documentElement;
+  root.classList.add("js");
+  try {
+    const saved = JSON.parse(localStorage.getItem("denomoto-display-settings") || "{}") || {};
+    const get = (k, d) => typeof saved[k] === "boolean" ? saved[k] : d;
+    root.classList.toggle("mode-large", get("large", false));
+    root.classList.toggle("mode-wide", get("wide", false));
+    root.classList.toggle("mode-contrast", get("contrast", matchMedia("(prefers-contrast: more)").matches));
+    root.classList.toggle("reduce-motion", get("motion", matchMedia("(prefers-reduced-motion: reduce)").matches));
+  } catch (e) {}
+})();
+</script>
+<style>
+{{SHARED_CSS}}
+</style>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">本文へスキップ</a>
+<header class="band-cobalt">
+ <div class="band-inner">
+  <nav class="top-nav" aria-label="サイト内リンク">
+   <a class="site-home" href="../">{{NAME}}</a>
+   <div class="nav-end">
+    <a class="nav-section" href="../archive/">活動</a>
+    <a class="nav-section" href="../#career">略歴</a>
+    <button class="settings-btn" id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings-panel">表示設定</button>
+   </div>
+  </nav>
+ </div>
+</header>
+<main id="main" class="privacy-main" tabindex="-1">
+ <div class="band-white">
+  <div class="band-inner">
+   <h1>プライバシーポリシー</h1>
+   <p>このサイトは、{{NAME}}が個人で運営するポートフォリオです。ここでは、このサイトで扱う情報について説明します。</p>
+
+   <section aria-labelledby="h-operator">
+    <h2 id="h-operator">運営者</h2>
+    <p>運営者は{{NAME}}です。</p>
+   </section>
+
+   <section aria-labelledby="h-collect">
+    <h2 id="h-collect">取得する情報</h2>
+    <p>お問い合わせフォームでは、次の項目を受け取ります。用件の種類は集めません。</p>
+    <ul>
+     <li>お名前</li>
+     <li>ご所属（任意）</li>
+     <li>メールアドレス</li>
+     <li>内容</li>
+    </ul>
+    <p>送信を受け付けると、あわせて次の情報を保存します。</p>
+    <ul>
+     <li>送信日時</li>
+     <li>対応状況</li>
+     <li>送信回数を制限するための、IPアドレスのハッシュ値</li>
+     <li>その制限の開始時刻と、送信回数</li>
+    </ul>
+    <p>IPアドレスそのものは保存しません。</p>
+    <p>表示設定（文字を大きく、行間を広く、高コントラスト、動きを止める）は、お使いの端末のブラウザに保存します。この設定はサーバーへ送りません。</p>
+   </section>
+
+   <section aria-labelledby="h-purpose">
+    <h2 id="h-purpose">利用目的</h2>
+    <p>取得した情報は、次の目的に使います。</p>
+    <ul>
+     <li>お問い合わせへの対応</li>
+     <li>迷惑な送信の防止</li>
+    </ul>
+   </section>
+
+   <section aria-labelledby="h-storage">
+    <h2 id="h-storage">保存場所と外部サービス</h2>
+    <p>お問い合わせの内容と、送信回数制限の情報は、Cloudflare の D1 に保存します。</p>
+    <p>このサイトの配信、データの保存、ボット判定には、Cloudflare を使います。</p>
+    <ul>
+     <li>Cloudflare（配信、D1、Turnstile）。<a href="https://www.cloudflare.com/privacypolicy/">Cloudflare のプライバシーポリシー</a></li>
+     <li>Turnstile の扱い。<a href="https://www.cloudflare.com/turnstile-privacy-policy/">Turnstile Privacy Addendum</a></li>
+    </ul>
+    <p>Cloudflare Turnstile は、ボットかどうかを判定するために、IPアドレスやブラウザの情報などを集めます。</p>
+   </section>
+
+   <section aria-labelledby="h-third">
+    <h2 id="h-third">第三者提供</h2>
+    <p>法令による場合を除き、本人の同意なく第三者には渡しません。</p>
+   </section>
+
+   <section aria-labelledby="h-retain">
+    <h2 id="h-retain">保存期間</h2>
+    <p>お問い合わせの内容は、対応を終えてから必要な期間保存します。送信回数制限の情報も、制限のために必要な期間保存します。</p>
+   </section>
+
+   <section aria-labelledby="h-analytics">
+    <h2 id="h-analytics">アクセス解析と Cookie</h2>
+    <p>このサイトは、アクセス解析を使っていません。解析用の Cookie も使っていません。</p>
+   </section>
+
+   <section aria-labelledby="h-rights">
+    <h2 id="h-rights">開示・訂正・削除</h2>
+    <p>開示、訂正、削除の依頼は、<a href="../#contact">このサイトの問い合わせフォーム</a>から送ってください。</p>
+   </section>
+
+   <section aria-labelledby="h-date">
+    <h2 id="h-date">制定日</h2>
+    <p>2026年12月30日</p>
+   </section>
+  </div>
+ </div>
+</main>
+<footer class="band-yellow">
+ <div class="band-inner">
+  <p><a href="../">トップへ戻る</a></p>
+  <p><a href="../#contact">お問い合わせ</a></p>
+  <p class="f-copy">{{NAME}}</p>
+ </div>
+</footer>
+
+<div class="settings-panel" id="settings-panel" role="region" aria-labelledby="settings-title" tabindex="-1" hidden>
+ <div class="settings-head">
+  <h2 class="settings-title" id="settings-title">表示設定</h2>
+  <div class="settings-actions">
+   <button class="reset-btn" id="btn-reset" type="button">元に戻す</button>
+   <button class="close-btn" id="btn-close" type="button">閉じる</button>
+  </div>
+ </div>
+ <div class="settings-grid">
+  <button class="opt-btn" id="btn-large" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">文字を大きく</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
+  <button class="opt-btn" id="btn-wide" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">行間を広く</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
+  <button class="opt-btn" id="btn-contrast" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">高コントラスト</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
+  <button class="opt-btn" id="btn-motion" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">動きを止める</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
+ </div>
+</div>
+<p class="settings-status" id="settings-status" role="status" aria-live="polite"></p>
+<script>
+{{DISPLAY_JS}}
+</script>
+</body>
+</html>

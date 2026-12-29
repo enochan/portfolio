@@ -40,7 +40,7 @@ PUBLIC_FILES = {
     "apple-touch-icon.png",
     "_headers",
 }
-PUBLIC_DIRS = {"archive", "logos"}
+PUBLIC_DIRS = {"archive", "logos", "privacy"}
 LOGO_FILES = {
     "x-glyph-white.png",
     "note-glyph-white.png",
@@ -397,6 +397,59 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         errors.append("dist/archive/index.html: ヘッダー左上は 榎本大貴 にしてください。")
     if 'id="settings-toggle"' not in archive or 'aria-controls="settings-panel"' not in archive:
         errors.append("dist/archive/index.html: 表示設定がありません。")
+    privacy_path = DIST / "privacy" / "index.html"
+    if not privacy_path.exists():
+        errors.append("dist/privacy/index.html: プライバシーポリシーのページがありません。")
+        privacy = ""
+    else:
+        privacy = privacy_path.read_text(encoding="utf-8").replace("\u200b", "").replace("\u2060", "").replace("\u00a0", " ")
+    if privacy:
+        if "{{" in privacy:
+            errors.append("dist/privacy/index.html: 未置換のテンプレート記号が残っています。")
+        if "<title>プライバシーポリシー｜榎本大貴</title>" not in privacy:
+            errors.append("dist/privacy/index.html: タイトルは プライバシーポリシー｜榎本大貴 にしてください。")
+        if 'class="skip-link"' not in privacy or 'href="#main"' not in privacy:
+            errors.append("dist/privacy/index.html: スキップリンクがありません。")
+        if "<h1>プライバシーポリシー</h1>" not in privacy:
+            errors.append("dist/privacy/index.html: 見出しは プライバシーポリシー にしてください。")
+        if 'id="settings-toggle"' not in privacy or 'aria-controls="settings-panel"' not in privacy:
+            errors.append("dist/privacy/index.html: 表示設定がありません。")
+        if ":focus-visible { outline: 3px solid var(--ink)" not in privacy:
+            errors.append("dist/privacy/index.html: フォーカス表示が共通CSSになっていません。")
+        if ".skip-link:focus-visible" not in privacy:
+            errors.append("dist/privacy/index.html: スキップリンクのフォーカス表示が共通CSSになっていません。")
+        for needle in (
+            "運営者は榎本大貴です。",
+            "お名前",
+            "ご所属（任意）",
+            "メールアドレス",
+            "内容",
+            "IPアドレスのハッシュ値",
+            "用件の種類は集めません。",
+            "お問い合わせへの対応",
+            "迷惑な送信の防止",
+            "Cloudflare の D1",
+            "https://www.cloudflare.com/privacypolicy/",
+            "https://www.cloudflare.com/turnstile-privacy-policy/",
+            "ボットかどうかを判定するために",
+            "法令による場合を除き、本人の同意なく第三者には渡しません。",
+            "必要な期間",
+            "アクセス解析を使っていません",
+            "このサイトの問い合わせフォーム",
+            "2026年12月30日",
+        ):
+            if needle not in privacy:
+                errors.append(f"dist/privacy/index.html: {needle} がありません。")
+        if "mailto:" in privacy or "tel:" in privacy:
+            errors.append("dist/privacy/index.html: 住所、電話、メールアドレスは書かないでください。")
+    if 'href="privacy/"' not in html or "プライバシーポリシー" not in html:
+        errors.append("dist/index.html: プライバシーポリシーへのリンクがありません。")
+    if "送信前に" not in html or 'id="privacy-before-submit"' not in html:
+        errors.append("dist/index.html: 送信ボタンの近くにプライバシーポリシーの案内がありません。")
+    if 'href="../privacy/"' not in archive:
+        errors.append("dist/archive/index.html: フッターにプライバシーポリシーへのリンクがありません。")
+    if "https://denomoto.ai/privacy/" not in llms:
+        errors.append("dist/llms.txt: プライバシーポリシーの URL がありません。")
     if 'id="works"' not in archive or ">研究業績</h2>" in archive:
         errors.append("dist/archive/index.html: 活動と研究は一つの欄にしてください。")
     if "kind-tag" not in archive:
