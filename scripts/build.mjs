@@ -306,6 +306,16 @@ function linkHtml(link) {
   return `    <li><a class="link-logo-only" href="${esc(link.url)}"><img class="link-logo link-logo-${logo.kind}" src="logos/${logo.file}" alt="${name}" width="${logo.width}" height="${logo.height}"><span class="link-name" aria-hidden="true">${name}</span></a></li>`;
 }
 
+function splitLinks(links) {
+  const logoLinks = [];
+  const textLinks = [];
+  for (const link of links || []) {
+    if (LINK_LOGOS[link.label]) logoLinks.push(link);
+    else textLinks.push(link);
+  }
+  return { logoLinks, textLinks };
+}
+
 function resolveHeroLinks(site) {
   const byLabel = new Map((site.links || []).map((link) => [link.label, link]));
   return (site.heroLinks || []).map((entry) => {
@@ -395,6 +405,7 @@ const upcomingBlock = upcomingItems.length
   : `<div id="upcoming-empty" hidden></div>`;
 
 resolveHeroLinks(site);
+const groupedLinks = splitLinks(site.links);
 
 const html = fill(template, {
   SHARED_CSS: sharedCss,
@@ -425,7 +436,8 @@ const html = fill(template, {
   EDUCATION: site.education.map((line) => `     <li>${phraseHtml(line)}</li>`).join("\n"),
   SOCIETIES: phraseHtml(site.societies),
   APPS: optionalSection("apps", "試してみる", site.apps, (item) => `    <li><p class="rec-title"><a href="${esc(item.url)}">${phraseHtml(item.name)}</a></p><p class="rec-sub">${phraseHtml(item.description || "")}</p></li>`),
-  LINKS: site.links.map((link) => linkHtml(link)).join("\n"),
+  LOGO_LINKS: groupedLinks.logoLinks.map((link) => linkHtml(link)).join("\n"),
+  TEXT_LINKS: groupedLinks.textLinks.map((link) => linkHtml(link)).join("\n"),
   PRACTICE: site.practice.map((line) => `    <li>${esc(line)}</li>`).join("\n"),
   PRACTICE_OUTSIDE: esc(site.practiceOutside),
 });
