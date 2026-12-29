@@ -471,6 +471,8 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
             "お問い合わせへの対応",
             "迷惑な送信の防止",
             "返信は榎本本人と AI で行います。",
+            "お問い合わせの内容を、AI の学習に使うことはありません。",
+            "返信のために使う AI サービスにも、学習に使わせることはありません。",
             "返信を作るために、お問い合わせの内容を AI に読ませることがあります。",
             "Cloudflare の D1",
             "https://www.cloudflare.com/privacypolicy/",
