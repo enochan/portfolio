@@ -46,6 +46,9 @@ LOGO_FILES = {
     "note-logo.svg",
     "zenn-mark.svg",
     "researchmap-130.gif",
+    "youtube-icon-red.png",
+    "instagram-glyph-gradient.png",
+    "facebook-logo-primary.png",
 }
 
 SITE_URL = "https://denomoto.ai/"
@@ -432,6 +435,9 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
             "logos/note-logo.svg": "note",
             "logos/researchmap-130.gif": "researchmap",
             "logos/zenn-mark.svg": "Zenn",
+            "logos/youtube-icon-red.png": "YouTube（みんなのアクセス）",
+            "logos/instagram-glyph-gradient.png": "Instagram",
+            "logos/facebook-logo-primary.png": "Facebook",
         }
         for img in re.findall(r"<img\b[^>]*>", html):
             src_match = re.search(r'src="([^"]+)"', img)
@@ -451,6 +457,9 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
             ("note", "logos/note-logo.svg"),
             ("researchmap", "logos/researchmap-130.gif"),
             ("Zenn", "logos/zenn-mark.svg"),
+            ("YouTube（みんなのアクセス）", "logos/youtube-icon-red.png"),
+            ("Instagram", "logos/instagram-glyph-gradient.png"),
+            ("Facebook", "logos/facebook-logo-primary.png"),
         ):
             logo_link = re.search(
                 rf'<a class="link-logo-only" href="[^"]+"><img class="link-logo[^"]*" src="{re.escape(src)}" alt="{re.escape(label)}"[^>]*><span class="link-name" aria-hidden="true">{re.escape(label)}</span></a>',

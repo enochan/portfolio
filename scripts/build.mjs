@@ -296,6 +296,9 @@ const LINK_LOGOS = {
   X: { file: "x-logo-black.png", width: 24, height: 25, kind: "x" },
   note: { file: "note-logo.svg", width: 72, height: 27, kind: "note" },
   researchmap: { file: "researchmap-130.gif", width: 130, height: 40, kind: "researchmap" },
+  "YouTube（みんなのアクセス）": { file: "youtube-icon-red.png", width: 1255, height: 1075, kind: "youtube" },
+  Instagram: { file: "instagram-glyph-gradient.png", width: 32, height: 32, kind: "instagram" },
+  Facebook: { file: "facebook-logo-primary.png", width: 32, height: 32, kind: "facebook" },
   Zenn: { file: "zenn-mark.svg", width: 28, height: 28, kind: "zenn" },
 };
 

@@ -114,7 +114,7 @@ Asia/Tokyo の今日より後の日付は、トップでは「今後の予定」
 
 `data/site.json` を編集します。ページの文章と `llms.txt` の文章は、このファイルから作られます。`llms.txt` を手で同期する必要はありません。リンク欄は `links` です。`heroLinks` には `links` の label だけを書き、同じ URL を重ねて書きません。Facebook は `https://www.facebook.com/` にします。
 
-リンク欄の X、note、researchmap、Zenn は、各公式配布元のロゴだけのリンクです。表示は `links` のうちロゴがあるものを先に出し、そのあとに文字リンクを出します。画像の `alt` は「X」「note」「researchmap」「Zenn」で、リンクの名前になります。マウスを乗せるかフォーカスすると、同じ名前がロゴの下に出ます。この表示は読み上げから外しています。表示にポインターを移しても残り、Esc で消せます。GitHub は、このサイトの `links` に GitHub の URL がないため、ロゴを付けていません。ロゴのないサービスは文字リンクのままです。
+リンク欄の X、note、researchmap、YouTube（みんなのアクセス）、Instagram、Facebook、Zenn は、各公式配布元のロゴだけのリンクです。表示は `links` のうちロゴがあるものを先に出し、そのあとに文字リンクを出します。画像の `alt` は「X」「note」「researchmap」「YouTube（みんなのアクセス）」「Instagram」「Facebook」「Zenn」で、リンクの名前になります。YouTube のアクセシブルネームは「YouTube」で始まります。マウスを乗せるかフォーカスすると、同じ名前がロゴの下に出ます。この表示は読み上げから外しています。表示にポインターを移しても残り、Esc で消せます。GitHub は、このサイトの `links` に GitHub の URL がないため、ロゴを付けていません。Speaker Deck は文字リンクのままです。ロゴのないサービスは文字リンクのままです。
 
 | サービス | ファイル | 取得元 | 使った版 |
 | --- | --- | --- | --- |
@@ -122,6 +122,9 @@ Asia/Tokyo の今日より後の日付は、トップでは「今後の予定」
 | note | `public/logos/note-logo.svg` | [ブランドガイドライン](https://www.help-note.com/hc/ja/articles/360000235582) の note Visual Identity.zip。同封の Design System Manual | 黒のワードマーク。square は素材内の余白が大きく、リンク文字と重なって見えたため、公式の横組みロゴを幅 30pixel 以上で使う |
 | Zenn | `public/logos/zenn-mark.svg` | [Zenn メディアキット](https://zenn.dev/mediakit) の zenn-logo.zip 内 `logo-only.svg` | フルカラー（`#3EA8FF`）。ガイドラインは原則フルカラー |
 | researchmap | `public/logos/researchmap-130.gif` | [リンクについて](https://researchmap.jp/public/about-link) の 130×40 リンクバナー | 公式バナーのカラー版。単体のロゴマーク配布はない |
+| YouTube | `public/logos/youtube-icon-red.png` | [YouTube Icon](https://brand.youtube/youtube-icon/) のダウンロード `youtube-icon.zip`（2025-06-04）。ロゴ本体は [YouTube Logo](https://brand.youtube/youtube-logo/) | フルカラーの赤アイコン `yt_icon_red_digital.png`。配布ファイルを改変せずに使う |
+| Instagram | `public/logos/instagram-glyph-gradient.png` | [Instagram brand assets](https://www.meta.com/brand/resources/instagram/instagram-brand/) の Logo pack `IG_brand_asset_pack_2023.zip`。アイコンの説明は [Instagram icon](https://www.meta.com/en-gb/brand/resources/instagram/icons/) | グラデーションのグリフ `Instagram_Glyph_Gradient.png`（2023-04-27） |
+| Facebook | `public/logos/facebook-logo-primary.png` | [Facebook logo](https://www.meta.com/brand/resources/facebook/logo/) の Logo pack `Facebook-Brand-Asset-Pack.zip` | 現行のプライマリロゴ `Facebook_Logo_Primary.png`（青い円に白い f、2023-03-17） |
 
 利用上の要点:
 
@@ -129,6 +132,10 @@ Asia/Tokyo の今日より後の日付は、トップでは「今後の予定」
 - note: 基本色は黒 `#000000` と白 `#FFFFFF`。比率、字間、傾斜、影、装飾、識別しにくい背景は禁止。モニター上の最小サイズはロゴ幅 30pixel。周囲に、n と o の間隔の 1.7 倍の余白。
 - Zenn: 配布素材を使い、変形や装飾をしない。マーク単体は可。ロゴタイプ単体は不可。余白はマークの大きさの半分程度。フルカラーが使えないときだけグレースケール。
 - researchmap: [リンクについて](https://researchmap.jp/public/about-link) はリンク許可を不要とし、公式バナーの保存と利用を案内している。バナーは予告なく変わることがある。[サービス基本規約](https://researchmap.jp/public/terms-of-service/basic-terms) 第3条は、ロゴを無断で使えないとしている。今回は、リンク用に公開されているバナーを改変せずに使っている。
+- YouTube: 改変、独自色、影、回転、伸縮は禁止。フルカラーの三角は白。デジタルの最小の高さは 100pixel。余白はアイコン内の三角の大きさ。配布 PNG にはその余白が入っているので、切り抜かずに使う。ワードマーク付きロゴは、高さ 100pixel にすると幅が 390pixel と 320pixel の本文幅を超えるため、同じ最小サイズの公式アイコンを使う。アイコンには「YouTube」も「みんなのアクセス」も見えないので、名前表示と `alt` に「YouTube（みんなのアクセス）」を出す。
+- Instagram: Brand Resource Center の素材だけを使う。改変しない。放送、ラジオ、屋外広告、A4 より大きい印刷以外は、このサイトのような掲載では許可申請は不要と案内されている。アイコンページの本文はこの環境では取得できなかった。公開されている従来の案内では、最小 29×29pixel、余白はグリフの半分。表示は 32pixel にし、周囲に 16pixel の余白を取る。
+- Facebook: 現行ロゴを使い、色や形を変えない。デジタルの最小は幅 16pixel。余白はロゴ幅の 1/4。ロゴの横に「Facebook」と書かない。表示は 32pixel にし、周囲に 8pixel の余白を取る。ホバー時の名前はロゴの下に一時的に出す。FAQ は、Facebook 上の自分のページへ誘導する f ロゴの利用を認めている。
+- Speaker Deck: [Logos and Marks](https://help.speakerdeck.com/help/logos-and-marks) に公式マークはあるが、「Please email support@speakerdeck.com for any and all usage requests.」とあり、利用には申請が必要。申請前にロゴを使わず、文字リンクのままにしている。
 
 ### 顔写真を足す
 
