@@ -412,24 +412,26 @@ html.mode-contrast .settings-panel { border: 3px solid #000; box-shadow: 0 0 0 3
   border: 1.5px solid var(--ink); background: var(--white); color: var(--ink);
   font-size: 1rem; font-weight: 700; line-height: 1.3; cursor: pointer;
 }
-.opt-level input {
-  width: 1.15em; height: 1.15em; margin: 0; flex: 0 0 auto;
-  accent-color: var(--cobalt);
+.opt-level input[type="radio"] {
+  appearance: none;
+  width: 1.2em; height: 1.2em; margin: 0; flex: 0 0 auto;
+  border: 2px solid currentColor; border-radius: 50%;
+  background: var(--white);
+  display: grid; place-content: center;
 }
-.opt-check {
-  width: 0.9em; height: 0.9em; flex: 0 0 auto;
-  border: 2px solid currentColor;
-  display: inline-flex; align-items: center; justify-content: center;
+.opt-level input[type="radio"]::before {
+  content: "";
+  width: 0.55em; height: 0.55em; border-radius: 50%;
+  background: currentColor;
+  transform: scale(0);
 }
+.opt-level input[type="radio"]:checked::before { transform: scale(1); }
 .opt-level:has(:checked) {
   background: var(--cobalt); color: #fff; border-width: 3px; border-color: var(--ink);
   padding: 4.5px 8.5px;
 }
-.opt-level:has(:checked) .opt-check::after {
-  content: "";
-  width: 0.28em; height: 0.5em;
-  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
-  transform: rotate(45deg) translate(-0.5px, -1px);
+.opt-level:has(:checked) input[type="radio"] {
+  background: transparent; border-color: #fff;
 }
 .opt-level:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
 .opt-level input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
