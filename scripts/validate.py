@@ -42,14 +42,13 @@ PUBLIC_FILES = {
 }
 PUBLIC_DIRS = {"archive", "logos"}
 LOGO_FILES = {
-    "x-logo-black.png",
-    "note-logo.svg",
-    "zenn-mark.svg",
-    "researchmap-130.gif",
-    "instagram-glyph-gradient.png",
-    "facebook-logo-primary.png",
-    "youtube-icon-red.png",
-    "linkedin-in-bug-blue.png",
+    "x-glyph-white.png",
+    "note-glyph-white.png",
+    "zenn-glyph-white.png",
+    "instagram-glyph-white.png",
+    "facebook-glyph-white.png",
+    "youtube-glyph-white.png",
+    "linkedin-glyph-white.png",
 }
 
 SITE_URL = "https://denomoto.ai/"
@@ -432,14 +431,13 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         if 'class="photo"' in html:
             errors.append("dist/index.html: 写真が未設定なのに画像が出ています。")
         logo_alts = {
-            "logos/x-logo-black.png": "X",
-            "logos/note-logo.svg": "note",
-            "logos/researchmap-130.gif": "researchmap",
-            "logos/zenn-mark.svg": "Zenn",
-            "logos/instagram-glyph-gradient.png": "Instagram",
-            "logos/facebook-logo-primary.png": "Facebook",
-            "logos/youtube-icon-red.png": "YouTube（みんなのアクセス）",
-            "logos/linkedin-in-bug-blue.png": "LinkedIn",
+            "logos/x-glyph-white.png": "X",
+            "logos/note-glyph-white.png": "note",
+            "logos/zenn-glyph-white.png": "Zenn",
+            "logos/instagram-glyph-white.png": "Instagram",
+            "logos/facebook-glyph-white.png": "Facebook",
+            "logos/youtube-glyph-white.png": "YouTube（みんなのアクセス）",
+            "logos/linkedin-glyph-white.png": "LinkedIn",
         }
         for img in re.findall(r"<img\b[^>]*>", html):
             src_match = re.search(r'src="([^"]+)"', img)
@@ -455,14 +453,13 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
                 errors.append("dist/index.html: 写真以外の画像は、サービス名を alt にしたリンクロゴだけにしてください。")
                 break
         for label, src in (
-            ("X", "logos/x-logo-black.png"),
-            ("note", "logos/note-logo.svg"),
-            ("researchmap", "logos/researchmap-130.gif"),
-            ("Zenn", "logos/zenn-mark.svg"),
-            ("Instagram", "logos/instagram-glyph-gradient.png"),
-            ("Facebook", "logos/facebook-logo-primary.png"),
-            ("YouTube（みんなのアクセス）", "logos/youtube-icon-red.png"),
-            ("LinkedIn", "logos/linkedin-in-bug-blue.png"),
+            ("X", "logos/x-glyph-white.png"),
+            ("note", "logos/note-glyph-white.png"),
+            ("Zenn", "logos/zenn-glyph-white.png"),
+            ("Instagram", "logos/instagram-glyph-white.png"),
+            ("Facebook", "logos/facebook-glyph-white.png"),
+            ("YouTube（みんなのアクセス）", "logos/youtube-glyph-white.png"),
+            ("LinkedIn", "logos/linkedin-glyph-white.png"),
         ):
             logo_link = re.search(
                 rf'<a class="link-logo-only" href="[^"]+"><img class="link-logo[^"]*" src="{re.escape(src)}" alt="{re.escape(label)}"[^>]*><span class="link-name" aria-hidden="true">{re.escape(label)}</span></a>',
@@ -472,6 +469,11 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
                 errors.append(f"dist/index.html: {label} はロゴだけのリンクにしてください。")
             if f">{label}</a>" in html:
                 errors.append(f"dist/index.html: {label} の文字リンク名が残っています。")
+        for label in ("researchmap", "Speaker Deck", "LITALICO研究所"):
+            if f">{label}</a>" not in html:
+                errors.append(f"dist/index.html: {label} は文字リンクにしてください。")
+            if f'alt="{label}"' in html:
+                errors.append(f"dist/index.html: {label} にロゴを付けないでください。")
 
 
 def main() -> int:

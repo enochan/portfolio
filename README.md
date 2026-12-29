@@ -114,29 +114,28 @@ Asia/Tokyo の今日より後の日付は、トップでは「今後の予定」
 
 `data/site.json` を編集します。ページの文章と `llms.txt` の文章は、このファイルから作られます。`llms.txt` を手で同期する必要はありません。リンク欄は `links` です。`heroLinks` には `links` の label だけを書き、同じ URL を重ねて書きません。Facebook は `https://www.facebook.com/` にします。
 
-リンク欄の X、note、LinkedIn、researchmap、YouTube（みんなのアクセス）、Instagram、Facebook、Zenn は、各公式配布元のロゴだけのリンクです。表示は `links` のうちロゴがあるものを先に出し、そのあとに文字リンクを出します。画像の `alt` は「X」「note」「LinkedIn」「researchmap」「YouTube（みんなのアクセス）」「Instagram」「Facebook」「Zenn」で、リンクの名前になります。YouTube のアクセシブルネームは「YouTube」で始まります。マウスを乗せるかフォーカスすると、同じ名前がロゴの下に出ます。この表示は読み上げから外しています。表示にポインターを移しても残り、Esc で消せます。名前が画面の端に寄るときは、端から 8pixel 離します。GitHub は、このサイトの `links` に GitHub の URL がないため、ロゴを付けていません。Speaker Deck は文字リンクのままです。ロゴのないサービスは文字リンクのままです。
+リンク欄の X、note、LinkedIn、YouTube（みんなのアクセス）、Instagram、Facebook、Zenn は、直径 44pixel の濃いグレーの丸に、各公式配布元の白い記号だけを置いたリンクです。丸の色は `#4A4A4A` で、高コントラスト表示では `#000000` に切り替えます。記号の色は変えていません。表示は `links` のうちロゴがあるものを先に出し、そのあとに文字リンクを出します。画像の `alt` は「X」「note」「LinkedIn」「YouTube（みんなのアクセス）」「Instagram」「Facebook」「Zenn」で、リンクの名前になります。YouTube のアクセシブルネームは「YouTube」で始まります。マウスを乗せるかフォーカスすると、同じ名前が丸の下に出ます。この表示は読み上げから外しています。表示にポインターを移しても残り、Esc で消せます。名前が画面の端に寄るときは、端から 8pixel 離します。GitHub は、このサイトの `links` に GitHub の URL がないため、ロゴを付けていません。researchmap、Speaker Deck、LITALICO研究所は文字リンクのままです。
 
 | サービス | ファイル | 取得元 | 使った版 |
 | --- | --- | --- | --- |
-| X | `public/logos/x-logo-black.png` | [X Brand Toolkit](https://about.x.com/en/who-we-are/brand-toolkit) の X logo ダウンロード。ガイドラインは [X Brand Guidelines](https://about.x.com/assets/x/brand-toolkit/x-brand-guidelines.pdf) | 黒の単色。配布 SVG は白なので、淡い黄色の背景には黒 PNG を使う。表示 24×25pixel の 3 倍（72×75）に縮小 |
-| note | `public/logos/note-logo.svg` | [ブランドガイドライン](https://www.help-note.com/hc/ja/articles/360000235582) の note Visual Identity.zip。同封の Design System Manual | 黒のワードマーク。square は素材内の余白が大きく、リンク文字と重なって見えたため、公式の横組みロゴを幅 30pixel 以上で使う |
-| Zenn | `public/logos/zenn-mark.svg` | [Zenn メディアキット](https://zenn.dev/mediakit) の zenn-logo.zip 内 `logo-only.svg` | フルカラー（`#3EA8FF`）。ガイドラインは原則フルカラー |
-| researchmap | `public/logos/researchmap-130.gif` | [リンクについて](https://researchmap.jp/public/about-link) の 130×40 リンクバナー | 公式バナーのカラー版。単体のロゴマーク配布はない |
-| YouTube | `public/logos/youtube-icon-red.png` | アイコンは [YouTube Icon](https://brand.youtube/youtube-icon/) の `youtube-icon.zip`（2025-06-04）内 `yt_icon_red_digital.png`。採用した最小サイズの案内は [YouTube のブランド関連情報](https://www.youtube.com/intl/ALL_jp/howyoutubeworks/resources/brand-resources/) | フルカラーの赤アイコン。透明の書き出し余白を除き、表示 46×32pixel の 3 倍（138×96）に縮小。形と色は変えていない |
-| Instagram | `public/logos/instagram-glyph-gradient.png` | [Instagram brand assets](https://www.meta.com/brand/resources/instagram/instagram-brand/) の Logo pack `IG_brand_asset_pack_2023.zip`。アイコンの説明は [Instagram icon](https://www.meta.com/en-gb/brand/resources/instagram/icons/) | グラデーションのグリフ。公式 SVG は画像を埋め込んだ 10.9MB なので、公式 PNG を表示 32pixel の 3 倍（96×96）に縮小 |
-| Facebook | `public/logos/facebook-logo-primary.png` | [Facebook logo](https://www.meta.com/brand/resources/facebook/logo/) の Logo pack `Facebook-Brand-Asset-Pack.zip` | 現行のプライマリロゴ。公式パックにベクターはないので、PNG を表示 32pixel の 3 倍（96×96）に縮小 |
-| LinkedIn | `public/logos/linkedin-in-bug-blue.png` | [Downloads](https://brand.linkedin.com/downloads) の [in] Logo、`in-logo.zip` 内 `LI-In-Bug.png`。利用条件は [[in] Logo](https://brand.linkedin.com/in-logo) | 公式の青。635×540、8,375 bytes。色と形を変えないため縮小していない。表示高さ 32pixel、幅は比率どおり約 38pixel。右下の ® も残している |
+| X | `public/logos/x-glyph-white.png` | [X Brand Toolkit](https://about.x.com/en/who-we-are/brand-toolkit) の X logo ダウンロード。ガイドラインは [X Brand Guidelines](https://about.x.com/assets/x/brand-toolkit/x-brand-guidelines.pdf) | 公式の白い SVG。透明の余白を除き、表示 23×24pixel の 3 倍に縮小。色は変えていない |
+| note | `public/logos/note-glyph-white.png` | [ブランドガイドライン](https://www.help-note.com/hc/ja/articles/360000235582) の note Visual Identity.zip 内 `sub/icon.svg` | 公式の白い n。小さい場所では n を正円で使える、という案内に合わせた。表示 24×24pixel の 3 倍 |
+| Zenn | `public/logos/zenn-glyph-white.png` | [Zenn メディアキット](https://zenn.dev/mediakit) の zenn-logo.zip 内 `logo-only-white.svg` | 公式の白いマーク。表示 24×24pixel の 3 倍 |
+| YouTube | `public/logos/youtube-glyph-white.png` | [YouTube Icon](https://brand.youtube/youtube-icon/) の `youtube-icon.zip` 内 `yt_icon_white_digital.png`。採用した最小サイズの案内は [YouTube のブランド関連情報](https://www.youtube.com/intl/ALL_jp/howyoutubeworks/resources/brand-resources/) | 公式のモノクローム白。三角は抜けている。表示高さ 22pixel の 3 倍 |
+| Instagram | `public/logos/instagram-glyph-white.png` | [Instagram brand assets](https://www.meta.com/brand/resources/instagram/instagram-brand/) の Logo pack `IG_brand_asset_pack_2023.zip` 内 White Glyph | 公式の白いグリフ。表示 24×24pixel の 3 倍 |
+| Facebook | `public/logos/facebook-glyph-white.png` | [Facebook logo](https://www.meta.com/brand/resources/facebook/logo/) の Logo pack 内 Secondary Logo | 公式の白版。f は透明。表示 26×26pixel の 3 倍 |
+| LinkedIn | `public/logos/linkedin-glyph-white.png` | [Downloads](https://brand.linkedin.com/downloads) の [in] Logo、`in-logo.zip` 内 `InBug-White.png`。利用条件は [[in] Logo](https://brand.linkedin.com/in-logo) | 公式の白版。® も残している。表示高さ 24pixel の 3 倍 |
 
 利用上の要点:
 
-- X: 黒か白だけ。淡い背景では黒。形を変えない。周囲の余白はロゴの幅以上。外部向けには大きくはっきり出す。素材の利用はブランドガイドラインと商標ガイドラインに従う。
-- note: 基本色は黒 `#000000` と白 `#FFFFFF`。比率、字間、傾斜、影、装飾、識別しにくい背景は禁止。モニター上の最小サイズはロゴ幅 30pixel。周囲に、n と o の間隔の 1.7 倍の余白。
-- Zenn: 配布素材を使い、変形や装飾をしない。マーク単体は可。ロゴタイプ単体は不可。余白はマークの大きさの半分程度。フルカラーが使えないときだけグレースケール。
-- researchmap: [リンクについて](https://researchmap.jp/public/about-link) はリンク許可を不要とし、公式バナーの保存と利用を案内している。バナーは予告なく変わることがある。[サービス基本規約](https://researchmap.jp/public/terms-of-service/basic-terms) 第3条は、ロゴを無断で使えないとしている。今回は、リンク用に公開されているバナーを改変せずに使っている。
-- YouTube: 榎本さんの判断で、[YouTube のブランド関連情報](https://www.youtube.com/intl/ALL_jp/howyoutubeworks/resources/brand-resources/) の「アイコンのデジタル最小は高さ 20pixel」を採用した。同じページは、ソーシャルメディアのアイコンと並べるときはロゴではなくアイコンを使うこと、リンク先が YouTube チャンネルのときにアイコンをリンクにしてよいこと、余白はアイコン内の三角以上、改変しないことを案内している。表示の高さは 32pixel。三角は表示時およそ 14pixel なので、上下に 14pixel、ロゴ同士の間隔は 32pixel 取る。[YouTube Icon](https://brand.youtube/youtube-icon/) と [開発者向けブランディングガイドライン](https://developers.google.com/youtube/terms/branding-guidelines) はデジタルの最小を 100pixel としている。100pixel では他のロゴと大きさが揃わないため、20pixel の案内を使っている。
-- Instagram: Brand Resource Center の素材だけを使う。形と色は変えない。放送、ラジオ、屋外広告、A4 より大きい印刷以外は、このサイトのような掲載では許可申請は不要と案内されている。アイコンページの本文はこの環境では取得できなかった。公開されている従来の案内では、最小 29×29pixel、余白はグリフの半分。表示は 32pixel にし、周囲に 16pixel の余白を取る。
-- Facebook: 現行ロゴを使い、色や形を変えない。デジタルの最小は幅 16pixel。余白はロゴ幅の 1/4。ロゴの横に「Facebook」と書かない。表示は 32pixel にし、周囲に 8pixel の余白を取る。ホバー時の名前はロゴの下に一時的に出す。FAQ は、Facebook 上の自分のページへ誘導する f ロゴの利用を認めている。
-- LinkedIn: 会員は [[in] Logo](https://brand.linkedin.com/in-logo) を、自分のプロフィールへのリンク、またはソーシャルアイコンの並びに使ってよい。申請の案内はない。[LinkedIn Logo](https://brand.linkedin.com/linkedin-logo)（「LinkedIn」の文字を含むロゴ）は、既存の商標ライセンスがないと使えないので使っていない。色は青、黒、白だけ。推奨は青。淡い背景でもよい。形と色は変えない。画面上の最小は [in] 部分の高さ 21pixel。余白は [in] 1つ分。表示高さ 32pixel、周囲の余白は 32pixel。
+- X: ロゴは黒か白だけ。独自の色にはしない。形を変えない。今回は白い公式記号を、濃いグレーの丸の上に置いている。
+- note: 基本色は黒 `#000000` と白 `#FFFFFF`。それ以外の色は使えない。公式素材に白版と黒版がある。小さい場所では n を正方形または正円で使える。
+- Zenn: 公式 zip に `logo-only-white.svg` がある。原則はフルカラーで、フルカラーが使えない場合はグレースケールに限る。今回は配布されている白版をそのまま使っている。
+- researchmap: 公式が案内しているのはカラーのリンクバナーで、白版や黒版の記号配布はない。無断の改変も規約で禁じられているため、文字リンクにしている。
+- YouTube: アイコンはフルカラー、モノクロームの黒、モノクロームの白がある。モノクロームでは三角が抜けて背景が見える。独自の色使いは禁止。榎本さんの判断で、表示高さは 20pixel 以上にしている。今回の表示高さは 22pixel。
+- Instagram: 公式パックに Gradient、White、Black のグリフがある。形と色は変えない。今回は白いグリフをそのまま使っている。
+- Facebook: 白版は白で、f が透明。色の変更、f だけの使用、ロゴの不完全な使用は禁止。今回は白版をそのまま使い、透明の f から丸のグレーが見える。
+- LinkedIn: [in] ロゴの色は青、黒、白だけ。色や形を変えてはいけない。今回は公式の白版を使っている。
 - Speaker Deck: [Logos and Marks](https://help.speakerdeck.com/help/logos-and-marks) に公式マークはあるが、「Please email support@speakerdeck.com for any and all usage requests.」とあり、利用には申請が必要。申請前にロゴを使わず、文字リンクのままにしている。
 
 ### 顔写真を足す

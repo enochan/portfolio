@@ -293,14 +293,13 @@ function roleHtml(lines) {
 }
 
 const LINK_LOGOS = {
-  X: { file: "x-logo-black.png", width: 24, height: 25, kind: "x" },
-  note: { file: "note-logo.svg", width: 72, height: 27, kind: "note" },
-  LinkedIn: { file: "linkedin-in-bug-blue.png", width: 38, height: 32, kind: "linkedin" },
-  researchmap: { file: "researchmap-130.gif", width: 130, height: 40, kind: "researchmap" },
-  "YouTube（みんなのアクセス）": { file: "youtube-icon-red.png", width: 46, height: 32, kind: "youtube" },
-  Instagram: { file: "instagram-glyph-gradient.png", width: 32, height: 32, kind: "instagram" },
-  Facebook: { file: "facebook-logo-primary.png", width: 32, height: 32, kind: "facebook" },
-  Zenn: { file: "zenn-mark.svg", width: 28, height: 28, kind: "zenn" },
+  X: { file: "x-glyph-white.png", width: 23, height: 24, kind: "x" },
+  note: { file: "note-glyph-white.png", width: 24, height: 24, kind: "note" },
+  LinkedIn: { file: "linkedin-glyph-white.png", width: 26, height: 24, kind: "linkedin" },
+  "YouTube（みんなのアクセス）": { file: "youtube-glyph-white.png", width: 31, height: 22, kind: "youtube" },
+  Instagram: { file: "instagram-glyph-white.png", width: 24, height: 24, kind: "instagram" },
+  Facebook: { file: "facebook-glyph-white.png", width: 26, height: 26, kind: "facebook" },
+  Zenn: { file: "zenn-glyph-white.png", width: 24, height: 24, kind: "zenn" },
 };
 
 function linkHtml(link) {
