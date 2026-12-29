@@ -34,6 +34,7 @@ WORK_ALLOWED = WORK_REQUIRED | {
 PUBLIC_FILES = {
     "index.html",
     "llms.txt",
+    "llms-full.txt",
     "events.json",
     "works.json",
     "favicon.ico",
@@ -52,7 +53,10 @@ LOGO_FILES = {
 }
 
 SITE_URL = "https://denomoto.ai/"
+COPYRIGHT = "© 榎本大貴 / Daiki Enomoto 2026"
 PHOTO_NAME = re.compile(r"^[A-Za-z0-9._-]+\.(jpg|jpeg|png|webp)$", re.IGNORECASE)
+EMAIL_RE = re.compile(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", re.IGNORECASE)
+PHONE_RE = re.compile(r"(?:\+81|0)\d{1,4}-\d{1,4}-\d{3,4}")
 
 
 def photo_src(site: object) -> str:
@@ -360,11 +364,15 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         errors.append("dist/archive/index.html: 全件ページがありません。")
     html_path = DIST / "index.html"
     llms_path = DIST / "llms.txt"
-    if not html_path.exists() or not llms_path.exists():
+    llms_full_path = DIST / "llms-full.txt"
+    if not html_path.exists() or not llms_path.exists() or not llms_full_path.exists():
+        if not llms_full_path.exists():
+            errors.append("dist/llms-full.txt: ファイルがありません。")
         return
     html = html_path.read_text(encoding="utf-8").replace("\u200b", "").replace("\u2060", "").replace("\u00a0", " ")
     html_text = re.sub(r"<[^>]+>", "", html)
     llms = llms_path.read_text(encoding="utf-8")
+    llms_full = llms_full_path.read_text(encoding="utf-8")
     if "{{" in html:
         errors.append("dist/index.html: 未置換のテンプレート記号が残っています。")
     if "<title>榎本大貴</title>" not in html:
@@ -383,6 +391,40 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         errors.append("dist/index.html: canonical などの URL が https://denomoto.ai/ になっていません。")
     if SITE_URL not in llms or "enochan.github.io" in llms:
         errors.append("dist/llms.txt: URL が https://denomoto.ai/ になっていません。")
+    if not llms.startswith("# 榎本大貴\n"):
+        errors.append("dist/llms.txt: 先頭は名前の H1 にしてください。")
+    if "\n> " not in llms:
+        errors.append("dist/llms.txt: 要約の引用がありません。")
+    if f"]({SITE_URL})" not in llms or f"]({SITE_URL}archive/)" not in llms:
+        errors.append("dist/llms.txt: トップと全件ページへのリンクがありません。")
+    if "https://researchmap.jp/denomoto" not in llms:
+        errors.append("dist/llms.txt: researchmap へのリンクがありません。")
+    if f"]({SITE_URL}llms-full.txt)" not in llms:
+        errors.append("dist/llms.txt: llms-full.txt へのリンクがありません。")
+    if not llms_full.startswith("# 榎本大貴\n"):
+        errors.append("dist/llms-full.txt: 先頭は名前の H1 にしてください。")
+    if SITE_URL not in llms_full or "enochan.github.io" in llms_full:
+        errors.append("dist/llms-full.txt: URL が https://denomoto.ai/ になっていません。")
+    for label, text in (("llms.txt", llms), ("llms-full.txt", llms_full)):
+        if EMAIL_RE.search(text) or PHONE_RE.search(text):
+            errors.append(f"dist/{label}: メールアドレスや電話番号を入れないでください。")
+        if "お問い合わせ" in text or "FormSubmit" in text or "formsubmit.co" in text:
+            errors.append(f"dist/{label}: 問い合わせフォームの内容を入れないでください。")
+        if "©️" in text:
+            errors.append(f"dist/{label}: 絵文字のコピーライト記号は使わないでください。")
+    headers_path = DIST / "_headers"
+    if headers_path.exists():
+        headers = headers_path.read_text(encoding="utf-8")
+        for name in ("/llms.txt", "/llms-full.txt"):
+            if name not in headers or "charset=utf-8" not in headers:
+                errors.append("dist/_headers: llms.txt と llms-full.txt を UTF-8 で返してください。")
+                break
+    if COPYRIGHT not in html_text:
+        errors.append("dist/index.html: フッターのコピーライト表記がありません。")
+    if "©️" in html:
+        errors.append("dist/index.html: 絵文字のコピーライト記号は使わないでください。")
+    if 'rel="describedby"' not in html or "llms.txt" not in html:
+        errors.append("dist/index.html: llms.txt への参照がありません。")
     if "README" in html or "wrangler" in html:
         errors.append("dist/index.html: 公開用ではない文言が含まれています。")
     archive = archive_path.read_text(encoding="utf-8").replace("\u200b", "").replace("\u2060", "").replace("\u00a0", " ") if archive_path.exists() else ""
@@ -428,6 +470,8 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
             "用件の種類は集めません。",
             "お問い合わせへの対応",
             "迷惑な送信の防止",
+            "返信は榎本本人と AI で行います。",
+            "返信を作るために、お問い合わせの内容を AI に読ませることがあります。",
             "Cloudflare の D1",
             "https://www.cloudflare.com/privacypolicy/",
             "https://www.cloudflare.com/turnstile-privacy-policy/",
@@ -453,6 +497,14 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         errors.append("dist/archive/index.html: フッターにプライバシーポリシーへのリンクがありません。")
     if "https://denomoto.ai/privacy/" not in llms:
         errors.append("dist/llms.txt: プライバシーポリシーの URL がありません。")
+    if COPYRIGHT not in archive_text:
+        errors.append("dist/archive/index.html: フッターのコピーライト表記がありません。")
+    if "©️" in archive:
+        errors.append("dist/archive/index.html: 絵文字のコピーライト記号は使わないでください。")
+    if "<footer" not in archive:
+        errors.append("dist/archive/index.html: フッターがありません。")
+    if 'rel="describedby"' not in archive or "llms.txt" not in archive:
+        errors.append("dist/archive/index.html: llms.txt への参照がありません。")
     if 'id="works"' not in archive or ">研究業績</h2>" in archive:
         errors.append("dist/archive/index.html: 活動と研究は一つの欄にしてください。")
     if "kind-tag" not in archive:
@@ -465,18 +517,22 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         for item in events:
             if isinstance(item, dict) and is_non_empty_str(item.get("title")) and item["title"] not in archive_text:
                 errors.append(f"dist/archive/index.html: タイムラインの題名がありません: {item['title']}")
+            if isinstance(item, dict) and is_non_empty_str(item.get("title")) and item["title"] not in llms_full:
+                errors.append(f"dist/llms-full.txt: 活動の題名がありません: {item['title']}")
     if isinstance(works, list):
         for item in works:
             if isinstance(item, dict) and is_non_empty_str(item.get("title")) and item["title"] not in archive_text:
                 errors.append(f"dist/archive/index.html: 業績の題名がありません: {item['title']}")
+            if isinstance(item, dict) and is_non_empty_str(item.get("title")) and item["title"] not in llms_full:
+                errors.append(f"dist/llms-full.txt: 業績の題名がありません: {item['title']}")
         books = [item for item in works if isinstance(item, dict) and item.get("type") == "book" and is_non_empty_str(item.get("title"))]
         for item in books:
             if item["title"] not in html_text:
                 errors.append(f"dist/index.html: 執筆に関わった本がありません: {item['title']}")
     if isinstance(site, dict) and is_non_empty_str(site.get("name")) and site["name"] not in html:
         errors.append("dist/index.html: 名前がありません。")
-    if "返信は本人が行います。" not in html:
-        errors.append("dist/index.html: 返信は本人が行います、の案内がありません。")
+    if "返信は榎本本人と AI で行います。" not in html:
+        errors.append("dist/index.html: 返信は榎本本人と AI で行います、の案内がありません。")
     if "formsubmit.co" in html.lower() or "FormSubmit" in html:
         errors.append("dist/index.html: 外部の送信サービスが残っています。")
     if 'action="/api/contact"' not in html or 'method="POST"' not in html:
