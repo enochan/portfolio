@@ -125,10 +125,10 @@ function isTestSecret(secret) {
 }
 
 export function turnstileSiteKey(env, hostname) {
-  const configured = String(env.TURNSTILE_SITE_KEY || "").trim();
-  if (configured && !configured.startsWith("REPLACE_")) return configured;
   if (isTestSecret(String(env.TURNSTILE_SECRET || "").trim())) return TEST_TURNSTILE_SITE_KEY;
   if (hostname === "localhost" || hostname === "127.0.0.1") return TEST_TURNSTILE_SITE_KEY;
+  const configured = String(env.TURNSTILE_SITE_KEY || "").trim();
+  if (configured && !configured.startsWith("REPLACE_")) return configured;
   return "";
 }
 

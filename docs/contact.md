@@ -2,7 +2,7 @@
 
 問い合わせは、このサイトと同じ Worker の `POST /api/contact` で受け付け、D1 の `contact_submissions` に保存します。メール通知はありません。毎朝、別の仕組みが `status` と `id` で未処理の行を読みます。
 
-本番は `https://denomoto.ai/`、プレビューは `https://dev.denomoto.ai/` です。値をリポジトリに書かないものは、下の secret か、あとから置き換える設定です。
+本番は `https://denomoto.ai/`、プレビューは `https://dev.denomoto.ai/` です。D1 の ID と Turnstile のサイトキーは `wrangler.jsonc` にあります。シークレットは vars に書きません。
 
 ## D1
 
@@ -13,12 +13,12 @@ npx wrangler d1 create denomoto-contact
 npx wrangler d1 create denomoto-contact-dev
 ```
 
-出てきた `database_id` を `wrangler.jsonc` に入れます。
+`database_id` は `wrangler.jsonc` に入っています。
 
-| 場所 | 置き換える値 |
+| 場所 | 値 |
 | --- | --- |
-| 本番 `d1_databases[0].database_id` | `REPLACE_WITH_PRODUCTION_D1_DATABASE_ID` |
-| プレビュー `env.dev.d1_databases[0].database_id` | `REPLACE_WITH_DEV_D1_DATABASE_ID` |
+| 本番 `d1_databases[0].database_id` | `19f30bfa-71d9-444d-b1b1-6faac1c7fec4` |
+| プレビュー `env.dev.d1_databases[0].database_id` | `0efa09bc-0cba-478e-9a5b-07a0eaff58d5` |
 
 マイグレーション:
 
@@ -33,7 +33,7 @@ npx wrangler d1 migrations apply DB --remote
 npx wrangler d1 migrations apply DB --remote --env dev
 ```
 
-`0001_contact_submissions.sql` のあと、`0002_contact_category_optional.sql` を適用します。`category` 列は残し、空でも保存できます。
+本番とプレビューには `0001_contact_submissions.sql` が適用済みです。続けて `0002_contact_category_optional.sql` を適用します。`category` 列は残し、空でも保存できます。
 
 朝の読み出し例:
 
@@ -60,8 +60,8 @@ ORDER BY id;
 
 | 場所 | 変数 |
 | --- | --- |
-| 本番 | `TURNSTILE_SITE_KEY`（`REPLACE_WITH_PRODUCTION_TURNSTILE_SITE_KEY` を置き換える） |
-| プレビュー | `env.dev.vars.TURNSTILE_SITE_KEY` |
+| 本番 | `TURNSTILE_SITE_KEY` = `0x4AAAAAAHH3Q2FWAtl0qPr_` |
+| プレビュー | `env.dev.vars.TURNSTILE_SITE_KEY` = `0x4AAAAAAHH3RB-GL3aNMTKZ` |
 | 本番の許可ホスト | `TURNSTILE_HOSTNAMES=denomoto.ai` |
 | プレビューの許可ホスト | `TURNSTILE_HOSTNAMES=dev.denomoto.ai,localhost,127.0.0.1` |
 

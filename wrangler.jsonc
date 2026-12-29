@@ -21,14 +21,13 @@
     {
       "binding": "DB",
       "database_name": "denomoto-contact",
-      // 本番用。wrangler d1 create のあと、この値を置き換える
-      "database_id": "REPLACE_WITH_PRODUCTION_D1_DATABASE_ID",
+      "database_id": "19f30bfa-71d9-444d-b1b1-6faac1c7fec4",
       "migrations_dir": "migrations"
     }
   ],
   "vars": {
     // 本番の Turnstile サイトキー。公開してよい値
-    "TURNSTILE_SITE_KEY": "REPLACE_WITH_PRODUCTION_TURNSTILE_SITE_KEY",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAHH3Q2FWAtl0qPr_",
     "TURNSTILE_HOSTNAMES": "denomoto.ai"
   },
   "env": {
@@ -43,14 +42,12 @@
         {
           "binding": "DB",
           "database_name": "denomoto-contact-dev",
-          // プレビュー（dev）用。本番とは別の database_id を入れる
-          "database_id": "REPLACE_WITH_DEV_D1_DATABASE_ID",
+          "database_id": "0efa09bc-0cba-478e-9a5b-07a0eaff58d5",
           "migrations_dir": "migrations"
         }
       ],
       "vars": {
-        // プレビュー用。未設定のあいだは Turnstile のテスト用サイトキーでも動かせる
-        "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAHH3RB-GL3aNMTKZ",
         "TURNSTILE_HOSTNAMES": "dev.denomoto.ai,localhost,127.0.0.1"
       }
     }
