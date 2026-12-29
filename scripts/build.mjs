@@ -374,6 +374,7 @@ const template = fs.readFileSync(path.join(root, "src/index.template.html"), "ut
 const archiveTemplate = fs.readFileSync(path.join(root, "src/archive.template.html"), "utf8");
 const sharedCss = fs.readFileSync(path.join(root, "src/shared.css"), "utf8");
 const displayJs = fs.readFileSync(path.join(root, "src/display-settings.js"), "utf8");
+const linkNamesJs = fs.readFileSync(path.join(root, "src/link-names.js"), "utf8");
 
 const today = tokyoToday();
 const activities = sortByDateDesc(events.filter((item) => item.type !== "career"));
@@ -398,6 +399,7 @@ resolveHeroLinks(site);
 const html = fill(template, {
   SHARED_CSS: sharedCss,
   DISPLAY_JS: displayJs,
+  LINK_NAMES_JS: linkNamesJs,
   TITLE: esc(site.title),
   DESCRIPTION: esc(site.description),
   SITE_URL: esc(site.siteUrl),

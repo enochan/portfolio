@@ -1,0 +1,39 @@
+(() => {
+  const links = Array.from(document.querySelectorAll(".f-links a.link-logo-only"));
+  if (!links.length) return;
+
+  function nameVisible(link) {
+    const tip = link.querySelector(".link-name");
+    if (!tip) return false;
+    const style = getComputedStyle(tip);
+    return style.visibility === "visible" && style.opacity !== "0";
+  }
+
+  function dismissVisible() {
+    let dismissed = false;
+    for (const link of links) {
+      if (link.matches(":hover") || link === document.activeElement || link.contains(document.activeElement)) {
+        if (nameVisible(link) || !link.classList.contains("is-name-dismissed")) {
+          link.classList.add("is-name-dismissed");
+          dismissed = true;
+        }
+      }
+    }
+    return dismissed;
+  }
+
+  function clearDismissed(link) {
+    link.classList.remove("is-name-dismissed");
+  }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (dismissVisible()) event.preventDefault();
+  });
+
+  for (const link of links) {
+    link.addEventListener("pointerleave", () => clearDismissed(link));
+    link.addEventListener("mouseleave", () => clearDismissed(link));
+    link.addEventListener("blur", () => clearDismissed(link));
+  }
+})();
