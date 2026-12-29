@@ -53,11 +53,13 @@ function splitLongPhrase(part) {
       || /^[\u3400-\u9fff]$/u.test(word)
       || /^[\u3400-\u9fff][\u3040-\u309f]+$/u.test(word)
       || /^[、。！？／・）」』]$/u.test(word);
-    const katakana = prev && /[\u3040-\u30ff\u3400-\u9fff]$/u.test(prev) && /^[\u30a0-\u30ff]/u.test(word) && [...prev + word].length <= 16;
+    const katakana = prev && /[\u3040-\u30ff\u3400-\u9fffA-Za-z0-9]$/u.test(prev) && /^[\u30a0-\u30ff]/u.test(word) && [...prev + word].length <= 14;
+    const latinJa = prev && /[A-Za-z0-9]$/u.test(prev) && /^[\u3040-\u30ff\u3400-\u9fff]/u.test(word) && [...prev + word].length <= 14;
     const kanjiRun = prev && /^[\u3400-\u9fff]+$/u.test(prev) && /^[\u3400-\u9fff]+$/u.test(word) && [...prev + word].length <= 8;
     const roleTail = prev && /管理$/u.test(prev) && /^責任者/u.test(word);
-    const orgTail = prev && /[\u30a0-\u30ff\u3400-\u9fff]$/u.test(prev) && /^(学会|研究所|大学|学部|学科|協会|機構)$/u.test(word) && [...prev + word].length <= 16;
-    if (prev && (suffix || katakana || kanjiRun || roleTail || orgTail)) glued[glued.length - 1] = prev + word;
+    const orgTail = prev && /[\u30a0-\u30ff\u3400-\u9fff]$/u.test(prev) && /^(学会|研究所|大学|学部|学科|協会|機構)$/u.test(word) && [...prev + word].length <= 14;
+    const gluedLen = prev ? [...prev + word].length : 0;
+    if (prev && gluedLen <= 16 && (suffix || katakana || latinJa || kanjiRun || roleTail || orgTail)) glued[glued.length - 1] = prev + word;
     else glued.push(word);
   }
   return glued.length ? glued : [part];
@@ -91,7 +93,15 @@ function phraseBreaks(text) {
       kept[kept.length - 1] = prev + phrases[i];
       continue;
     }
-    if (prev && /[\u30a0-\u30ff\u3400-\u9fff]$/u.test(prev) && /^(学会|研究所|大学|学部|学科|協会|機構)/u.test(phrases[i])) {
+    if (prev && [...prev + phrases[i]].length <= 16 && /[\u30a0-\u30ff\u3400-\u9fff]$/u.test(prev) && /^(学会|研究所|大学|学部|学科|協会|機構)/u.test(phrases[i])) {
+      kept[kept.length - 1] = prev + phrases[i];
+      continue;
+    }
+    if (prev && [...prev + phrases[i]].length <= 16 && /[A-Za-z0-9]$/u.test(prev) && /^[\u3040-\u30ff\u3400-\u9fff]/u.test(phrases[i])) {
+      kept[kept.length - 1] = prev + phrases[i];
+      continue;
+    }
+    if (prev && [...prev + phrases[i]].length <= 16 && /[\u3040-\u309f]$/u.test(prev) && /^[\u3040-\u309f]{1,4}$/u.test(phrases[i])) {
       kept[kept.length - 1] = prev + phrases[i];
       continue;
     }
