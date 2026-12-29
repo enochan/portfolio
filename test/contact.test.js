@@ -125,7 +125,7 @@ describe("POST /api/contact", () => {
     expect(count.n).toBe(0);
   });
 
-  it("JavaScript なしの通常 POST でも結果のページを返す", async () => {
+  it("トークンがない通常 POST は拒否し、JavaScript が必要だと伝える", async () => {
     const response = await exports.default.fetch("https://example.com/api/contact", {
       method: "POST",
       headers: {
@@ -134,14 +134,25 @@ describe("POST /api/contact", () => {
       },
       body: formBody({ client: "", "cf-turnstile-response": "" }),
     });
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(403);
     expect(response.headers.get("content-type")).toContain("text/html");
     const html = await response.text();
     expect(html).toContain("role=\"status\"");
-    expect(html).toContain("お問い合わせを受け付けました");
+    expect(html).toContain("送信には JavaScript を有効にしてください");
 
     const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM contact_submissions").first();
-    expect(count.n).toBe(1);
+    expect(count.n).toBe(0);
+  });
+
+  it("トークンがない JSON 送信も拒否して保存しない", async () => {
+    const response = await post({ "cf-turnstile-response": "" });
+    expect(response.status).toBe(403);
+    const payload = await response.json();
+    expect(payload.ok).toBe(false);
+    expect(payload.message).toContain("送信には JavaScript を有効にしてください");
+
+    const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM contact_submissions").first();
+    expect(count.n).toBe(0);
   });
 
   it("Turnstile の確認に失敗したら保存しない", async () => {

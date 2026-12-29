@@ -441,6 +441,8 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         'autocomplete="email"',
         'name="website"',
         'id="contact-turnstile"',
+        "<noscript>",
+        "送信には JavaScript が必要です。",
         'role="status"',
     ):
         if needle not in html:

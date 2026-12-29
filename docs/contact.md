@@ -2,6 +2,8 @@
 
 問い合わせは、このサイトと同じ Worker の `POST /api/contact` で受け付け、D1 の `contact_submissions` に保存します。メール通知はありません。毎朝、別の仕組みが `status` と `id` で未処理の行を読みます。
 
+送信には Turnstile のサーバー確認が必要です。JavaScript なしの通常 POST も含め、トークンがない送信は拒否し、内容は保存しません。そのときの結果ページには、送信には JavaScript を有効にしてください、と出します。フォームの `<noscript>` でも、送信には JavaScript が必要だと先に伝えます。
+
 本番は `https://denomoto.ai/`、プレビューは `https://dev.denomoto.ai/` です。D1 の ID と Turnstile のサイトキーは `wrangler.jsonc` にあります。シークレットは vars に書きません。
 
 ## D1

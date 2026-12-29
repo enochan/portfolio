@@ -41,6 +41,7 @@ function htmlPage({ title, heading, body, status }) {
 <title>${title}</title>
 <style>
   :root { color-scheme: light; }
+  * { box-sizing: border-box; }
   body { margin: 0; background: #FFFFFF; color: #111318; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif; font-size: 1rem; line-height: 1.65; }
   main { width: min(42rem, 100%); margin: 0 auto; padding: 30px 20px; }
   h1 { font-size: 1.5rem; }
@@ -251,6 +252,26 @@ export async function handleContact(request, env) {
     });
   }
 
+  const secret = String(env.TURNSTILE_SECRET || "").trim();
+  const token = trimField(fields["cf-turnstile-response"]);
+  if (!token) {
+    return respond(request, {
+      ok: false,
+      status: 403,
+      message: "送信には JavaScript を有効にしてください。",
+    });
+  }
+
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  const verified = await verifyTurnstile(token, secret, ip, env);
+  if (!verified) {
+    return respond(request, {
+      ok: false,
+      status: 403,
+      message: "送信の確認ができませんでした。ページを再読み込みして、もう一度お試しください。",
+    });
+  }
+
   if (trimField(fields.website)) {
     return respond(request, {
       ok: true,
@@ -267,21 +288,6 @@ export async function handleContact(request, env) {
       message: "入力内容に問題があります。各項目を確認してください。",
       errors: checked.errors,
     });
-  }
-
-  const secret = String(env.TURNSTILE_SECRET || "").trim();
-  const token = trimField(fields["cf-turnstile-response"]);
-  const fromScript = trimField(fields.client) === "js" || wantsJson(request);
-  if (fromScript || token) {
-    const ip = request.headers.get("CF-Connecting-IP") || "";
-    const verified = await verifyTurnstile(token, secret, ip, env);
-    if (!verified) {
-      return respond(request, {
-        ok: false,
-        status: 403,
-        message: "送信の確認ができませんでした。ページを再読み込みして、もう一度お試しください。",
-      });
-    }
   }
 
   if (!env.DB) {

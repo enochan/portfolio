@@ -45,7 +45,7 @@ python3 -m http.server 8000 --directory dist
 
 ブラウザで http://localhost:8000/ と http://localhost:8000/archive/ を開きます。`npm run check` はビルドと検証をまとめて実行します。
 
-配信される HTML には本文が入っているので、JavaScript が無効でもプロフィール、考え、関心のある分野、直近の活動、研究、経歴、全件を読めます。メニュー、絞り込み、予定の移動は JavaScript を使います。問い合わせは JavaScript がなくても POST でき、結果のページが出ます。入力チェックの補助は JavaScript を使います。
+配信される HTML には本文が入っているので、JavaScript が無効でもプロフィール、考え、関心のある分野、直近の活動、研究、経歴、全件を読めます。メニュー、絞り込み、予定の移動は JavaScript を使います。問い合わせの送信には JavaScript と Turnstile の確認が必要です。入力チェックの補助も JavaScript を使います。
 
 問い合わせをローカルで試すときは、`.dev.vars.example` を `.dev.vars` にコピーし、`npm run build` のあと `npx wrangler d1 migrations apply DB --local` と `npx wrangler dev` を実行します。Turnstile はテスト用キーで動きます。
 
