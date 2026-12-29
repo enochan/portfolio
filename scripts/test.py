@@ -35,8 +35,8 @@ def main() -> int:
         r'<li class="rec-item"[^>]*>'
         r'<p class="kind-tag">[^<]+</p>'
         r'<p class="rec-meta(?: rec-meta-empty)?">(?:<span class="plan">予定</span> ｜ )?(?:<time datetime="[^"]+">[^<]*</time>)?</p>'
-        r'<h[34] class="rec-title"(?: lang="en")?>(?:<a href="[^"]+">)?[^<]+(?:</a>)?</h[34]>'
-        r'(?:<p class="rec-sub">.*?</p>)?</li>'
+        r'<div class="rec-body"><h[34] class="rec-title"(?: lang="en")?>(?:<a href="[^"]+">)?[^<]+(?:</a>)?</h[34]>'
+        r'(?:<p class="rec-sub">.*?</p>)?</div></li>'
     )
     for name, html in (("index.html", index), ("archive/index.html", archive)):
         items = re.findall(r'<li class="rec-item"[\s\S]*?</li>', html)

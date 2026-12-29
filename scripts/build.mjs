@@ -229,7 +229,7 @@ function line2Html(text) {
 
 function eventCard(item, heading = "h3") {
   const title = item.url ? `<a href="${esc(item.url)}">${esc(item.title)}</a>` : esc(item.title);
-  return `<li class="rec-item" data-type="${esc(item.type || "")}" data-date="${esc(item.date || "")}">${tagHtml(eventTag(item))}${dateSlotHtml(item.date, visibleDate(item.date, item.dateLabel), item.plan)}<${heading} class="rec-title">${title}</${heading}>${line2Html(eventLine2(item))}</li>`;
+  return `<li class="rec-item" data-type="${esc(item.type || "")}" data-date="${esc(item.date || "")}">${tagHtml(eventTag(item))}${dateSlotHtml(item.date, visibleDate(item.date, item.dateLabel), item.plan)}<div class="rec-body"><${heading} class="rec-title">${title}</${heading}>${line2Html(eventLine2(item))}</div></li>`;
 }
 
 function workCard(item, heading = "h3") {
@@ -237,7 +237,7 @@ function workCard(item, heading = "h3") {
   const lang = english ? ' lang="en"' : "";
   const title = english ? esc(item.title) : phraseHtml(item.title);
   const dateAttr = item.year ? ` data-date="${esc(item.year)}"` : "";
-  return `<li class="rec-item" data-type="${esc(item.type || "")}"${dateAttr}>${tagHtml(workTag(item))}${dateSlotHtml(item.year, item.year, false)}<${heading} class="rec-title"${lang}>${title}</${heading}>${line2Html(workLine2(item))}</li>`;
+  return `<li class="rec-item" data-type="${esc(item.type || "")}"${dateAttr}>${tagHtml(workTag(item))}${dateSlotHtml(item.year, item.year, false)}<div class="rec-body"><${heading} class="rec-title"${lang}>${title}</${heading}>${line2Html(workLine2(item))}</div></li>`;
 }
 
 function careerCard(item) {
