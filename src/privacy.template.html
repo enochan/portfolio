@@ -24,7 +24,7 @@
     root.classList.toggle("mode-wide", leading === "wide" || leading === "wider");
     root.classList.toggle("mode-wider", leading === "wider");
     root.classList.toggle("mode-contrast", get("contrast", matchMedia("(prefers-contrast: more)").matches));
-    root.classList.toggle("reduce-motion", get("motion", matchMedia("(prefers-reduced-motion: reduce)").matches));
+    root.classList.toggle("reduce-motion", matchMedia("(prefers-reduced-motion: reduce)").matches);
   } catch (e) {}
 })();
 </script>
@@ -74,7 +74,7 @@
      <li>その制限の開始時刻と、送信回数</li>
     </ul>
     <p>IPアドレスそのものは保存しません。</p>
-    <p>表示設定（文字の大きさは標準・大・特大、行間は標準・広い・もっと広い、高コントラストと動きを止めるはオンとオフ）は、お使いの端末のブラウザに保存します。この設定はサーバーへ送りません。</p>
+    <p>表示設定（文字の大きさは標準・大・特大、行間は標準・広い・もっと広い、高コントラストはオンとオフ）は、お使いの端末のブラウザに保存します。この設定はサーバーへ送りません。</p>
    </section>
 
    <section aria-labelledby="h-purpose">
@@ -160,7 +160,6 @@
    </div>
   </fieldset>
   <button class="opt-btn" id="btn-contrast" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">高コントラスト</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
-  <button class="opt-btn" id="btn-motion" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">動きを止める</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
  </div>
 </div>
 <p class="settings-status" id="settings-status" role="status" aria-live="polite"></p>

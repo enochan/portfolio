@@ -13,7 +13,6 @@
   const LEADING_LABELS = { standard: "標準", wide: "広い", wider: "もっと広い" };
   const toggles = [
     { key: "contrast", id: "btn-contrast", cls: "mode-contrast", label: "高コントラスト" },
-    { key: "motion", id: "btn-motion", cls: "reduce-motion", label: "動きを止める" },
   ];
   const mqMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const mqContrast = matchMedia("(prefers-contrast: more)");
@@ -42,9 +41,9 @@
     }
   } catch (e) {}
 
-  const defaults = () => ({ text: "standard", leading: "standard", contrast: mqContrast.matches, motion: mqMotion.matches });
+  const defaults = () => ({ text: "standard", leading: "standard", contrast: mqContrast.matches });
   const current = () => ({ ...defaults(), ...overrides });
-  const still = () => mqMotion.matches || current().motion;
+  const still = () => mqMotion.matches;
   let isOpen = false;
   let closeTimer = null;
 
@@ -74,6 +73,7 @@
     root.classList.toggle("mode-wider", leading === "wider");
     setRadio("text-size", text);
     setRadio("leading", leading);
+    root.classList.toggle("reduce-motion", mqMotion.matches);
     for (const o of toggles) {
       const on = !!state[o.key];
       root.classList.toggle(o.cls, on);
