@@ -421,6 +421,38 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         errors.append("dist/index.html: 名前がありません。")
     if "返信は本人が行います。" not in html:
         errors.append("dist/index.html: 返信は本人が行います、の案内がありません。")
+    if "formsubmit.co" in html.lower() or "FormSubmit" in html:
+        errors.append("dist/index.html: 外部の送信サービスが残っています。")
+    if 'action="/api/contact"' not in html or 'method="POST"' not in html:
+        errors.append("dist/index.html: 問い合わせは /api/contact へ POST してください。")
+    if "入力内容は、お問い合わせへの対応にだけ使います。" not in html:
+        errors.append("dist/index.html: 個人情報の扱いの説明がありません。")
+    if "必須の項目は入力が必要です。" not in html:
+        errors.append("dist/index.html: 必須項目の案内がありません。")
+    if 'class="tag opt">任意<' not in html:
+        errors.append("dist/index.html: 任意の印は文字で示してください。")
+    for needle in (
+        'for="f-name"',
+        'for="f-org"',
+        'for="f-email"',
+        'for="f-message"',
+        'autocomplete="name"',
+        'autocomplete="organization"',
+        'autocomplete="email"',
+        'name="website"',
+        'id="contact-turnstile"',
+        "<noscript>",
+        "送信には JavaScript が必要です。",
+        'role="status"',
+    ):
+        if needle not in html:
+            errors.append(f"dist/index.html: 問い合わせフォームに {needle} がありません。")
+    if html.count('class="tag req">必須<') < 3:
+        errors.append("dist/index.html: 必須の印は文字で示してください。")
+    if "用件の種類" in html or 'name="category"' in html:
+        errors.append("dist/index.html: 用件の種類はフォームから外してください。")
+    if "FormSubmit" in llms or "formsubmit.co" in llms.lower():
+        errors.append("dist/llms.txt: 外部の送信サービスが残っています。")
     if isinstance(site, dict):
         products = site.get("products") if isinstance(site.get("products"), list) else []
         apps = site.get("apps") if isinstance(site.get("apps"), list) else []

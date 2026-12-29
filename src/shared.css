@@ -304,8 +304,13 @@ html.mode-wide .career-list li { padding: 21px 0; }
 .contact .note, .reply { font-size: 1rem; color: var(--ink-sub); }
 .field { margin: 0 0 1.1rem; }
 .field label { display: flex; align-items: center; gap: .6em; font-weight: 700; margin-block-end: .35rem; }
-.tag { font-size: 1rem; font-weight: 700; padding: 0 .5em; border: 1.5px solid var(--ink); }
-.field input, .field textarea {
+.tag {
+  display: inline-block; font-size: 1rem; font-weight: 700; line-height: 1.4;
+  padding: .1em .5em; border: 2px solid transparent;
+}
+.tag.req { background: #294799; color: #FFFFFF; border-color: #294799; }
+.tag.opt { background: transparent; color: var(--ink); border-color: var(--ink); }
+.field input:not([type="radio"]), .field textarea {
   display: block; width: 100%; font: inherit; font-size: 1rem; color: var(--ink);
   background: var(--white); border: 2px solid var(--ink); border-radius: 0;
   padding: .625rem .875rem; min-height: 3rem;
@@ -314,9 +319,10 @@ html.mode-wide .career-list li { padding: 21px 0; }
 .field [aria-invalid="true"] { border-color: var(--invalid); background: var(--invalid-bg); }
 .err { margin: .35rem 0 0; color: var(--invalid); font-size: 1rem; font-weight: 700; }
 .err:empty, .status:empty { display: none; }
-.honey { display: none !important; }
+.honey { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.cf-turnstile { margin: 0 0 1.1rem; min-height: 65px; }
 .submit {
-  font: inherit; font-size: 1rem; font-weight: 700; min-height: 3rem; min-width: 44px;
+  font: inherit; font-size: 1rem; font-weight: 700; min-height: 44px; min-width: 44px;
   padding-inline: 2rem; border: 0; background: var(--ink); color: var(--white); cursor: pointer;
 }
 .status.error { background: var(--invalid-bg); color: var(--invalid); border: 2px solid var(--invalid); padding: .8rem 1rem; font-weight: 700; }
@@ -355,6 +361,9 @@ html.mode-contrast .tags { gap: 10px; }
 html.mode-contrast .tags li { border: 2px solid #000; padding: 2px 8px; white-space: normal; }
 html.mode-contrast .f-links a, html.mode-contrast .rec-title a { text-decoration-thickness: 2px; }
 html.mode-contrast .f-links a.link-logo-only { text-decoration: none; background: #000000; }
+html.mode-contrast .tag.req { background: #0A1E7A; color: #FFFFFF; border-color: #0A1E7A; }
+html.mode-contrast .tag.opt { background: #FFFFFF; color: #000000; border-color: #000000; border-width: 3px; }
+html.mode-large .tag { font-size: 1rem; }
 html.mode-contrast .link-name { background: #000; color: #fff; border: 2px solid #000; }
 html.mode-large .f-links-logos { row-gap: 2.5rem; padding-bottom: 2.5rem; }
 
