@@ -183,40 +183,61 @@ function tagHtml(label) {
   return label ? `<p class="kind-tag">${esc(label)}</p>` : "";
 }
 
+const LINE2_SEP = " ｜ ";
+
+function textBit(value) {
+  return typeof value === "string" && value.trim() ? value.trim() : "";
+}
+
+function joinLine2(bits) {
+  return bits.filter(Boolean).join(LINE2_SEP);
+}
+
+function eventLine2(item) {
+  if (item.type === "write") return textBit(item.media);
+  if (item.type === "talk" || item.type === "career") return textBit(item.detail);
+  return textBit(item.detail) || textBit(item.media);
+}
+
+function workLine2(item) {
+  if (item.type === "paper") {
+    return joinLine2([textBit(item.venue), textBit(item.people), item.reviewed === true ? "査読あり" : ""]);
+  }
+  if (item.type === "book") {
+    return joinLine2([textBit(item.venue), textBit(item.people), textBit(item.note)]);
+  }
+  if (item.type === "award") {
+    return joinLine2([textBit(item.work), textBit(item.people)]);
+  }
+  if (item.type === "patent") {
+    return joinLine2([textBit(item.number), textBit(item.people)]);
+  }
+  return "";
+}
+
+function dateSlotHtml(datetime, visible, plan) {
+  const planHtml = plan ? `<span class="plan">予定</span> ｜ ` : "";
+  if (datetime && visible) {
+    return `<p class="rec-meta">${planHtml}<time datetime="${esc(datetime)}">${esc(visible)}</time></p>`;
+  }
+  return `<p class="rec-meta rec-meta-empty">${planHtml}</p>`;
+}
+
+function line2Html(text) {
+  return text ? `<p class="rec-sub">${keepHtmlText(text)}</p>` : "";
+}
+
 function eventCard(item, heading = "h3") {
-  const media = item.media ? `（${esc(item.media)}）` : "";
   const title = item.url ? `<a href="${esc(item.url)}">${esc(item.title)}</a>` : esc(item.title);
-  const detail = item.detail ? `<p class="rec-sub">${keepHtmlText(item.detail)}</p>` : "";
-  const plan = item.plan ? "予定 ｜ " : "";
-  return `<li data-type="${esc(item.type || "")}" data-date="${esc(item.date || "")}">${tagHtml(eventTag(item))}<${heading} class="rec-title">${title}</${heading}><p class="rec-meta">${plan}<time datetime="${esc(item.date)}">${esc(visibleDate(item.date, item.dateLabel))}</time>${media ? " " + media : ""}</p>${detail}</li>`;
-}
-
-function workMeta(item) {
-  const bits = [];
-  if (item.year) bits.push(`<time datetime="${esc(item.year)}">${esc(item.year)}</time>`);
-  if (item.type === "book" && typeof item.note === "string" && item.note.includes("分担執筆")) bits.push("分担執筆");
-  if (item.type === "patent" && item.number) bits.push(esc(item.number));
-  if (item.reviewed) bits.push("査読あり");
-  return bits.join(" ｜ ");
-}
-
-function workSub(item) {
-  const bits = [];
-  if (item.work) bits.push("「" + item.work + "」");
-  if (item.venue) bits.push(item.venue);
-  if (item.people) bits.push(item.people);
-  if (item.note) bits.push(item.note);
-  const sub = bits.join("。") + (bits.length ? "。" : "");
-  return sub ? `<p class="rec-sub">${phraseHtml(sub)}</p>` : "";
+  return `<li class="rec-item" data-type="${esc(item.type || "")}" data-date="${esc(item.date || "")}">${tagHtml(eventTag(item))}${dateSlotHtml(item.date, visibleDate(item.date, item.dateLabel), item.plan)}<${heading} class="rec-title">${title}</${heading}>${line2Html(eventLine2(item))}</li>`;
 }
 
 function workCard(item, heading = "h3") {
   const english = item.lang === "en" || (/[A-Za-z]/.test(item.title) && !/[\u3040-\u30ff\u4e00-\u9faf]/.test(item.title));
   const lang = english ? ' lang="en"' : "";
   const title = english ? esc(item.title) : phraseHtml(item.title);
-  const meta = workMeta(item);
   const dateAttr = item.year ? ` data-date="${esc(item.year)}"` : "";
-  return `<li data-type="${esc(item.type || "")}"${dateAttr}>${tagHtml(workTag(item))}<${heading} class="rec-title"${lang}>${title}</${heading}>${meta ? `<p class="rec-meta">${meta}</p>` : ""}${workSub(item)}</li>`;
+  return `<li class="rec-item" data-type="${esc(item.type || "")}"${dateAttr}>${tagHtml(workTag(item))}${dateSlotHtml(item.year, item.year, false)}<${heading} class="rec-title"${lang}>${title}</${heading}>${line2Html(workLine2(item))}</li>`;
 }
 
 function careerCard(item) {
@@ -449,27 +470,17 @@ ${llmsLink("researchmap の発表", site.presentationsUrl, "学会発表の一�
 function mdEventLine(item) {
   const date = item.dateLabel || visibleDate(item.date);
   const tag = eventTag(item);
-  const media = item.media ? `（${item.media}）` : "";
   const title = item.url ? `[${item.title}](${item.url})` : item.title;
-  const bits = [date, tag, title + media].filter(Boolean);
-  const detail = item.detail ? ` — ${item.detail}` : "";
-  return `- ${bits.join(" ｜ ")}${detail}`;
+  const bits = [tag, date, title].filter(Boolean);
+  const extra = eventLine2(item);
+  return `- ${bits.join(" ｜ ")}${extra ? ` — ${extra}` : ""}`;
 }
 
 function mdWorkLine(item) {
   const tag = workTag(item);
-  const meta = [];
-  if (item.year) meta.push(item.year);
-  if (item.type === "patent" && item.number) meta.push(item.number);
-  if (item.reviewed) meta.push("査読あり");
-  const bits = [tag, ...meta, item.title].filter(Boolean);
-  const sub = [];
-  if (item.work) sub.push("「" + item.work + "」");
-  if (item.venue) sub.push(item.venue);
-  if (item.people) sub.push(item.people);
-  if (item.note) sub.push(item.note);
-  const extra = sub.length ? ` — ${sub.join("。")}。` : "";
-  return `- ${bits.join(" ｜ ")}${extra}`;
+  const bits = [tag, item.year, item.title].filter(Boolean);
+  const extra = workLine2(item);
+  return `- ${bits.join(" ｜ ")}${extra ? ` — ${extra}` : ""}`;
 }
 
 function optionalMdSection(heading, items, render) {

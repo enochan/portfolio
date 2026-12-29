@@ -219,17 +219,55 @@ html.mode-wide .tags li { line-height: 1.8; }
 .rec-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
 .rec-list li { padding: 15px 0; border-bottom: 1px solid var(--rule); }
 html.mode-wide .rec-list li { padding: 21px 0; }
+.rec-list:has(> .rec-item) {
+  display: grid;
+  grid-template-columns: max-content minmax(0, max-content) minmax(0, 1fr);
+  column-gap: 0.55em;
+}
+.rec-list > .rec-item {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  column-gap: inherit;
+  row-gap: 0.2em;
+  align-items: start;
+  min-width: 0;
+}
 .kind-tag {
   display: inline-block; margin: 0 0 6px; padding: 1px 8px;
   border: 1.5px solid var(--ink); color: var(--ink); background: var(--white);
   font-size: 1rem; font-weight: 700; line-height: 1.4;
 }
+.rec-item .kind-tag { grid-column: 1; grid-row: 1; margin: 0; justify-self: start; max-width: 100%; }
+.rec-item .rec-title,
+.rec-item .rec-sub { overflow-wrap: anywhere; }
+.rec-item .nowrap { white-space: normal; }
 html.mode-contrast .kind-tag { border-width: 2px; border-color: #000; color: #000; }
 .rec-meta { font-family: var(--font-mono); font-size: 1rem; color: var(--ink-sub); margin: 5px 0 0; }
+.rec-item .rec-meta {
+  grid-column: 2; grid-row: 1; margin: 0; min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rec-meta-empty { min-height: 1.4em; }
 .rec-title { font-size: 1.125rem; font-weight: 800; margin: 0; line-height: 1.5; overflow-wrap: break-word; text-wrap: pretty; }
+.rec-item .rec-title { grid-column: 3; grid-row: 1; min-width: 0; }
 html.mode-wide .rec-title { line-height: 1.95; }
 .rec-title a { display: inline; padding-block: 2px; }
 .rec-sub { font-size: 1rem; color: var(--ink-sub); margin: 5px 0 0; overflow-wrap: break-word; }
+.rec-item .rec-sub { grid-column: 3; grid-row: 2; margin: 0; min-width: 0; }
+@supports not (grid-template-columns: subgrid) {
+  .rec-list > .rec-item {
+    grid-template-columns: max-content minmax(0, max-content) minmax(0, 1fr);
+  }
+}
+@media (max-width: 699px) {
+  .rec-list:has(> .rec-item) {
+    display: block;
+  }
+  .rec-list > .rec-item {
+    grid-template-columns: max-content minmax(0, max-content) minmax(0, 1fr);
+  }
+}
 .plus { display: grid; gap: 32px; }
 .plus > * { min-width: 0; }
 .more { margin: 16px 0 0; }

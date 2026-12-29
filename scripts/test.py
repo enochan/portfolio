@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -30,7 +31,30 @@ def main() -> int:
     llms_full = (DIST / "llms-full.txt").read_text(encoding="utf-8")
     headers = (DIST / "_headers").read_text(encoding="utf-8")
 
+    rec_item = (
+        r'<li class="rec-item"[^>]*>'
+        r'<p class="kind-tag">[^<]+</p>'
+        r'<p class="rec-meta(?: rec-meta-empty)?">(?:<span class="plan">予定</span> ｜ )?(?:<time datetime="[^"]+">[^<]*</time>)?</p>'
+        r'<h[34] class="rec-title"(?: lang="en")?>(?:<a href="[^"]+">)?[^<]+(?:</a>)?</h[34]>'
+        r'(?:<p class="rec-sub">.*?</p>)?</li>'
+    )
     for name, html in (("index.html", index), ("archive/index.html", archive)):
+        items = re.findall(r'<li class="rec-item"[\s\S]*?</li>', html)
+        if not items:
+            errors.append(f"{name}: 活動の項目がありません。")
+        for item in items:
+            if not re.fullmatch(rec_item, item):
+                errors.append(f"{name}: 活動の1行目は種類、日付、タイトルの順にしてください。")
+                break
+            if "（Zenn）" in item or "（note）" in item:
+                errors.append(f"{name}: 媒体名を日付の横に置かないでください。")
+                break
+        if 'href="https://zenn.dev/enochan/articles/exocortex-grokbot-update-2026-09"' in html:
+            if not re.search(
+                r'<h[34] class="rec-title"><a href="https://zenn.dev/enochan/articles/exocortex-grokbot-update-2026-09">',
+                html,
+            ):
+                errors.append(f"{name}: URL はタイトルのリンクにしてください。")
         if COPYRIGHT not in html:
             errors.append(f"{name}: コピーライト表記がありません。")
         if "©️" in html:
@@ -54,6 +78,14 @@ def main() -> int:
         errors.append("llms-full.txt: 活動の全件がありません。")
     if "特許7706589" not in llms_full:
         errors.append("llms-full.txt: 研究業績の全件がありません。")
+    if "研修 ｜ 2026年11月27日 ｜ 福祉事業所のAI導入と活用セミナー — 神奈川県後援" not in llms_full:
+        errors.append("llms-full.txt: 活動は種類、日付、タイトル、補足の順にしてください。")
+    if "[AIエージェントと共有する「外脳」の2026年9月アップデート——ManusからGrokBotへ](https://zenn.dev/enochan/articles/exocortex-grokbot-update-2026-09) — Zenn" not in llms_full:
+        errors.append("llms-full.txt: 執筆はタイトルをリンクにし、媒体は補足にしてください。")
+    if "論文 ｜ 2025 ｜ Comprehensive search for assessment indicators that influence the level of handwriting difficulties among children in educational settings. — Scientific Reports ｜ 共著 ｜ 査読あり" not in llms_full:
+        errors.append("llms-full.txt: 論文は掲載先、著者、査読の順にしてください。")
+    if "特許 ｜ 発達特性検査システム、発達特性検査方法、サーバ装置、及びプログラム — 特許7706589 ｜ 野田遥、榎本大貴、山下修平" not in llms_full:
+        errors.append("llms-full.txt: 特許は番号を日付の位置に置かず、補足にしてください。")
 
     for name, text in (("llms.txt", llms), ("llms-full.txt", llms_full)):
         if "お問い合わせ" in text or "FormSubmit" in text:
