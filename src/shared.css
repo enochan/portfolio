@@ -338,7 +338,8 @@ html.mode-wide .career-list li { padding: 21px 0; }
 }
 .practice-box[open] summary::before { transform: rotate(45deg); margin-top: -.35em; }
 .practice { padding-inline-start: 1.2em; }
-.f-copy { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--ink); font-size: 1rem; }
+.f-copy { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--ink); font-size: 1rem; color: var(--ink); }
+footer .f-copy:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 
 html.mode-contrast .band-white,
 html.mode-contrast .band-yellow,

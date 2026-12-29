@@ -18,17 +18,18 @@
 | `src/archive.template.html` | 活動と研究の全件ページ。種類別の絞り込みを残す |
 | `src/shared.css` | トップと全件ページで共通の見た目。ビルド時に両方へ入れる |
 | `src/display-settings.js` | 表示設定。ビルド時に両方へ入れる |
-| `scripts/build.mjs` | データから `dist/index.html`、`dist/archive/index.html`、`dist/llms.txt` を作る |
+| `scripts/build.mjs` | データから `dist/index.html`、`dist/archive/index.html`、`dist/llms.txt`、`dist/llms-full.txt` を作る |
 | `scripts/validate.py` | データの書き間違いと、生成結果を確認する |
+| `scripts/test.py` | コピーライト表記と `llms.txt` / `llms-full.txt` の生成結果を確認する |
 | `src/worker.js` | Cloudflare Workers の入口。いまは静的ファイルを返し、`/api/` は後から足す場所 |
 | `wrangler.jsonc` | Worker 名、アカウント、独自ドメイン `denomoto.ai`、配信する `dist/` |
 | `dist/` | ビルド結果。公開サイトに出すのはこの中だけ。Git には入れない |
 | `favicon.ico` / `apple-touch-icon.png` | ファビコンとホーム画面用アイコン |
-| `public/_headers` | `llms.txt` と JSON を UTF-8 で返すための配信ヘッダー。ビルド時に `dist/` へ入る |
+| `public/_headers` | `llms.txt`、`llms-full.txt`、JSON を UTF-8 で返すための配信ヘッダー。ビルド時に `dist/` へ入る |
 
 `README.md`、`wrangler.jsonc`、`package.json`、テンプレート、検証スクリプト、`data/site.json` は `dist/` に入らないので、公開サイトからは見えません。
 
-ページの URL（canonical、OGP、`llms.txt`）は `https://denomoto.ai/` です。全件は `https://denomoto.ai/archive/` です。問い合わせフォームは、これまでどおり FormSubmit を使います。
+ページの URL（canonical、OGP、`llms.txt`）は `https://denomoto.ai/` です。全件は `https://denomoto.ai/archive/` です。LLM 向けの要約は `https://denomoto.ai/llms.txt`、サイトに載せている内容の全文は `https://denomoto.ai/llms-full.txt` です。問い合わせフォームは、これまでどおり FormSubmit を使います。
 
 ## ローカルでの確認
 
@@ -37,10 +38,11 @@ Node.js と Python 3 が必要です。
 ```sh
 npm install
 npm run check
+npm test
 python3 -m http.server 8000 --directory dist
 ```
 
-ブラウザで http://localhost:8000/ と http://localhost:8000/archive/ を開きます。`npm run check` はビルドと検証をまとめて実行します。
+ブラウザで http://localhost:8000/ と http://localhost:8000/archive/ を開きます。`npm run check` はビルドと検証をまとめて実行します。`npm test` はコピーライト表記と llms ファイルを確認します。
 
 配信される HTML には本文が入っているので、JavaScript が無効でもプロフィール、考え、関心のある分野、直近の活動、研究、経歴、全件を読めます。メニュー、絞り込み、予定の移動、フォームの入力チェックは JavaScript を使います。
 
@@ -112,7 +114,7 @@ Asia/Tokyo の今日より後の日付は、トップでは「今後の予定」
 
 ### プロフィールやリンクを直す
 
-`data/site.json` を編集します。ページの文章と `llms.txt` の文章は、このファイルから作られます。`llms.txt` を手で同期する必要はありません。リンク欄は `links` です。`heroLinks` には `links` の label だけを書き、同じ URL を重ねて書きません。Facebook は `https://www.facebook.com/` にします。
+`data/site.json` を編集します。ページの文章と `llms.txt`、`llms-full.txt` の文章は、このファイルと `events.json`、`works.json` から作られます。`llms.txt` を手で同期する必要はありません。問い合わせフォームの内容と個人の連絡先は、これらのファイルに入れません。リンク欄は `links` です。`heroLinks` には `links` の label だけを書き、同じ URL を重ねて書きません。Facebook は `https://www.facebook.com/` にします。
 
 リンク欄の X、note、LinkedIn、YouTube（みんなのアクセス）、Instagram、Facebook、Zenn は、直径 44pixel の濃いグレーの丸に、各公式配布元の白い記号だけを置いたリンクです。丸の色は `#4A4A4A` で、高コントラスト表示では `#000000` に切り替えます。記号の色は変えていません。表示は `links` のうちロゴがあるものを先に出し、そのあとに文字リンクを出します。画像の `alt` は「X」「note」「LinkedIn」「YouTube（みんなのアクセス）」「Instagram」「Facebook」「Zenn」で、リンクの名前になります。YouTube のアクセシブルネームは「YouTube」で始まります。マウスを乗せるかフォーカスすると、同じ名前が丸の下に出ます。この表示は読み上げから外しています。表示にポインターを移しても残り、Esc で消せます。名前が画面の端に寄るときは、端から 8pixel 離します。GitHub は、このサイトの `links` に GitHub の URL がないため、ロゴを付けていません。researchmap、Speaker Deck、LITALICO研究所は文字リンクのままです。
 
@@ -168,6 +170,7 @@ Asia/Tokyo の今日より後の日付は、トップでは「今後の予定」
 - ヘッダー右側の「活動」「略歴」から、活動欄と略歴欄へ移動できます。
 - ヘッダーの「表示設定」で、文字を大きく、行間を広く、高コントラスト、動きを止める、を切り替えられます。設定は端末に保存します。最初の高コントラストと動きは OS の設定に従います。
 - 「このサイトで守っていること」はフッターで開閉します。
+- フッターに「© 榎本大貴 / Daiki Enomoto 2026」を出します。
 - 文字は 14px 以上です。
 
 ## 榎本さんがデプロイする手順
@@ -209,7 +212,7 @@ npx wrangler whoami
 npx wrangler deploy
 ```
 
-7. 出力された URL と https://denomoto.ai/ を開き、トップ、https://denomoto.ai/archive/ 、`https://denomoto.ai/llms.txt` が表示されることを確認します。
+7. 出力された URL と https://denomoto.ai/ を開き、トップ、https://denomoto.ai/archive/ 、`https://denomoto.ai/llms.txt`、`https://denomoto.ai/llms-full.txt` が表示されることを確認します。
 8. 問題があれば、Cloudflare の Workers の画面から直前のバージョンへ戻せます。
 
 `wrangler deploy` は `dist/` だけを配信します。独自ドメイン `denomoto.ai` は `wrangler.jsonc` の Custom Domain 設定で結びます。デプロイ時に Cloudflare が DNS と証明書を用意します。すでに別の DNS レコードが `denomoto.ai` にある場合は、デプロイ前に Cloudflare の DNS 画面で内容を確認してください。
