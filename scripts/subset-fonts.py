@@ -23,6 +23,7 @@ def charset() -> str:
     chars = set()
     for path in [
         ROOT / "data" / "site.json",
+        ROOT / "data" / "easy-ja.json",
         ROOT / "data" / "ruby-dict.json",
         ROOT / "events.json",
         ROOT / "works.json",

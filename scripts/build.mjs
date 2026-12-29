@@ -474,7 +474,7 @@ ${site.llms.intro}
 
 ## ページ
 
-${llmsLink("トップ", url, "プロフィール、考えていること、関心のある分野、活動、これまでの歩み、リンク")}
+${llmsLink("トップ", url, "プロフィール、やさしい日本語、考えていること、関心のある分野、活動、これまでの歩み、リンク")}
 ${llmsLink("活動と研究の全件", url + "archive/", site.llms.archive)}
 ${llmsLink("プライバシーポリシー", url + "privacy/")}
 ${llmsLink("llms-full.txt", url + "llms-full.txt", "このサイトに載せている内容をまとめた Markdown")}
@@ -552,6 +552,10 @@ ${site.llms.intro}
 - アクセシビリティとは「${site.definition}」だと考えます。
 - ${site.career}
 
+## やさしい日本語
+
+${(site.easyJaParagraphs || []).join("\n\n")}
+
 ## 関心のある分野
 
 ${(site.themes || []).map((theme) => `- ${theme}`).join("\n")}
@@ -598,8 +602,10 @@ ${(site.practice || []).map((line) => `- ${line}`).join("\n")}
 }
 
 const site = readJson("data/site.json");
+const easyJa = readJson("data/easy-ja.json");
 const events = readJson("events.json");
 const works = readJson("works.json");
+site.easyJaParagraphs = Array.isArray(easyJa.paragraphs) ? easyJa.paragraphs : [];
 const template = fs.readFileSync(path.join(root, "src/index.template.html"), "utf8");
 const archiveTemplate = fs.readFileSync(path.join(root, "src/archive.template.html"), "utf8");
 const privacyTemplate = fs.readFileSync(path.join(root, "src/privacy.template.html"), "utf8");
@@ -641,6 +647,14 @@ const html = fill(template, {
   EYEBROW: eyebrowHtml(site.eyebrow),
   VISION: visionHtml(site),
   DEFINITION: definitionHtml(site.definition),
+  EASY_JA: `<section class="band-white" id="easy-ja" aria-labelledby="h-easy-ja">
+  <div class="band-inner">
+   <h2 class="sec-title" id="h-easy-ja">${esc(easyJa.title || "やさしい日本語")}</h2>
+   <div class="easy-ja">
+${(easyJa.paragraphs || []).map((line) => `    <p>${esc(line)}</p>`).join("\n")}
+   </div>
+  </div>
+ </section>`,
   INTERESTS: (site.themes || []).map((theme) => `    <li><span aria-hidden="true">#</span>${esc(theme)}</li>`).join("\n"),
   PRODUCTS: optionalSection("products", "関わったプロダクト", site.products, (item) => `    <li><p class="rec-title">${phraseHtml(item.name)}</p><p class="rec-sub">${phraseHtml(item.role)}</p><p>${phraseHtml(item.description)}</p></li>`),
   CAREER: phraseHtml(site.career),
