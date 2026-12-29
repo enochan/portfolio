@@ -33,6 +33,8 @@ npx wrangler d1 migrations apply DB --remote
 npx wrangler d1 migrations apply DB --remote --env dev
 ```
 
+`0001_contact_submissions.sql` のあと、`0002_contact_category_optional.sql` を適用します。`category` 列は残し、空でも保存できます。
+
 朝の読み出し例:
 
 ```sql

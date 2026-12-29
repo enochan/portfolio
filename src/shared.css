@@ -303,15 +303,7 @@ html.mode-wide .career-list li { padding: 21px 0; }
 .contact { max-width: var(--read); }
 .contact .note, .reply { font-size: 1rem; color: var(--ink-sub); }
 .field { margin: 0 0 1.1rem; }
-.field label, .field legend { display: flex; align-items: center; gap: .6em; font-weight: 700; margin-block-end: .35rem; }
-.field legend { padding: 0; }
-fieldset.field { border: 0; padding: 0; min-width: 0; }
-.choice {
-  display: flex; align-items: center; gap: .7em; font-weight: 400;
-  min-height: 44px; margin: 0 0 .35rem; padding: .35rem .5rem;
-  border: 2px solid var(--ink); background: var(--white); cursor: pointer;
-}
-.choice input { width: 1.25rem; height: 1.25rem; min-height: 0; margin: 0; flex: 0 0 auto; }
+.field label { display: flex; align-items: center; gap: .6em; font-weight: 700; margin-block-end: .35rem; }
 .tag {
   display: inline-block; font-size: 1rem; font-weight: 700; line-height: 1.4;
   padding: .1em .5em; border: 2px solid transparent;
@@ -369,8 +361,6 @@ html.mode-contrast .tags { gap: 10px; }
 html.mode-contrast .tags li { border: 2px solid #000; padding: 2px 8px; white-space: normal; }
 html.mode-contrast .f-links a, html.mode-contrast .rec-title a { text-decoration-thickness: 2px; }
 html.mode-contrast .f-links a.link-logo-only { text-decoration: none; background: #000000; }
-html.mode-contrast .choice { border-width: 3px; }
-html.mode-large .choice { min-height: 44px; }
 html.mode-contrast .tag.req { background: #0A1E7A; color: #FFFFFF; border-color: #0A1E7A; }
 html.mode-contrast .tag.opt { background: #FFFFFF; color: #000000; border-color: #000000; border-width: 3px; }
 html.mode-large .tag { font-size: 1rem; }

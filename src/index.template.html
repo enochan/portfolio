@@ -161,14 +161,6 @@
       <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="f-email-err">
       <p class="err" id="f-email-err"></p>
      </div>
-     <fieldset class="field" id="f-category-set" aria-describedby="f-category-err">
-      <legend>用件の種類<span class="tag req">必須</span></legend>
-      <label class="choice"><input type="radio" name="category" value="登壇・講演のご依頼" required> 登壇・講演のご依頼</label>
-      <label class="choice"><input type="radio" name="category" value="取材・執筆のご依頼"> 取材・執筆のご依頼</label>
-      <label class="choice"><input type="radio" name="category" value="共同研究・ご相談"> 共同研究・ご相談</label>
-      <label class="choice"><input type="radio" name="category" value="その他"> その他</label>
-      <p class="err" id="f-category-err"></p>
-     </fieldset>
      <div class="field">
       <label for="f-message">内容<span class="tag req">必須</span></label>
       <textarea id="f-message" name="message" maxlength="4000" required aria-describedby="f-message-err"></textarea>
@@ -287,20 +279,10 @@
   {el:form.elements.namedItem('email'),err:'f-email-err',msg:function(v,e){return !v?'メールアドレスを入力してください。':e.validity.typeMismatch?'メールアドレスの形式で入力してください（例：name@example.com）。':''}},
   {el:form.elements.namedItem('message'),err:'f-message-err',msg:function(v){return v?'':'内容を入力してください。'}}
  ];
- function categoryValue(){
-  var picked=form.querySelector('input[name="category"]:checked');
-  return picked?picked.value:'';
- }
  function setFieldError(el, errId, message){
   var err=document.getElementById(errId);
   if(err) err.textContent=message;
   if(!el) return;
-  if(el instanceof RadioNodeList || (el.length && !el.tagName)){
-   [].forEach.call(el,function(item){if(message)item.setAttribute('aria-invalid','true');else item.removeAttribute('aria-invalid')});
-   var set=document.getElementById('f-category-set');
-   if(set){if(message)set.setAttribute('aria-invalid','true');else set.removeAttribute('aria-invalid')}
-   return;
-  }
   if(message) el.setAttribute('aria-invalid','true'); else el.removeAttribute('aria-invalid');
  }
  function validate(){
@@ -310,14 +292,10 @@
    setFieldError(c.el,c.err,m);
    if(m) bad.push(c.el);
   });
-  var categoryMsg=categoryValue()?'':'用件の種類を選んでください。';
-  setFieldError(form.elements.namedItem('category'),'f-category-err',categoryMsg);
-  if(categoryMsg) bad.push(form.querySelector('input[name="category"]'));
   return bad;
  }
  function setStatus(cls,text){status.className='status'+(cls?' '+cls:'');status.textContent=text}
  checks.forEach(function(c){c.el.addEventListener('input',function(){if(tried)validate()})});
- form.querySelectorAll('input[name="category"]').forEach(function(el){el.addEventListener('change',function(){if(tried)validate()})});
  form.addEventListener('submit',function(e){
   e.preventDefault();
   if(sending)return;
@@ -333,7 +311,7 @@
    .catch(function(j){
     if(j&&j.errors){
      Object.keys(j.errors).forEach(function(key){
-      var map={name:'f-name-err',affiliation:'f-org-err',email:'f-email-err',category:'f-category-err',message:'f-message-err'};
+      var map={name:'f-name-err',affiliation:'f-org-err',email:'f-email-err',message:'f-message-err'};
       var err=document.getElementById(map[key]);
       if(err) err.textContent=j.errors[key];
      });

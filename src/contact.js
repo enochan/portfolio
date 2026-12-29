@@ -1,10 +1,3 @@
-const CATEGORIES = new Set([
-  "登壇・講演のご依頼",
-  "取材・執筆のご依頼",
-  "共同研究・ご相談",
-  "その他",
-]);
-
 const LIMITS = {
   name: 100,
   affiliation: 200,
@@ -95,7 +88,6 @@ export function validateContact(fields) {
   const name = trimField(fields.name);
   const affiliation = trimField(fields.affiliation);
   const email = trimField(fields.email);
-  const category = trimField(fields.category);
   const message = trimField(fields.message);
 
   if (!name) errors.name = "お名前を入力してください。";
@@ -109,16 +101,13 @@ export function validateContact(fields) {
   else if (email.length > LIMITS.email) errors.email = `メールアドレスは${LIMITS.email}文字以内で入力してください。`;
   else if (!EMAIL_RE.test(email)) errors.email = "メールアドレスの形式で入力してください（例：name@example.com）。";
 
-  if (!category) errors.category = "用件の種類を選んでください。";
-  else if (!CATEGORIES.has(category)) errors.category = "用件の種類を選んでください。";
-
   if (!message) errors.message = "内容を入力してください。";
   else if (message.length > LIMITS.message) errors.message = `内容は${LIMITS.message}文字以内で入力してください。`;
 
   return {
     ok: Object.keys(errors).length === 0,
     errors,
-    values: { name, affiliation, email, category, message },
+    values: { name, affiliation, email, message },
   };
 }
 
@@ -323,7 +312,7 @@ export async function handleContact(request, env) {
       checked.values.name,
       checked.values.affiliation || null,
       checked.values.email,
-      checked.values.category,
+      null,
       checked.values.message,
     ).run();
   } catch {

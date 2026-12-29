@@ -436,11 +436,6 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         'for="f-org"',
         'for="f-email"',
         'for="f-message"',
-        "用件の種類",
-        "登壇・講演のご依頼",
-        "取材・執筆のご依頼",
-        "共同研究・ご相談",
-        'value="その他"',
         'autocomplete="name"',
         'autocomplete="organization"',
         'autocomplete="email"',
@@ -450,8 +445,10 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
     ):
         if needle not in html:
             errors.append(f"dist/index.html: 問い合わせフォームに {needle} がありません。")
-    if html.count('class="tag req">必須<') < 4:
+    if html.count('class="tag req">必須<') < 3:
         errors.append("dist/index.html: 必須の印は文字で示してください。")
+    if "用件の種類" in html or 'name="category"' in html:
+        errors.append("dist/index.html: 用件の種類はフォームから外してください。")
     if "FormSubmit" in llms or "formsubmit.co" in llms.lower():
         errors.append("dist/llms.txt: 外部の送信サービスが残っています。")
     if isinstance(site, dict):

@@ -6,7 +6,6 @@ const sample = {
   name: "山田花子",
   affiliation: "テスト株式会社",
   email: "hanako@example.com",
-  category: "共同研究・ご相談",
   message: "共同研究の進め方について相談したいです。",
   website: "",
   client: "js",
@@ -39,14 +38,13 @@ describe("validateContact", () => {
       name: "",
       affiliation: "",
       email: "",
-      category: "",
       message: "",
     });
     expect(result.ok).toBe(false);
     expect(result.errors.name).toBeTruthy();
     expect(result.errors.email).toBeTruthy();
-    expect(result.errors.category).toBeTruthy();
     expect(result.errors.message).toBeTruthy();
+    expect(result.errors.category).toBeUndefined();
   });
 
   it("文字数の上限を超えた入力を拒否する", () => {
@@ -95,7 +93,7 @@ describe("POST /api/contact", () => {
       name: "山田花子",
       affiliation: "テスト株式会社",
       email: "hanako@example.com",
-      category: "共同研究・ご相談",
+      category: null,
       message: "共同研究の進め方について相談したいです。",
       status: "new",
     });
@@ -173,6 +171,13 @@ describe("POST /api/contact", () => {
     expect(hashes.results.length).toBe(1);
     expect(hashes.results[0].ip_hash).not.toContain("203.0.113.10");
     expect(hashes.results[0].ip_hash).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("category 列は空のまま保存できる", async () => {
+    const columns = await env.DB.prepare("PRAGMA table_info(contact_submissions)").all();
+    const category = columns.results.find((column) => column.name === "category");
+    expect(category).toBeTruthy();
+    expect(category.notnull).toBe(0);
   });
 
   it("created_at の索引がある", async () => {
