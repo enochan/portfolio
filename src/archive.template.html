@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#294799">
+<title>活動と研究の全件｜{{NAME}}</title>
+<meta name="description" content="{{NAME}}の活動と研究の全件。">
+<link rel="canonical" href="{{SITE_URL}}archive/">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<script>
+(function () {
+  const root = document.documentElement;
+  root.classList.add("js");
+  try {
+    const saved = JSON.parse(localStorage.getItem("denomoto-display-settings") || "{}") || {};
+    const get = (k, d) => typeof saved[k] === "boolean" ? saved[k] : d;
+    root.classList.toggle("mode-large", get("large", false));
+    root.classList.toggle("mode-wide", get("wide", false));
+    root.classList.toggle("mode-contrast", get("contrast", matchMedia("(prefers-contrast: more)").matches));
+    root.classList.toggle("reduce-motion", get("motion", matchMedia("(prefers-reduced-motion: reduce)").matches));
+  } catch (e) {}
+})();
+</script>
+<style>
+{{SHARED_CSS}}
+</style>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">本文へスキップ</a>
+<header class="band-cobalt">
+ <div class="band-inner">
+  <nav class="top-nav" aria-label="サイト内リンク">
+   <a class="site-home" href="../">{{NAME}}</a>
+   <div class="nav-end">
+    <a class="nav-section" href="#timeline">活動</a>
+    <a class="nav-section" href="../#career">略歴</a>
+    <button class="settings-btn" id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings-panel">表示設定</button>
+   </div>
+  </nav>
+ </div>
+</header>
+<main id="main" class="archive-main" tabindex="-1">
+ <div class="band-white">
+  <div class="band-inner">
+   <h1>活動と研究の全件</h1>
+   <p>{{WORKS_GUIDE}} <a href="{{RESEARCHMAP}}">researchmapを見る</a></p>
+  </div>
+ </div>
+
+ <div class="band-white">
+  <div class="band-inner">
+   <section id="timeline-section" aria-labelledby="h-tl">
+    <span id="works"></span>
+    <h2 class="sec-title" id="h-tl">活動</h2>
+    <fieldset class="filters" id="tl-filters">
+     <legend>表示する種類</legend>
+     <div class="choices">
+      <label class="choice"><input type="radio" name="tl-kind" value="all" checked>すべて</label>
+      <label class="choice"><input type="radio" name="tl-kind" value="talk"><span class="sw" style="background:var(--cobalt)" aria-hidden="true"></span>登壇・講座</label>
+      <label class="choice"><input type="radio" name="tl-kind" value="write"><span class="sw" style="background:var(--ink)" aria-hidden="true"></span>執筆・インタビュー</label>
+      <label class="choice"><input type="radio" name="tl-kind" value="career"><span class="sw" style="background:var(--yellow)" aria-hidden="true"></span>経歴</label>
+      <label class="choice"><input type="radio" name="tl-kind" value="paper"><span class="sw" style="background:var(--ink)" aria-hidden="true"></span>論文</label>
+      <label class="choice"><input type="radio" name="tl-kind" value="patent"><span class="sw" style="background:var(--cobalt)" aria-hidden="true"></span>特許</label>
+      <label class="choice"><input type="radio" name="tl-kind" value="award"><span class="sw" style="background:var(--yellow)" aria-hidden="true"></span>受賞</label>
+      <label class="choice"><input type="radio" name="tl-kind" value="book"><span class="sw" style="background:var(--ink-sub)" aria-hidden="true"></span>書籍</label>
+     </div>
+    </fieldset>
+    <p class="live" id="count-text" aria-live="polite">すべて：{{EVENT_COUNT}}件を表示しています</p>
+    <p id="tl-empty" hidden>該当する活動はありません</p>
+    <div class="year" id="upcoming" hidden>
+     <h3>これから</h3>
+     <ol class="rec-list"></ol>
+    </div>
+    <div id="timeline">
+{{TIMELINE}}
+    </div>
+    <p>学会発表の一覧は <a href="{{PRESENTATIONS}}">researchmap</a> にあります。</p>
+    <p class="more"><a href="{{RESEARCHMAP}}">researchmapを見る</a></p>
+   </section>
+  </div>
+ </div>
+</main>
+
+<div class="settings-panel" id="settings-panel" role="region" aria-labelledby="settings-title" tabindex="-1" hidden>
+ <div class="settings-head">
+  <h2 class="settings-title" id="settings-title">表示設定</h2>
+  <div class="settings-actions">
+   <button class="reset-btn" id="btn-reset" type="button">元に戻す</button>
+   <button class="close-btn" id="btn-close" type="button">閉じる</button>
+  </div>
+ </div>
+ <div class="settings-grid">
+  <button class="opt-btn" id="btn-large" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">文字を大きく</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
+  <button class="opt-btn" id="btn-wide" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">行間を広く</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
+  <button class="opt-btn" id="btn-contrast" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">高コントラスト</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
+  <button class="opt-btn" id="btn-motion" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">動きを止める</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
+ </div>
+</div>
+<p class="settings-status" id="settings-status" role="status" aria-live="polite"></p>
+<script>
+{{DISPLAY_JS}}
+</script>
+<script>
+(function(){
+ function todayTokyo(){
+  try{
+   var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+   var o={};
+   parts.forEach(function(p){if(p.type!=='literal')o[p.type]=p.value});
+   if(!o.year||!o.month||!o.day)return '';
+   return o.year+'-'+o.month+'-'+o.day;
+  }catch(e){return ''}
+ }
+ var today=todayTokyo();
+ var upcoming=document.getElementById('upcoming'), upList=upcoming.querySelector('ol');
+ if(today){
+  document.querySelectorAll('#timeline .year li').forEach(function(li){
+   var time=li.querySelector('time');
+   var d=time?time.getAttribute('datetime'):'';
+   if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>today){
+    var ol=li.parentNode;
+    li.classList.add('plan');
+    var meta=li.querySelector('.rec-meta');
+    if(meta) meta.insertBefore(document.createTextNode('予定 ｜ '), meta.firstChild);
+    upList.appendChild(li);
+    if(!ol.children.length) ol.parentNode.remove();
+   }
+  });
+ }
+ upcoming.hidden=!upList.children.length;
+ function choiceOf(root){
+  var input=root.querySelector('input:checked');
+  return {value:input.value,label:input.closest('label').textContent.replace(/\s+/g,' ').trim()};
+ }
+ function apply(listSel, filterId, countId, emptyId){
+  var picked=choiceOf(document.getElementById(filterId)), n=0, plans=0;
+  document.querySelectorAll(listSel).forEach(function(li){
+   var show=picked.value==='all'||li.dataset.type===picked.value;
+   li.hidden=!show; if(show){n++; if(li.classList.contains('plan')) plans++}
+  });
+  document.querySelectorAll('.year').forEach(function(y){
+   if(y.querySelector('li')||y.id==='upcoming') y.hidden=!y.querySelector('li:not([hidden])');
+  });
+  document.getElementById(countId).textContent=picked.label+'：'+n+'件を表示しています'+(plans?'（うち予定'+plans+'件）':'');
+  document.getElementById(emptyId).hidden=n!==0;
+ }
+ document.getElementById('tl-filters').addEventListener('change',function(){apply('#timeline li, #upcoming li','tl-filters','count-text','tl-empty')});
+ apply('#timeline li, #upcoming li','tl-filters','count-text','tl-empty');
+})();
+</script>
+</body>
+</html>

@@ -1,11 +1,11 @@
 {
   "siteUrl": "https://denomoto.ai/",
-  "title": "榎本大貴 | ポートフォリオ",
+  "title": "榎本大貴",
   "description": "株式会社LITALICO 執行役員／LITALICO研究所 所長／AI統括部長、任意団体「みんなのアクセス」代表 榎本大貴のポートフォリオ。誰もがアクセシビリティを身近に感じ、実践したくなる社会を目指す。",
   "name": "榎本大貴",
   "photo": {
-    "src": "",
-    "alt": ""
+    "src": "profile-640.jpg",
+    "alt": "青い髪の榎本大貴。ほほえんでいる"
   },
   "eyebrow": "アクセシビリティ × 障害 × AI",
   "roleLines": [
@@ -37,12 +37,46 @@
     "修士（学際情報学）東京大学大学院 学際情報学府"
   ],
   "links": [
-    {"label": "note", "url": "https://note.com/enomotod"},
-    {"label": "Zenn", "url": "https://zenn.dev/enochan"},
-    {"label": "Speaker Deck", "url": "https://speakerdeck.com/enochan"},
-    {"label": "researchmap", "url": "https://researchmap.jp/denomoto"},
-    {"label": "LITALICO研究所", "url": "https://litalico.co.jp/about/lab/"},
-    {"label": "みんなのアクセス（YouTube）", "url": "https://youtube.com/@everyonesaccesscollective"}
+    {
+      "label": "X",
+      "url": "https://twitter.com/enochan"
+    },
+    {
+      "label": "note",
+      "url": "https://note.com/enomotod"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/daiki-enomoto-a0045613b"
+    },
+    {
+      "label": "researchmap",
+      "url": "https://researchmap.jp/denomoto"
+    },
+    {
+      "label": "YouTube（みんなのアクセス）",
+      "url": "https://youtube.com/@everyonesaccesscollective"
+    },
+    {
+      "label": "Instagram",
+      "url": "https://instagram.com/enomoto.d"
+    },
+    {
+      "label": "Facebook",
+      "url": "https://www.facebook.com/profile.php?id=100001662883801"
+    },
+    {
+      "label": "Zenn",
+      "url": "https://zenn.dev/enochan"
+    },
+    {
+      "label": "Speaker Deck",
+      "url": "https://speakerdeck.com/enochan"
+    },
+    {
+      "label": "LITALICO研究所",
+      "url": "https://litalico.co.jp/about/lab/"
+    }
   ],
   "presentationsUrl": "https://researchmap.jp/denomoto/presentations",
   "researchmapUrl": "https://researchmap.jp/denomoto",
@@ -73,7 +107,27 @@
     "contactRequest": "依頼の場合は、お問い合わせ内容に「用件」「希望日程」「形式（登壇／寄稿／取材など）」「連絡先」を書いてください。",
     "contactReply": "返信は本人が行います。",
     "contactFormSubmit": "送信内容は、外部サービスの FormSubmit を経由して届きます。",
-    "siteBlurb": "プロフィール、AI活用の3つのレイヤー、活動のタイムライン（登壇・講座、執筆・インタビュー、経歴）、研究業績",
-    "presentationsNote": "学会発表の一覧は [researchmap の発表ページ](https://researchmap.jp/denomoto/presentations)"
-  }
+    "siteBlurb": "プロフィール、考えていること、関心のある分野、研究、経歴、リンク、お問い合わせ",
+    "presentationsNote": "学会発表の一覧は [researchmap の発表ページ](https://researchmap.jp/denomoto/presentations)",
+    "archive": "活動と研究の全件はアーカイブにあります。"
+  },
+  "themes": [
+    "アクセシビリティ",
+    "AI",
+    "障害福祉",
+    "読書・勉強",
+    "公衆衛生",
+    "品質マネジメント",
+    "手話",
+    "支援"
+  ],
+  "heroLinks": [
+    "note",
+    "Zenn",
+    "researchmap"
+  ],
+  "products": [],
+  "recommendedBooks": [],
+  "apps": [],
+  "worksGuide": "全一覧と書誌は researchmap が正本です。"
 }

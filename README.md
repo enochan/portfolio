@@ -4,18 +4,21 @@
 
 公開予定のURL: https://denomoto.ai/
 
-このリポジトリは、データファイルを編集してプルリクエストで更新する構成です。管理画面や外部 CMS はありません。
+このリポジトリは、データファイルを編集してプルリクエストで更新する構成です。管理画面や外部 CMS はありません。初めて訪れた人が、短い移動で「誰で、何を考え、何をしてきたか」を追えるようにしています。トップの活動欄では、活動と研究を日付の新しい順に混ぜて出します。
 
 ## 構成
 
 | 場所 | 内容 |
 | --- | --- |
-| `data/site.json` | プロフィール、顔写真の指定、AI活用の3つのレイヤー、現在の役割、リンク、学歴、所属学会、サイトの説明文、`llms.txt` 用の文章 |
+| `data/site.json` | プロフィール、顔写真、考え、関心のある分野、リンク、学歴、所属学会、空でも持てるプロダクト・紹介したい本・ミニアプリ、`llms.txt` 用の文章 |
 | `public/` | 顔写真など、公開してよい静的ファイル。`_headers` もここ |
-| `events.json` | タイムラインの全項目（登壇・講座、執筆・インタビュー、経歴、今後の予定） |
-| `works.json` | 研究業績（論文・特許・受賞・書籍）。題名を確認できたものだけ |
-| `src/index.template.html` | ページのテンプレート。見た目と操作の JavaScript を含む。本文はビルド時にデータから入れる |
-| `scripts/build.mjs` | データから `dist/index.html` と `dist/llms.txt` を作る |
+| `events.json` | 活動と経歴 |
+| `works.json` | 研究業績（論文・特許・受賞・書籍）。代表は `featured: true` |
+| `src/index.template.html` | トップページのテンプレート。本文はビルド時にデータから入れる |
+| `src/archive.template.html` | 活動と研究の全件ページ。種類別の絞り込みを残す |
+| `src/shared.css` | トップと全件ページで共通の見た目。ビルド時に両方へ入れる |
+| `src/display-settings.js` | 表示設定。ビルド時に両方へ入れる |
+| `scripts/build.mjs` | データから `dist/index.html`、`dist/archive/index.html`、`dist/llms.txt` を作る |
 | `scripts/validate.py` | データの書き間違いと、生成結果を確認する |
 | `src/worker.js` | Cloudflare Workers の入口。いまは静的ファイルを返し、`/api/` は後から足す場所 |
 | `wrangler.jsonc` | Worker 名、アカウント、独自ドメイン `denomoto.ai`、配信する `dist/` |
@@ -25,7 +28,7 @@
 
 `README.md`、`wrangler.jsonc`、`package.json`、テンプレート、検証スクリプト、`data/site.json` は `dist/` に入らないので、公開サイトからは見えません。
 
-ページの URL（canonical、OGP、`llms.txt`）は `https://denomoto.ai/` です。問い合わせフォームは、これまでどおり FormSubmit を使います。
+ページの URL（canonical、OGP、`llms.txt`）は `https://denomoto.ai/` です。全件は `https://denomoto.ai/archive/` です。問い合わせフォームは、これまでどおり FormSubmit を使います。
 
 ## ローカルでの確認
 
@@ -37,13 +40,13 @@ npm run check
 python3 -m http.server 8000 --directory dist
 ```
 
-ブラウザで http://localhost:8000/ を開きます。`npm run check` はビルドと検証をまとめて実行します。
+ブラウザで http://localhost:8000/ と http://localhost:8000/archive/ を開きます。`npm run check` はビルドと検証をまとめて実行します。
 
-配信される HTML には本文が入っているので、JavaScript が無効でもプロフィール、タイムライン、研究業績を読めます。絞り込み、予定の「これから」への移動、フォームの入力チェックは JavaScript を使います。
+配信される HTML には本文が入っているので、JavaScript が無効でもプロフィール、考え、関心のある分野、直近の活動、研究、経歴、全件を読めます。メニュー、絞り込み、予定の移動、フォームの入力チェックは JavaScript を使います。
 
 ## コンテンツの追加・修正
 
-事実の文言は、確認できたものだけを書きます。同じ項目を複数のファイルに書きません。
+事実の文言は、確認できたものだけを書きます。同じ実績を複数のファイルに書きません。
 
 1. 変えるファイルを編集します。
 2. `npm run check` を実行し、エラーが出たら直します。
@@ -71,7 +74,7 @@ python3 -m http.server 8000 --directory dist
 | `url` | 任意 | 指定するとタイトルがリンクになる |
 | `dateLabel` | 任意 | 画面の日付表記を通常と変えるときだけ（例：`2017年3月〜`） |
 
-Asia/Tokyo の今日より後の日付は、閲覧時に「これから」へ移り、予定のバッジが付きます。日付が過ぎると、データを書き換えなくても年の中へ移ります。
+Asia/Tokyo の今日より後の日付は、トップでは「今後の予定」に、全件ページでは「これから」に移り、予定のバッジが付きます。日付が過ぎると、データを書き換えなくても通常の並びに戻ります。トップの直近の活動は、予定を除いた新しい順の5件です。経歴はトップの経歴欄と、全件ページのタイムラインに出ます。
 
 ### 研究業績を足す
 
@@ -79,17 +82,65 @@ Asia/Tokyo の今日より後の日付は、閲覧時に「これから」へ移
 
 - 論文・受賞・書籍は `type`、`year`、`title`
 - 特許は `type`、`number`、`title`
-- 任意: `venue`、`people`、`work`、`note`、`reviewed`、`lang`
+- 任意: `venue`、`people`、`work`、`note`、`reviewed`、`lang`、`featured`
 
-特許の件数を変えたときは、`data/site.json` の `worksIntro` と `llms.patents` に書いてある件数も合わせてください。検証が不一致を検出します。
+トップの「活動」には、直近の活動と研究を日付の新しい順で混ぜて出します。研究は、`featured: true` の業績です。1件も指定がなければ、年の新しい順に数件出します。年しか分からないものは、その年の中で後ろに置きます。特許に年がない場合は、一覧の後ろになります。
+
+執筆に関わった本は `type` が `book` の業績です。紹介したい本は `data/site.json` の `recommendedBooks` に分けて書きます。空のあいだ、紹介したい本の欄は出ません。
+
+特許の件数を変えたときは、`data/site.json` の `worksIntro` と `llms.patents` に書いてある件数も合わせてください。検証が不一致を検出します。全件ページの案内は短い `worksGuide` です。
+
+### 関心のある分野を直す
+
+`data/site.json` の `themes` に、アクセシビリティ、AI、障害福祉、読書・勉強、公衆衛生、品質マネジメント、手話、支援をこの順で書きます。トップでは「関心のある分野」として並べ、押せない表示にします。実績との紐付けはありません。
+
+### プロダクト、紹介したい本、ミニアプリ
+
+`data/site.json` に配列で持ちます。空のあいだ、トップの欄は出ません。プロダクトが空のあいだ、ヘッダーの「プロダクト」も出ません。ミニアプリ自体は、このリポジトリでは作りません。
+
+```json
+"products": [
+  {"name": "名称", "role": "役割", "description": "説明"}
+]
+```
+
+```json
+"apps": [
+  {"name": "名称", "url": "https://example.com/", "description": "短い説明"}
+]
+```
 
 ### プロフィールやリンクを直す
 
-`data/site.json` を編集します。ページの文章と `llms.txt` の文章は、このファイルから作られます。`llms.txt` を手で同期する必要はありません。
+`data/site.json` を編集します。ページの文章と `llms.txt` の文章は、このファイルから作られます。`llms.txt` を手で同期する必要はありません。リンク欄は `links` です。`heroLinks` には `links` の label だけを書き、同じ URL を重ねて書きません。Facebook は `https://www.facebook.com/` にします。
+
+リンク欄の X、note、LinkedIn、YouTube（みんなのアクセス）、Instagram、Facebook、Zenn は、直径 44pixel の濃いグレーの丸に、各公式配布元の白い記号だけを置いたリンクです。丸の色は `#4A4A4A` で、高コントラスト表示では `#000000` に切り替えます。記号の色は変えていません。表示は `links` のうちロゴがあるものを先に出し、そのあとに文字リンクを出します。画像の `alt` は「X」「note」「LinkedIn」「YouTube（みんなのアクセス）」「Instagram」「Facebook」「Zenn」で、リンクの名前になります。YouTube のアクセシブルネームは「YouTube」で始まります。マウスを乗せるかフォーカスすると、同じ名前が丸の下に出ます。この表示は読み上げから外しています。表示にポインターを移しても残り、Esc で消せます。名前が画面の端に寄るときは、端から 8pixel 離します。GitHub は、このサイトの `links` に GitHub の URL がないため、ロゴを付けていません。researchmap、Speaker Deck、LITALICO研究所は文字リンクのままです。
+
+| サービス | ファイル | 取得元 | 使った版 |
+| --- | --- | --- | --- |
+| X | `public/logos/x-glyph-white.png` | [X Brand Toolkit](https://about.x.com/en/who-we-are/brand-toolkit) の X logo ダウンロード。ガイドラインは [X Brand Guidelines](https://about.x.com/assets/x/brand-toolkit/x-brand-guidelines.pdf) | 公式の白い SVG。透明の余白を除き、表示 23×24pixel の 3 倍に縮小。色は変えていない |
+| note | `public/logos/note-glyph-white.png` | [ブランドガイドライン](https://www.help-note.com/hc/ja/articles/360000235582) の note Visual Identity.zip 内 `sub/icon.svg` | 公式の白い n。小さい場所では n を正円で使える、という案内に合わせた。表示 24×24pixel の 3 倍 |
+| Zenn | `public/logos/zenn-glyph-white.png` | [Zenn メディアキット](https://zenn.dev/mediakit) の zenn-logo.zip 内 `logo-only-white.svg` | 公式の白いマーク。表示 24×24pixel の 3 倍 |
+| YouTube | `public/logos/youtube-glyph-white.png` | [YouTube Icon](https://brand.youtube/youtube-icon/) の `youtube-icon.zip` 内 `yt_icon_white_digital.png`。採用した最小サイズの案内は [YouTube のブランド関連情報](https://www.youtube.com/intl/ALL_jp/howyoutubeworks/resources/brand-resources/) | 公式のモノクローム白。三角は抜けている。表示高さ 22pixel の 3 倍 |
+| Instagram | `public/logos/instagram-glyph-white.png` | [Instagram brand assets](https://www.meta.com/brand/resources/instagram/instagram-brand/) の Logo pack `IG_brand_asset_pack_2023.zip` 内 White Glyph | 公式の白いグリフ。表示 24×24pixel の 3 倍 |
+| Facebook | `public/logos/facebook-glyph-white.png` | [Facebook logo](https://www.meta.com/brand/resources/facebook/logo/) の Logo pack 内 Secondary Logo | 公式の白版。f は透明。表示 26×26pixel の 3 倍 |
+| LinkedIn | `public/logos/linkedin-glyph-white.png` | [Downloads](https://brand.linkedin.com/downloads) の [in] Logo、`in-logo.zip` 内 `InBug-White.png`。利用条件は [[in] Logo](https://brand.linkedin.com/in-logo) | 公式の白版。® も残している。表示高さ 24pixel の 3 倍 |
+
+利用上の要点:
+
+- X: ロゴは黒か白だけ。独自の色にはしない。形を変えない。今回は白い公式記号を、濃いグレーの丸の上に置いている。
+- note: 基本色は黒 `#000000` と白 `#FFFFFF`。それ以外の色は使えない。公式素材に白版と黒版がある。小さい場所では n を正方形または正円で使える。
+- Zenn: 公式 zip に `logo-only-white.svg` がある。原則はフルカラーで、フルカラーが使えない場合はグレースケールに限る。今回は配布されている白版をそのまま使っている。
+- researchmap: 公式が案内しているのはカラーのリンクバナーで、白版や黒版の記号配布はない。無断の改変も規約で禁じられているため、文字リンクにしている。
+- YouTube: アイコンはフルカラー、モノクロームの黒、モノクロームの白がある。モノクロームでは三角が抜けて背景が見える。独自の色使いは禁止。榎本さんの判断で、表示高さは 20pixel 以上にしている。今回の表示高さは 22pixel。
+- Instagram: 公式パックに Gradient、White、Black のグリフがある。形と色は変えない。今回は白いグリフをそのまま使っている。
+- Facebook: 白版は白で、f が透明。色の変更、f だけの使用、ロゴの不完全な使用は禁止。今回は白版をそのまま使い、透明の f から丸のグレーが見える。
+- LinkedIn: [in] ロゴの色は青、黒、白だけ。色や形を変えてはいけない。今回は公式の白版を使っている。
+- Speaker Deck: [Logos and Marks](https://help.speakerdeck.com/help/logos-and-marks) に公式マークはあるが、「Please email support@speakerdeck.com for any and all usage requests.」とあり、利用には申請が必要。申請前にロゴを使わず、文字リンクのままにしている。
 
 ### 顔写真を足す
 
-今は写真がありません。`photo.src` が空のあいだ、公開ページには写真の枠も仮画像も出ません。
+トップの名前の近くに顔写真を出します。文字の大きさと余白に合わせて、名前の左か上に置きます。`photo.src` が空のあいだ、公開ページには写真の枠も仮画像も出ません。今の写真は `public/profile-640.jpg` と `public/profile-640.webp` で、表示は webp を優先します。代替テキストは「青い髪の榎本大貴。ほほえんでいる」です。
 
 1. 画像ファイルを `public/` に置きます。使える拡張子は `jpg`、`jpeg`、`png`、`webp` です。ファイル名は英数字、`.`、`_`、`-` だけにします。例: `public/profile.jpg`
 2. `data/site.json` の `photo` を書きます。
@@ -109,9 +160,15 @@ Asia/Tokyo の今日より後の日付は、閲覧時に「これから」へ移
 ## 表示のされ方
 
 - 「今日」は Asia/Tokyo の日付です。
-- 絞り込みはラジオボタンです。件数は画面に出ます。
-- 最初の明暗は OS の設定に従います。ヘッダーのボタンで固定でき、「端末の設定に戻す」で戻せます。
-- 端末の「動きを減らす」設定では、アニメーションを止めます。
+- 関心のある分野は、考えていることの直後に並べます。表示上の `#` は装飾で、データには入れません。
+- 3つの層はデータに残し、トップには出しません。
+- トップと全件ページの活動欄は、活動と研究を混ぜた一覧です。種類は文字のタグで示します。
+- 全件ページの絞り込みはラジオボタンです。件数は画面に出ます。
+- トップのタイトルは「榎本大貴」、全件ページは「活動と研究の全件｜榎本大貴」です。ヘッダー左上も「榎本大貴」で、トップへ戻ります。
+- ヘッダー右側の「活動」「略歴」から、活動欄と略歴欄へ移動できます。
+- ヘッダーの「表示設定」で、文字を大きく、行間を広く、高コントラスト、動きを止める、を切り替えられます。設定は端末に保存します。最初の高コントラストと動きは OS の設定に従います。
+- 「このサイトで守っていること」はフッターで開閉します。
+- 文字は 14px 以上です。
 
 ## 榎本さんがデプロイする手順
 
@@ -152,11 +209,11 @@ npx wrangler whoami
 npx wrangler deploy
 ```
 
-7. 出力された URL と https://denomoto.ai/ を開き、プロフィール、タイムライン、研究業績、`https://denomoto.ai/llms.txt` が表示されることを確認します。
+7. 出力された URL と https://denomoto.ai/ を開き、トップ、https://denomoto.ai/archive/ 、`https://denomoto.ai/llms.txt` が表示されることを確認します。
 8. 問題があれば、Cloudflare の Workers の画面から直前のバージョンへ戻せます。
 
 `wrangler deploy` は `dist/` だけを配信します。独自ドメイン `denomoto.ai` は `wrangler.jsonc` の Custom Domain 設定で結びます。デプロイ時に Cloudflare が DNS と証明書を用意します。すでに別の DNS レコードが `denomoto.ai` にある場合は、デプロイ前に Cloudflare の DNS 画面で内容を確認してください。
 
 GitHub Pages（https://enochan.github.io/portfolio/）は、独自ドメインへ切り替えたあと、リポジトリの Settings → Pages で止めてください。止めるまでは、古い公開が残ることがあります。
 
-問い合わせフォーム、訪問者のメモ、ミニアプリなどを足すときは、`src/worker.js` の `/api/` 以下に処理を追加します。静的ファイルの配信はそのまま使えます。
+問い合わせフォームや、後から足すサーバー処理は、`src/worker.js` の `/api/` 以下に追加します。静的ファイルの配信はそのまま使えます。

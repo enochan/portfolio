@@ -2,6 +2,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadDefaultJapaneseParser } from "budoux";
+
+const jaParser = loadDefaultJapaneseParser();
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
@@ -18,6 +21,112 @@ function esc(value) {
     .replaceAll('"', "&quot;");
 }
 
+function phraseHtml(text) {
+  return esc(text);
+}
+
+const jaWords = new Intl.Segmenter("ja", { granularity: "word" });
+
+function mergeHiragana(parts) {
+  const merged = [];
+  for (const part of parts) {
+    const prev = merged.at(-1);
+    if (prev && /[\u3040-\u309f]$/u.test(prev) && /^[\u3040-\u309f]/u.test(part)) merged[merged.length - 1] = prev + part;
+    else merged.push(part);
+  }
+  return merged;
+}
+
+function splitLongPhrase(part) {
+  if ([...part].length <= 16) return [part];
+  const words = mergeHiragana([...jaWords.segment(part)].map((item) => item.segment));
+  const units = [];
+  for (const word of words) {
+    const prev = units.at(-1);
+    if (prev && /責任$/u.test(prev) && /^者/u.test(word)) units[units.length - 1] = prev + word;
+    else units.push(word);
+  }
+  const glued = [];
+  for (const word of units) {
+    const prev = glued.at(-1);
+    const suffix = /^[\u3040-\u309f]{1,3}$/u.test(word)
+      || /^[\u3400-\u9fff]$/u.test(word)
+      || /^[\u3400-\u9fff][\u3040-\u309f]+$/u.test(word)
+      || /^[、。！？／・）」』]$/u.test(word);
+    const katakana = prev && /[\u3040-\u30ff\u3400-\u9fffA-Za-z0-9]$/u.test(prev) && /^[\u30a0-\u30ff]/u.test(word) && [...prev + word].length <= 14;
+    const latinJa = prev && /[A-Za-z0-9]$/u.test(prev) && /^[\u3040-\u30ff\u3400-\u9fff]/u.test(word) && [...prev + word].length <= 14;
+    const kanjiRun = prev && /^[\u3400-\u9fff]+$/u.test(prev) && /^[\u3400-\u9fff]+$/u.test(word) && [...prev + word].length <= 8;
+    const roleTail = prev && /管理$/u.test(prev) && /^責任者/u.test(word);
+    const orgTail = prev && /[\u30a0-\u30ff\u3400-\u9fff]$/u.test(prev) && /^(学会|研究所|大学|学部|学科|協会|機構)$/u.test(word) && [...prev + word].length <= 14;
+    const gluedLen = prev ? [...prev + word].length : 0;
+    if (prev && gluedLen <= 16 && (suffix || katakana || latinJa || kanjiRun || roleTail || orgTail)) glued[glued.length - 1] = prev + word;
+    else glued.push(word);
+  }
+  return glued.length ? glued : [part];
+}
+
+function lockPhrase(part) {
+  return part.split(/( )/g).map((bit) => (bit === " " ? bit : [...bit].join("\u2060"))).join("");
+}
+
+function phraseBreaks(text) {
+  if (!/[\u3040-\u30ff\u3400-\u9fff]/.test(text)) return text;
+  const phrases = mergeHiragana(jaParser.parse(text)).flatMap(splitLongPhrase);
+  const kept = [];
+  for (let i = 0; i < phrases.length; i++) {
+    const prev = kept.at(-1);
+    const next = phrases[i + 1] || "";
+    if (prev && /^\s+$/.test(phrases[i]) && /研究所$/.test(prev) && /^所長/.test(next)) {
+      kept[kept.length - 1] = prev + "\u00a0" + next;
+      i += 1;
+      continue;
+    }
+    if (prev && /研究所$/.test(prev) && /^所長/.test(phrases[i])) {
+      kept[kept.length - 1] = prev + "\u00a0" + phrases[i];
+      continue;
+    }
+    if (prev && /管理$/.test(prev) && /^責任者/.test(phrases[i])) {
+      kept[kept.length - 1] = prev + phrases[i];
+      continue;
+    }
+    if (prev && /日本$/.test(prev) && /^[\u3400-\u9fff]/u.test(phrases[i])) {
+      kept[kept.length - 1] = prev + phrases[i];
+      continue;
+    }
+    if (prev && [...prev + phrases[i]].length <= 16 && /[\u30a0-\u30ff\u3400-\u9fff]$/u.test(prev) && /^(学会|研究所|大学|学部|学科|協会|機構)/u.test(phrases[i])) {
+      kept[kept.length - 1] = prev + phrases[i];
+      continue;
+    }
+    if (prev && [...prev + phrases[i]].length <= 16 && /[A-Za-z0-9]$/u.test(prev) && /^[\u3040-\u30ff\u3400-\u9fff]/u.test(phrases[i])) {
+      kept[kept.length - 1] = prev + phrases[i];
+      continue;
+    }
+    if (prev && [...prev + phrases[i]].length <= 16 && /[\u3040-\u309f]$/u.test(prev) && /^[\u3040-\u309f]{1,4}$/u.test(phrases[i])) {
+      kept[kept.length - 1] = prev + phrases[i];
+      continue;
+    }
+    if (prev && /^[\u3400-\u9fff]+$/u.test(prev) && /^[\u3400-\u9fff]/u.test(phrases[i])) {
+      const lead = phrases[i].match(/^[\u3400-\u9fff]+/u)[0];
+      if ([...prev + lead].length <= 8) {
+        kept[kept.length - 1] = prev + phrases[i];
+        continue;
+      }
+    }
+    kept.push(phrases[i]);
+  }
+  return kept.map(lockPhrase).join("\u200b");
+}
+
+function phraseDocument(html) {
+  return html.replace(/<title\b[\s\S]*?<\/title>|<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<[^>]+>|[^<]+/gi, (chunk) => (
+    chunk.startsWith("<") ? chunk : phraseBreaks(chunk)
+  ));
+}
+
+function keepHtmlText(text) {
+  return esc(text).replace(/（[^）]*）/g, (part) => `<span class="nowrap">${part}</span>`);
+}
+
 function visibleDate(date, label) {
   if (label) return label;
   const m = String(date || "").match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/);
@@ -27,76 +136,288 @@ function visibleDate(date, label) {
   return text;
 }
 
-function eventItem(item) {
-  const media = item.media ? `<span>${esc(item.media)}</span>` : "";
-  const title = item.url
-    ? `<a href="${esc(item.url)}">${esc(item.title)}</a>`
-    : esc(item.title);
-  const detail = item.detail ? `<span class="w">${esc(item.detail)}</span>` : "";
-  return `<li data-type="${esc(item.type)}"><div class="ev"><div class="meta"><span class="badge">${esc(item.label)}</span><time datetime="${esc(item.date)}">${esc(visibleDate(item.date, item.dateLabel))}</time>${media}</div><h4>${title}</h4>${detail}</div></li>`;
+function fill(template, values) {
+  return template.replace(/\{\{([A-Z_]+)\}\}/g, (_, key) => {
+    if (!(key in values)) throw new Error("missing placeholder " + key);
+    return values[key];
+  });
 }
 
-function timelineHtml(events) {
-  const sorted = events
+function sortByDateDesc(items) {
+  return items
     .map((item, index) => ({ item, index }))
     .sort((a, b) => {
       if (a.item.date === b.item.date) return a.index - b.index;
       return a.item.date < b.item.date ? 1 : -1;
     })
     .map((entry) => entry.item);
-
-  const years = [];
-  const byYear = new Map();
-  for (const item of sorted) {
-    const year = item.date.slice(0, 4);
-    if (!byYear.has(year)) {
-      byYear.set(year, []);
-      years.push(year);
-    }
-    byYear.get(year).push(item);
-  }
-
-  return years
-    .map((year) => {
-      const items = byYear.get(year).map((item) => "       " + eventItem(item)).join("\n");
-      return `     <div class="year">\n      <h3>${esc(year)}</h3>\n      <ol class="tl">\n${items}\n      </ol>\n     </div>`;
-    })
-    .join("\n\n");
 }
 
-function workItem(item) {
-  const label = { paper: "論文", patent: "特許", award: "受賞", book: "書籍" }[item.type] || item.type;
-  let meta = `<span class="badge">${esc(label)}</span>`;
-  if (item.type === "patent") meta += `<span class="when">${esc(item.number)}</span>`;
-  else if (item.year) meta += `<time datetime="${esc(item.year)}">${esc(item.year)}年</time>`;
-  if (item.reviewed) meta += `<span class="rev">査読あり</span>`;
-  const english = item.lang === "en" || (/[A-Za-z]/.test(item.title) && !/[\u3040-\u30ff\u4e00-\u9faf]/.test(item.title));
-  const lang = english ? ' lang="en"' : "";
+function tokyoToday() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Tokyo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.filter((part) => part.type !== "literal").map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+function isUpcoming(item, today) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(item.date) && item.date > today;
+}
+
+const WORK_TAGS = { paper: "論文", patent: "特許", award: "受賞", book: "書籍" };
+
+function eventTag(item) {
+  return typeof item.label === "string" ? item.label.trim() : "";
+}
+
+function workTag(item) {
+  if (typeof item.type !== "string" || !item.type.trim()) return "";
+  return WORK_TAGS[item.type] || item.type;
+}
+
+function tagHtml(label) {
+  return label ? `<p class="kind-tag">${esc(label)}</p>` : "";
+}
+
+function eventCard(item, heading = "h3") {
+  const media = item.media ? `（${esc(item.media)}）` : "";
+  const title = item.url ? `<a href="${esc(item.url)}">${esc(item.title)}</a>` : esc(item.title);
+  const detail = item.detail ? `<p class="rec-sub">${keepHtmlText(item.detail)}</p>` : "";
+  const plan = item.plan ? "予定 ｜ " : "";
+  return `<li data-type="${esc(item.type || "")}" data-date="${esc(item.date || "")}">${tagHtml(eventTag(item))}<${heading} class="rec-title">${title}</${heading}><p class="rec-meta">${plan}<time datetime="${esc(item.date)}">${esc(visibleDate(item.date, item.dateLabel))}</time>${media ? " " + media : ""}</p>${detail}</li>`;
+}
+
+function workMeta(item) {
+  const bits = [];
+  if (item.year) bits.push(`<time datetime="${esc(item.year)}">${esc(item.year)}</time>`);
+  if (item.type === "book" && typeof item.note === "string" && item.note.includes("分担執筆")) bits.push("分担執筆");
+  if (item.type === "patent" && item.number) bits.push(esc(item.number));
+  if (item.reviewed) bits.push("査読あり");
+  return bits.join(" ｜ ");
+}
+
+function workSub(item) {
   const bits = [];
   if (item.work) bits.push("「" + item.work + "」");
   if (item.venue) bits.push(item.venue);
   if (item.people) bits.push(item.people);
   if (item.note) bits.push(item.note);
   const sub = bits.join("。") + (bits.length ? "。" : "");
-  return `    <li data-type="${esc(item.type)}"><div class="ev"><div class="meta">${meta}</div><h3${lang}>${esc(item.title)}</h3><span class="w">${esc(sub)}</span></div></li>`;
+  return sub ? `<p class="rec-sub">${phraseHtml(sub)}</p>` : "";
+}
+
+function workCard(item, heading = "h3") {
+  const english = item.lang === "en" || (/[A-Za-z]/.test(item.title) && !/[\u3040-\u30ff\u4e00-\u9faf]/.test(item.title));
+  const lang = english ? ' lang="en"' : "";
+  const title = english ? esc(item.title) : phraseHtml(item.title);
+  const meta = workMeta(item);
+  const dateAttr = item.year ? ` data-date="${esc(item.year)}"` : "";
+  return `<li data-type="${esc(item.type || "")}"${dateAttr}>${tagHtml(workTag(item))}<${heading} class="rec-title"${lang}>${title}</${heading}>${meta ? `<p class="rec-meta">${meta}</p>` : ""}${workSub(item)}</li>`;
+}
+
+function careerCard(item) {
+  const date = item.dateLabel || visibleDate(item.date);
+  const detail = item.detail ? `<p>${phraseHtml(item.detail)}</p>` : "";
+  return `<li><span class="career-date">${esc(date)}</span><h3>${phraseHtml(item.title)}</h3>${detail}</li>`;
+}
+
+function workSortKey(item) {
+  if (item.year) return item.year;
+  return "0000";
+}
+
+function itemDateValue(item) {
+  if (typeof item.date === "string" && item.date) return item.date;
+  if (typeof item.year === "string" && item.year) return item.year;
+  return "";
+}
+
+function dateSortParts(value) {
+  const raw = String(value || "");
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return { year: raw.slice(0, 4), precision: 3, key: raw };
+  if (/^\d{4}-\d{2}$/.test(raw)) return { year: raw.slice(0, 4), precision: 2, key: raw };
+  if (/^\d{4}$/.test(raw)) return { year: raw, precision: 1, key: raw };
+  return { year: "", precision: 0, key: "" };
+}
+
+function sortMixedDesc(entries) {
+  return entries
+    .map((entry, index) => ({ entry, index, parts: dateSortParts(itemDateValue(entry.item)) }))
+    .sort((a, b) => {
+      if (a.parts.year !== b.parts.year) {
+        if (!a.parts.year) return 1;
+        if (!b.parts.year) return -1;
+        return a.parts.year < b.parts.year ? 1 : -1;
+      }
+      if (a.parts.precision !== b.parts.precision) return b.parts.precision - a.parts.precision;
+      if (a.parts.key !== b.parts.key) return a.parts.key < b.parts.key ? 1 : -1;
+      return a.index - b.index;
+    })
+    .map((row) => row.entry);
+}
+
+function mixedCard(entry, heading = "h3") {
+  return entry.kind === "work" ? workCard(entry.item, heading) : eventCard(entry.item, heading);
+}
+
+function timelineHtml(events, works) {
+  const mixed = sortMixedDesc([
+    ...events.map((item, index) => ({ kind: "event", item, index })),
+    ...works.map((item, index) => ({ kind: "work", item, index: events.length + index })),
+  ]);
+  const years = [];
+  const byYear = new Map();
+  const undated = [];
+  for (const entry of mixed) {
+    const year = dateSortParts(itemDateValue(entry.item)).year;
+    if (!year) {
+      undated.push(entry);
+      continue;
+    }
+    if (!byYear.has(year)) {
+      byYear.set(year, []);
+      years.push(year);
+    }
+    byYear.get(year).push(entry);
+  }
+  const blocks = years.map((year) => {
+    const items = byYear.get(year).map((entry) => "   " + mixedCard(entry, "h4")).join("\n");
+    return `  <div class="year">\n   <h3>${esc(year)}</h3>\n   <ol class="rec-list">\n${items}\n   </ol>\n  </div>`;
+  });
+  if (undated.length) {
+    const items = undated.map((entry) => "   " + mixedCard(entry, "h4")).join("\n");
+    blocks.push(`  <div class="year" id="undated">\n   <ol class="rec-list">\n${items}\n   </ol>\n  </div>`);
+  }
+  return blocks.join("\n");
+}
+
+function photoHtml(site) {
+  const photo = site.photo;
+  if (!photo || typeof photo !== "object") return "";
+  const src = typeof photo.src === "string" ? photo.src.trim() : "";
+  const alt = typeof photo.alt === "string" ? photo.alt.trim() : "";
+  if (!src) return "";
+  if (!alt) throw new Error("data/site.json: 顔写真を出すときは alt が必要です。");
+  if (!/^[A-Za-z0-9._-]+\.(jpg|jpeg|png|webp)$/i.test(src)) {
+    throw new Error("data/site.json: photo.src は public/ 内の画像ファイル名にしてください。");
+  }
+  const file = path.join(root, "public", src);
+  if (!fs.existsSync(file)) throw new Error("顔写真のファイルがありません: public/" + src);
+  const img = `<img class="photo" src="${esc(src)}" alt="${esc(alt)}" width="112" height="112">`;
+  const webp = src.replace(/\.(jpg|jpeg|png)$/i, ".webp");
+  if (webp !== src && fs.existsSync(path.join(root, "public", webp))) {
+    return `<picture><source srcset="${esc(webp)}" type="image/webp">${img}</picture>`;
+  }
+  return img;
+}
+
+function optionalSection(id, heading, items, render, band = "band-white") {
+  if (!Array.isArray(items) || items.length === 0) return "";
+  return `<section class="${band}" id="${id}" aria-labelledby="h-${id}">
+  <div class="band-inner">
+   <h2 class="sec-title" id="h-${id}">${heading}</h2>
+   <ol class="rec-list">
+${items.map(render).join("\n")}
+   </ol>
+  </div>
+  </section>`;
+}
+
+function eyebrowHtml(text) {
+  return String(text)
+    .split(/\s*×\s*/)
+    .map((part) => `<span class="ph">${esc(part)}</span>`)
+    .join(" × ");
+}
+
+function keepHtml(text, parts) {
+  if (parts.join("") !== text) return phraseHtml(text);
+  return parts.map((part) => `<span class="ph">${esc(part)}</span>`).join("");
+}
+
+function visionHtml(site) {
+  const lead = keepHtml(site.visionLead, ["誰もが", "アクセシビリティを", "身近に感じ、"]);
+  const rest = keepHtml(site.visionRest, ["実践したくなる", "社会を目指す"]);
+  return `<span class="line">${lead}</span><span class="line"><span class="keep">${rest}</span></span>`;
+}
+
+function definitionHtml(definition) {
+  const quote = String(definition);
+  const cut = quote.indexOf("に");
+  const quoted = cut >= 0
+    ? `「${esc(quote.slice(0, cut + 1))}<br class="q-br">${esc(quote.slice(cut + 1))}」`
+    : `「${esc(quote)}」`;
+  return `<span class="def-frame">アクセシビリティとは、</span><span class="quote">${quoted}</span><span class="def-frame">だと考えます。</span>`;
+}
+
+function roleHtml(lines) {
+  const phrases = [
+    "LITALICO研究所 所長／",
+    "「みんなのアクセス」代表",
+    "株式会社LITALICO",
+    "AI統括部長",
+    "執行役員／",
+    "任意団体",
+  ];
+  return lines.map((line) => {
+    let html = esc(line);
+    for (const phrase of phrases) {
+      html = html.replaceAll(phrase, `<span class="nowrap">${phrase}</span>`);
+    }
+    return `<span class="grp">${html}</span>`;
+  }).join("<br>");
+}
+
+const LINK_LOGOS = {
+  X: { file: "x-glyph-white.png", width: 23, height: 24, kind: "x" },
+  note: { file: "note-glyph-white.png", width: 24, height: 24, kind: "note" },
+  LinkedIn: { file: "linkedin-glyph-white.png", width: 26, height: 24, kind: "linkedin" },
+  "YouTube（みんなのアクセス）": { file: "youtube-glyph-white.png", width: 31, height: 22, kind: "youtube" },
+  Instagram: { file: "instagram-glyph-white.png", width: 24, height: 24, kind: "instagram" },
+  Facebook: { file: "facebook-glyph-white.png", width: 26, height: 26, kind: "facebook" },
+  Zenn: { file: "zenn-glyph-white.png", width: 24, height: 24, kind: "zenn" },
+};
+
+function linkHtml(link) {
+  const logo = LINK_LOGOS[link.label];
+  if (!logo) return `    <li><a href="${esc(link.url)}">${esc(link.label)}</a></li>`;
+  const name = esc(link.label);
+  return `    <li><a class="link-logo-only" href="${esc(link.url)}"><img class="link-logo link-logo-${logo.kind}" src="logos/${logo.file}" alt="${name}" width="${logo.width}" height="${logo.height}"><span class="link-name" aria-hidden="true">${name}</span></a></li>`;
+}
+
+function splitLinks(links) {
+  const logoLinks = [];
+  const textLinks = [];
+  for (const link of links || []) {
+    if (LINK_LOGOS[link.label]) logoLinks.push(link);
+    else textLinks.push(link);
+  }
+  return { logoLinks, textLinks };
+}
+
+function resolveHeroLinks(site) {
+  const byLabel = new Map((site.links || []).map((link) => [link.label, link]));
+  return (site.heroLinks || []).map((entry) => {
+    const label = typeof entry === "string" ? entry : entry && entry.label;
+    return byLabel.get(label);
+  }).filter(Boolean);
 }
 
 function llmsText(site, works) {
   const url = site.siteUrl;
   const counts = { paper: 0, patent: 0, award: 0, book: 0 };
   for (const work of works) counts[work.type] = (counts[work.type] || 0) + 1;
-  const layers = site.layers
-    .map((layer) => `  - ${layer.title}：${layer.body}`)
-    .join("\n");
+  const layers = site.layers.map((layer) => `  - ${layer.title}：${layer.body}`).join("\n");
   const links = site.links
     .map((link) => {
-      if (link.label === "researchmap") {
-        return `- [researchmap](${link.url})：${site.llms.presentationsNote}`;
-      }
+      if (link.label === "researchmap") return `- [researchmap](${link.url})：${site.llms.presentationsNote}`;
       return `- [${link.label}](${link.url})`;
     })
     .join("\n");
-
   return `# ${site.name}
 
 > ${site.llms.summary}
@@ -105,10 +426,11 @@ ${site.llms.intro}
 
 ## 主な活動
 
-- AI活用の3つのレイヤー
+- 考えていること
 ${layers}
 - ${site.llms.talks}
 - ${site.llms.writes}
+- ${site.llms.archive} ${url}archive/
 
 ## 研究業績
 
@@ -138,76 +460,108 @@ ${links}
 `;
 }
 
-function fill(template, values) {
-  return template.replace(/\{\{([A-Z_]+)\}\}/g, (_, key) => {
-    if (!(key in values)) throw new Error("missing placeholder " + key);
-    return values[key];
-  });
-}
-
 const site = readJson("data/site.json");
 const events = readJson("events.json");
 const works = readJson("works.json");
 const template = fs.readFileSync(path.join(root, "src/index.template.html"), "utf8");
+const archiveTemplate = fs.readFileSync(path.join(root, "src/archive.template.html"), "utf8");
+const sharedCss = fs.readFileSync(path.join(root, "src/shared.css"), "utf8");
+const displayJs = fs.readFileSync(path.join(root, "src/display-settings.js"), "utf8");
+const linkNamesJs = fs.readFileSync(path.join(root, "src/link-names.js"), "utf8");
 
-function photoHtml(site) {
-  const photo = site.photo;
-  if (!photo || typeof photo !== "object") return "";
-  const src = typeof photo.src === "string" ? photo.src.trim() : "";
-  const alt = typeof photo.alt === "string" ? photo.alt.trim() : "";
-  if (!src) return "";
-  if (!alt) throw new Error("data/site.json: 顔写真を出すときは alt が必要です。");
-  if (!/^[A-Za-z0-9._-]+\.(jpg|jpeg|png|webp)$/i.test(src)) {
-    throw new Error("data/site.json: photo.src は public/ 内の画像ファイル名にしてください。");
-  }
-  const file = path.join(root, "public", src);
-  if (!fs.existsSync(file)) throw new Error("顔写真のファイルがありません: public/" + src);
-  return `    <img class="photo" src="${esc(src)}" alt="${esc(alt)}" width="120" height="120">\n`;
-}
+const today = tokyoToday();
+const activities = sortByDateDesc(events.filter((item) => item.type !== "career"));
+const upcomingItems = activities.filter((item) => isUpcoming(item, today)).map((item) => ({ ...item, plan: true }));
+const pastActivities = activities.filter((item) => !isUpcoming(item, today));
+const careerItems = sortByDateDesc(events.filter((item) => item.type === "career"));
+const featured = works.filter((item) => item.featured === true);
+const featuredWorks = (
+  featured.length
+    ? featured
+    : works.filter((item) => item.type !== "book").slice().sort((a, b) => workSortKey(b).localeCompare(workSortKey(a)))
+).slice(0, 4);
+const authoredBooks = works.filter((item) => item.type === "book");
+const counts = { paper: 0, patent: 0, award: 0, book: 0 };
+for (const work of works) counts[work.type] = (counts[work.type] || 0) + 1;
+const upcomingBlock = upcomingItems.length
+  ? `<h3 class="sec-title">今後の予定</h3>\n   <ol class="rec-list" id="upcoming-list">\n${upcomingItems.map((item) => "    " + eventCard(item)).join("\n")}\n   </ol>`
+  : `<div id="upcoming-empty" hidden></div>`;
+
+resolveHeroLinks(site);
+const groupedLinks = splitLinks(site.links);
 
 const html = fill(template, {
+  SHARED_CSS: sharedCss,
+  DISPLAY_JS: displayJs,
+  LINK_NAMES_JS: linkNamesJs,
   TITLE: esc(site.title),
   DESCRIPTION: esc(site.description),
   SITE_URL: esc(site.siteUrl),
   NAME: esc(site.name),
   PHOTO: photoHtml(site),
-  EYEBROW: esc(site.eyebrow),
-  ROLE: site.roleLines.map(esc).join("<br>"),
-  VISION_LEAD: esc(site.visionLead),
-  VISION_REST: esc(site.visionRest),
-  DEFINITION: esc(site.definition),
-  CAREER: esc(site.career),
-  LAYERS: site.layers
-    .map(
-      (layer, index) =>
-        `    <li><span class="n" aria-hidden="true">${index + 1}</span><h3>${esc(layer.title)}</h3><p>${esc(layer.body)}</p></li>`
-    )
-    .join("\n"),
-  CURRENT_ROLE_TITLE: esc(site.currentRoleTitle),
-  CURRENT_ROLE_ITEMS: site.currentRoleItems.map((line) => `       <li>${esc(line)}</li>`).join("\n"),
-  LINKS: site.links.map((link) => `      <li><a href="${esc(link.url)}">${esc(link.label)}</a></li>`).join("\n"),
-  EVENT_COUNT: String(events.length),
-  TIMELINE: timelineHtml(events),
-  PRESENTATIONS_URL: esc(site.presentationsUrl),
-  WORKS_INTRO: esc(site.worksIntro),
-  WORKS: works.map(workItem).join("\n"),
-  EDUCATION: site.education.map((line) => `     <li>${esc(line)}</li>`).join("\n"),
-  SOCIETIES: esc(site.societies),
+  ROLE: roleHtml(site.roleLines),
+  EYEBROW: eyebrowHtml(site.eyebrow),
+  VISION: visionHtml(site),
+  DEFINITION: definitionHtml(site.definition),
+  INTERESTS: (site.themes || []).map((theme) => `    <li><span aria-hidden="true">#</span>${esc(theme)}</li>`).join("\n"),
+  PRODUCTS: optionalSection("products", "関わったプロダクト", site.products, (item) => `    <li><p class="rec-title">${phraseHtml(item.name)}</p><p class="rec-sub">${phraseHtml(item.role)}</p><p>${phraseHtml(item.description)}</p></li>`),
+  CAREER: phraseHtml(site.career),
+  UPCOMING: upcomingBlock,
+  RECENT: sortMixedDesc([
+    ...pastActivities.slice(0, 5).map((item, index) => ({ kind: "event", item, index })),
+    ...featuredWorks.map((item, index) => ({ kind: "work", item, index: 100 + index })),
+    ...authoredBooks.map((item, index) => ({ kind: "work", item, index: 200 + index })),
+  ]).map((entry) => "    " + mixedCard(entry)).join("\n"),
+  BOOKS_EXTRA: site.recommendedBooks && site.recommendedBooks.length
+    ? `<section class="band-white" id="books" aria-labelledby="h-books"><div class="band-inner"><h2 class="sec-title" id="h-books">紹介したい本</h2><ol class="rec-list">${site.recommendedBooks.map((item) => `<li><p class="rec-title">${phraseHtml(item.title)}</p><p class="rec-sub">${phraseHtml(item.note || "")}</p></li>`).join("")}</ol></div></section>`
+    : "",
+  WORKS_COUNT: `論文${counts.paper}・特許${counts.patent}・受賞${counts.award}・書籍${counts.book}`,
+  RESEARCHMAP: esc(site.researchmapUrl),
+  CAREER_ITEMS: careerItems.map((item) => "    " + careerCard(item)).join("\n"),
+  EDUCATION: site.education.map((line) => `     <li>${phraseHtml(line)}</li>`).join("\n"),
+  SOCIETIES: phraseHtml(site.societies),
+  APPS: optionalSection("apps", "試してみる", site.apps, (item) => `    <li><p class="rec-title"><a href="${esc(item.url)}">${phraseHtml(item.name)}</a></p><p class="rec-sub">${phraseHtml(item.description || "")}</p></li>`),
+  LOGO_LINKS: groupedLinks.logoLinks.map((link) => linkHtml(link)).join("\n"),
+  TEXT_LINKS: groupedLinks.textLinks.map((link) => linkHtml(link)).join("\n"),
   PRACTICE: site.practice.map((line) => `    <li>${esc(line)}</li>`).join("\n"),
   PRACTICE_OUTSIDE: esc(site.practiceOutside),
 });
 
-if (html.includes("{{")) throw new Error("unfilled placeholder remains");
+const archive = fill(archiveTemplate, {
+  SHARED_CSS: sharedCss,
+  DISPLAY_JS: displayJs,
+  NAME: esc(site.name),
+  SITE_URL: esc(site.siteUrl),
+  WORKS_GUIDE: esc(site.worksGuide),
+  RESEARCHMAP: esc(site.researchmapUrl),
+  EVENT_COUNT: String(events.length + works.length),
+  TIMELINE: timelineHtml(events, works),
+  PRESENTATIONS: esc(site.presentationsUrl),
+});
+
+if (html.includes("{{") || archive.includes("{{")) throw new Error("unfilled placeholder remains");
 
 fs.rmSync(dist, { recursive: true, force: true });
-fs.mkdirSync(dist, { recursive: true });
-fs.writeFileSync(path.join(dist, "index.html"), html);
+fs.mkdirSync(path.join(dist, "archive"), { recursive: true });
+fs.writeFileSync(path.join(dist, "index.html"), phraseDocument(html));
+fs.writeFileSync(path.join(dist, "archive", "index.html"), phraseDocument(archive));
 fs.writeFileSync(path.join(dist, "llms.txt"), llmsText(site, works));
 for (const name of ["favicon.ico", "apple-touch-icon.png", "events.json", "works.json"]) {
   fs.copyFileSync(path.join(root, name), path.join(dist, name));
 }
 fs.copyFileSync(path.join(root, "public/_headers"), path.join(dist, "_headers"));
+const logoDir = path.join(root, "public", "logos");
+fs.mkdirSync(path.join(dist, "logos"), { recursive: true });
+for (const name of fs.readdirSync(logoDir)) {
+  fs.copyFileSync(path.join(logoDir, name), path.join(dist, "logos", name));
+}
 const photoSrc = site.photo && typeof site.photo.src === "string" ? site.photo.src.trim() : "";
-if (photoSrc) fs.copyFileSync(path.join(root, "public", photoSrc), path.join(dist, photoSrc));
+if (photoSrc) {
+  fs.copyFileSync(path.join(root, "public", photoSrc), path.join(dist, photoSrc));
+  const webp = photoSrc.replace(/\.(jpg|jpeg|png)$/i, ".webp");
+  if (webp !== photoSrc && fs.existsSync(path.join(root, "public", webp))) {
+    fs.copyFileSync(path.join(root, "public", webp), path.join(dist, webp));
+  }
+}
 
 console.log("built dist/");

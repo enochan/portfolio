@@ -28,6 +28,7 @@ WORK_ALLOWED = WORK_REQUIRED | {
     "work",
     "note",
     "lang",
+    "featured",
 }
 
 PUBLIC_FILES = {
@@ -38,6 +39,16 @@ PUBLIC_FILES = {
     "favicon.ico",
     "apple-touch-icon.png",
     "_headers",
+}
+PUBLIC_DIRS = {"archive", "logos"}
+LOGO_FILES = {
+    "x-glyph-white.png",
+    "note-glyph-white.png",
+    "zenn-glyph-white.png",
+    "instagram-glyph-white.png",
+    "facebook-glyph-white.png",
+    "youtube-glyph-white.png",
+    "linkedin-glyph-white.png",
 }
 
 SITE_URL = "https://denomoto.ai/"
@@ -166,6 +177,8 @@ def validate_works(data: object, errors: list[str]) -> None:
                 errors.append(f"{prefix}.{key}: 空の値は入れず、使わない場合はキーごと省略してください。")
         if "reviewed" in item and not isinstance(item["reviewed"], bool):
             errors.append(f"{prefix}.reviewed: true または false で指定してください。")
+        if "featured" in item and not isinstance(item["featured"], bool):
+            errors.append(f"{prefix}.featured: true または false で指定してください。")
         title = item.get("title")
         if is_non_empty_str(title):
             if title.strip() in seen:
@@ -179,6 +192,8 @@ def validate_site(data: object, works: object, errors: list[str]) -> None:
         return
     if data.get("siteUrl") != SITE_URL:
         errors.append(f"data/site.json: siteUrl は {SITE_URL} にしてください。")
+    if data.get("title") != "榎本大貴":
+        errors.append("data/site.json: title は 榎本大貴 にしてください。")
     photo = data.get("photo")
     if photo is None:
         pass
@@ -211,6 +226,7 @@ def validate_site(data: object, works: object, errors: list[str]) -> None:
         "career",
         "currentRoleTitle",
         "worksIntro",
+        "worksGuide",
         "societies",
         "practiceOutside",
         "presentationsUrl",
@@ -239,6 +255,49 @@ def validate_site(data: object, works: object, errors: list[str]) -> None:
         for idx, link in enumerate(links):
             if not isinstance(link, dict) or not is_non_empty_str(link.get("label")) or not is_valid_http_url(link.get("url")):
                 errors.append(f"data/site.json: links[{idx}] に label と URL が必要です。")
+    themes = data.get("themes")
+    expected_themes = ["アクセシビリティ", "AI", "障害福祉", "読書・勉強", "公衆衛生", "品質マネジメント", "手話", "支援"]
+    if themes != expected_themes:
+        errors.append("data/site.json: themes は アクセシビリティ、AI、障害福祉、読書・勉強、公衆衛生、品質マネジメント、手話、支援 の順にしてください。")
+    hero_links = data.get("heroLinks")
+    link_labels = {
+        link.get("label")
+        for link in (links if isinstance(links, list) else [])
+        if isinstance(link, dict) and is_non_empty_str(link.get("label"))
+    }
+    if not isinstance(hero_links, list) or not hero_links:
+        errors.append("data/site.json: heroLinks が空です。")
+    else:
+        for idx, link in enumerate(hero_links):
+            if not is_non_empty_str(link):
+                errors.append(f"data/site.json: heroLinks[{idx}] は links の label にしてください。")
+            elif link not in link_labels:
+                errors.append(f"data/site.json: heroLinks[{idx}] の {link} が links にありません。")
+            elif isinstance(link, dict):
+                errors.append(f"data/site.json: heroLinks[{idx}] に URL を重ねて書かないでください。")
+    if isinstance(links, list):
+        for idx, link in enumerate(links):
+            if isinstance(link, dict) and isinstance(link.get("url"), str) and "m.facebook.com" in link["url"]:
+                errors.append(f"data/site.json: links[{idx}] の Facebook は www.facebook.com にしてください。")
+    for key, fields in (
+        ("products", ("name", "role", "description")),
+        ("recommendedBooks", ("title",)),
+        ("apps", ("name", "url")),
+    ):
+        value = data.get(key)
+        if not isinstance(value, list):
+            errors.append(f"data/site.json: `{key}` は配列にしてください。空なら欄を出しません。")
+            continue
+        for idx, item in enumerate(value):
+            if not isinstance(item, dict):
+                errors.append(f"data/site.json: {key}[{idx}] はオブジェクトにしてください。")
+                continue
+            for field in fields:
+                if field == "url":
+                    if not is_valid_http_url(item.get(field)):
+                        errors.append(f"data/site.json: {key}[{idx}].url は http または https の URL にしてください。")
+                elif not is_non_empty_str(item.get(field)):
+                    errors.append(f"data/site.json: {key}[{idx}].{field} が空です。")
     llms = data.get("llms")
     if not isinstance(llms, dict):
         errors.append("data/site.json: llms がありません。")
@@ -265,49 +324,195 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         errors.append("dist/: 先に npm run build を実行してください。")
         return
     names = {path.name for path in DIST.iterdir() if path.is_file()}
+    dirs = {path.name for path in DIST.iterdir() if path.is_dir()}
     allowed = set(PUBLIC_FILES)
     src = photo_src(site)
     if src:
         allowed.add(src)
+        webp = re.sub(r"\.(jpg|jpeg|png)$", ".webp", src, flags=re.IGNORECASE)
+        if webp != src and (DIST / webp).is_file():
+            allowed.add(webp)
     extra = sorted(names - allowed)
     missing = sorted(allowed - names)
+    extra_dirs = sorted(dirs - PUBLIC_DIRS)
+    missing_dirs = sorted(PUBLIC_DIRS - dirs)
     if extra:
         errors.append(f"dist/: 公開しないファイルがあります: {extra}")
     if missing:
         errors.append(f"dist/: 必要なファイルがありません: {missing}")
+    if extra_dirs:
+        errors.append(f"dist/: 公開しないディレクトリがあります: {extra_dirs}")
+    if missing_dirs:
+        errors.append(f"dist/: 必要なディレクトリがありません: {missing_dirs}")
+    logo_dir = DIST / "logos"
+    if logo_dir.is_dir():
+        logo_names = {path.name for path in logo_dir.iterdir() if path.is_file()}
+        logo_extra = sorted(logo_names - LOGO_FILES)
+        logo_missing = sorted(LOGO_FILES - logo_names)
+        if logo_extra:
+            errors.append(f"dist/logos/: 公開しないファイルがあります: {logo_extra}")
+        if logo_missing:
+            errors.append(f"dist/logos/: 必要なファイルがありません: {logo_missing}")
+        if any(path.is_dir() for path in logo_dir.iterdir()):
+            errors.append("dist/logos/: 公開しないディレクトリがあります。")
+    archive_path = DIST / "archive" / "index.html"
+    if not archive_path.exists():
+        errors.append("dist/archive/index.html: 全件ページがありません。")
     html_path = DIST / "index.html"
     llms_path = DIST / "llms.txt"
     if not html_path.exists() or not llms_path.exists():
         return
-    html = html_path.read_text(encoding="utf-8")
+    html = html_path.read_text(encoding="utf-8").replace("\u200b", "").replace("\u2060", "").replace("\u00a0", " ")
+    html_text = re.sub(r"<[^>]+>", "", html)
     llms = llms_path.read_text(encoding="utf-8")
     if "{{" in html:
         errors.append("dist/index.html: 未置換のテンプレート記号が残っています。")
+    if "<title>榎本大貴</title>" not in html:
+        errors.append("dist/index.html: タイトルは 榎本大貴 にしてください。")
+    if 'property="og:title" content="榎本大貴"' not in html:
+        errors.append("dist/index.html: og:title は 榎本大貴 にしてください。")
+    if 'aria-label="サイト内リンク"' not in html:
+        errors.append("dist/index.html: ヘッダーのリンクは サイト内リンク のナビに入れてください。")
+    if ">denomoto.ai</a>" in html:
+        errors.append("dist/index.html: ヘッダー左上は 榎本大貴 にしてください。")
+    if "最近の活動を見る" in html or "略歴を見る" in html or "hero-actions" in html:
+        errors.append("dist/index.html: 最初の画面の活動と略歴のボタンが残っています。")
+    if 'href="#activity">活動</a>' not in html or 'href="#career">略歴</a>' not in html:
+        errors.append("dist/index.html: ヘッダーの活動と略歴がありません。")
     if SITE_URL not in html or "https://enochan.github.io/portfolio/" in html:
         errors.append("dist/index.html: canonical などの URL が https://denomoto.ai/ になっていません。")
     if SITE_URL not in llms or "enochan.github.io" in llms:
         errors.append("dist/llms.txt: URL が https://denomoto.ai/ になっていません。")
     if "README" in html or "wrangler" in html:
         errors.append("dist/index.html: 公開用ではない文言が含まれています。")
+    archive = archive_path.read_text(encoding="utf-8").replace("\u200b", "").replace("\u2060", "").replace("\u00a0", " ") if archive_path.exists() else ""
+    archive_text = re.sub(r"<[^>]+>", "", archive)
+    if "{{" in archive:
+        errors.append("dist/archive/index.html: 未置換のテンプレート記号が残っています。")
+    if "<title>活動と研究の全件｜榎本大貴</title>" not in archive:
+        errors.append("dist/archive/index.html: タイトルは 活動と研究の全件｜榎本大貴 にしてください。")
+    if 'aria-label="サイト内リンク"' not in archive:
+        errors.append("dist/archive/index.html: ヘッダーのリンクは サイト内リンク のナビに入れてください。")
+    if ">denomoto.ai</a>" in archive:
+        errors.append("dist/archive/index.html: ヘッダー左上は 榎本大貴 にしてください。")
+    if 'id="settings-toggle"' not in archive or 'aria-controls="settings-panel"' not in archive:
+        errors.append("dist/archive/index.html: 表示設定がありません。")
+    if 'id="works"' not in archive or ">研究業績</h2>" in archive:
+        errors.append("dist/archive/index.html: 活動と研究は一つの欄にしてください。")
+    if "kind-tag" not in archive:
+        errors.append("dist/archive/index.html: 種類のタグがありません。")
+    if ":focus-visible { outline: 3px solid var(--ink)" not in html or ":focus-visible { outline: 3px solid var(--ink)" not in archive:
+        errors.append("dist/: トップと全件ページのフォーカス表示が共通CSSになっていません。")
+    if ".skip-link:focus-visible" not in html or ".skip-link:focus-visible" not in archive:
+        errors.append("dist/: スキップリンクのフォーカス表示が共通CSSになっていません。")
     if isinstance(events, list):
         for item in events:
-            if isinstance(item, dict) and is_non_empty_str(item.get("title")) and item["title"] not in html:
-                errors.append(f"dist/index.html: タイムラインの題名がありません: {item['title']}")
+            if isinstance(item, dict) and is_non_empty_str(item.get("title")) and item["title"] not in archive_text:
+                errors.append(f"dist/archive/index.html: タイムラインの題名がありません: {item['title']}")
     if isinstance(works, list):
         for item in works:
-            if isinstance(item, dict) and is_non_empty_str(item.get("title")) and item["title"] not in html:
-                errors.append(f"dist/index.html: 業績の題名がありません: {item['title']}")
+            if isinstance(item, dict) and is_non_empty_str(item.get("title")) and item["title"] not in archive_text:
+                errors.append(f"dist/archive/index.html: 業績の題名がありません: {item['title']}")
+        books = [item for item in works if isinstance(item, dict) and item.get("type") == "book" and is_non_empty_str(item.get("title"))]
+        for item in books:
+            if item["title"] not in html_text:
+                errors.append(f"dist/index.html: 執筆に関わった本がありません: {item['title']}")
     if isinstance(site, dict) and is_non_empty_str(site.get("name")) and site["name"] not in html:
         errors.append("dist/index.html: 名前がありません。")
+    if "返信は本人が行います。" not in html:
+        errors.append("dist/index.html: 返信は本人が行います、の案内がありません。")
+    if isinstance(site, dict):
+        products = site.get("products") if isinstance(site.get("products"), list) else []
+        apps = site.get("apps") if isinstance(site.get("apps"), list) else []
+        books = site.get("recommendedBooks") if isinstance(site.get("recommendedBooks"), list) else []
+        if not products and ('id="products"' in html or ">プロダクト<" in html):
+            errors.append("dist/index.html: プロダクトが空なのに欄かナビが出ています。")
+        if not apps and 'id="apps"' in html:
+            errors.append("dist/index.html: ミニアプリが空なのに欄が出ています。")
+        if not books and "紹介したい本" in html:
+            errors.append("dist/index.html: 紹介したい本が空なのに欄が出ています。")
+        if "現在の役割" in html:
+            errors.append("dist/index.html: 重複した現在の役割が残っています。")
+        if "テーマから探す" in html or "theme-pick" in html or "view-toggle" in html or "グラフで見る" in html:
+            errors.append("dist/index.html: テーマ検索の表示が残っています。")
+        if "非支援業務を減らす" in html or "支援の質を高める" in html or "社会側の障害を減らす" in html:
+            errors.append("dist/index.html: 3つの層がトップに残っています。")
+        if 'id="settings-toggle"' not in html or 'aria-controls="settings-panel"' not in html:
+            errors.append("dist/index.html: 表示設定がありません。")
+        if "関心のある分野" not in html:
+            errors.append("dist/index.html: 関心のある分野がありません。")
+        if 'id="h-activity">活動</h2>' not in html:
+            errors.append("dist/index.html: 活動欄の見出しがありません。")
+        if 'id="research"' not in html or ">研究業績</h2>" in html or ">最近の活動</h2>" in html:
+            errors.append("dist/index.html: 活動と研究は一つの欄にしてください。")
+        if "kind-tag" not in html:
+            errors.append("dist/index.html: 種類のタグがありません。")
+        if isinstance(site.get("themes"), list):
+            for theme in site["themes"]:
+                if is_non_empty_str(theme) and f'<li><span aria-hidden="true">#</span>{theme}</li>' not in html:
+                    errors.append(f"dist/index.html: 関心のある分野に {theme} がありません。")
+        if isinstance(site.get("roleLines"), list) and any("執行役員" in str(line) for line in site["roleLines"]) and "執行役員" not in html:
+            errors.append("dist/index.html: 肩書きの執行役員がありません。")
     src = photo_src(site)
     if src:
         if f'src="{src}"' not in html or 'class="photo"' not in html:
             errors.append("dist/index.html: 設定した顔写真が出ていません。")
+        webp = re.sub(r"\.(jpg|jpeg|png)$", ".webp", src, flags=re.IGNORECASE)
+        if webp != src and (DIST / webp).is_file():
+            if f'<picture><source srcset="{webp}" type="image/webp">' not in html:
+                errors.append("dist/index.html: 顔写真は webp を優先した picture にしてください。")
+            if 'width="112"' not in html or 'height="112"' not in html:
+                errors.append("dist/index.html: 顔写真に width と height がありません。")
         alt = site.get("photo", {}).get("alt", "") if isinstance(site, dict) else ""
         if is_non_empty_str(alt) and f'alt="{alt}"' not in html:
             errors.append("dist/index.html: 顔写真の代替テキストがありません。")
-    elif 'class="photo"' in html or "<img" in html:
-        errors.append("dist/index.html: 写真が未設定なのに画像が出ています。")
+    else:
+        if 'class="photo"' in html:
+            errors.append("dist/index.html: 写真が未設定なのに画像が出ています。")
+        logo_alts = {
+            "logos/x-glyph-white.png": "X",
+            "logos/note-glyph-white.png": "note",
+            "logos/zenn-glyph-white.png": "Zenn",
+            "logos/instagram-glyph-white.png": "Instagram",
+            "logos/facebook-glyph-white.png": "Facebook",
+            "logos/youtube-glyph-white.png": "YouTube（みんなのアクセス）",
+            "logos/linkedin-glyph-white.png": "LinkedIn",
+        }
+        for img in re.findall(r"<img\b[^>]*>", html):
+            src_match = re.search(r'src="([^"]+)"', img)
+            src = src_match.group(1) if src_match else ""
+            expected_alt = logo_alts.get(src)
+            if (
+                'class="link-logo' not in img
+                or expected_alt is None
+                or f'alt="{expected_alt}"' not in img
+                or 'aria-hidden="true"' in img
+                or 'alt=""' in img
+            ):
+                errors.append("dist/index.html: 写真以外の画像は、サービス名を alt にしたリンクロゴだけにしてください。")
+                break
+        for label, src in (
+            ("X", "logos/x-glyph-white.png"),
+            ("note", "logos/note-glyph-white.png"),
+            ("Zenn", "logos/zenn-glyph-white.png"),
+            ("Instagram", "logos/instagram-glyph-white.png"),
+            ("Facebook", "logos/facebook-glyph-white.png"),
+            ("YouTube（みんなのアクセス）", "logos/youtube-glyph-white.png"),
+            ("LinkedIn", "logos/linkedin-glyph-white.png"),
+        ):
+            logo_link = re.search(
+                rf'<a class="link-logo-only" href="[^"]+"><img class="link-logo[^"]*" src="{re.escape(src)}" alt="{re.escape(label)}"[^>]*><span class="link-name" aria-hidden="true">{re.escape(label)}</span></a>',
+                html,
+            )
+            if not logo_link:
+                errors.append(f"dist/index.html: {label} はロゴだけのリンクにしてください。")
+            if f">{label}</a>" in html:
+                errors.append(f"dist/index.html: {label} の文字リンク名が残っています。")
+        for label in ("researchmap", "Speaker Deck", "LITALICO研究所"):
+            if f">{label}</a>" not in html:
+                errors.append(f"dist/index.html: {label} は文字リンクにしてください。")
+            if f'alt="{label}"' in html:
+                errors.append(f"dist/index.html: {label} にロゴを付けないでください。")
 
 
 def main() -> int:
