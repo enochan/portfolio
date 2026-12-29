@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#fffaf3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1f1b18" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1739C9">
 <title>{{TITLE}}</title>
 <meta name="description" content="{{DESCRIPTION}}">
 <link rel="canonical" href="{{SITE_URL}}">
@@ -20,171 +19,100 @@
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary">
 <script>
-(function(){
- document.documentElement.classList.add('js');
- try{
-  var t=localStorage.getItem('theme');
-  if(t==='dark'||t==='light') document.documentElement.setAttribute('data-theme',t);
- }catch(e){}
+(function () {
+  const root = document.documentElement;
+  root.classList.add("js");
+  try {
+    const saved = JSON.parse(localStorage.getItem("denomoto-display-settings") || "{}") || {};
+    const get = (k, d) => typeof saved[k] === "boolean" ? saved[k] : d;
+    root.classList.toggle("mode-large", get("large", false));
+    root.classList.toggle("mode-wide", get("wide", false));
+    root.classList.toggle("mode-contrast", get("contrast", matchMedia("(prefers-contrast: more)").matches));
+    root.classList.toggle("reduce-motion", get("motion", matchMedia("(prefers-reduced-motion: reduce)").matches));
+  } catch (e) {}
 })();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#fffaf3;--fg:#2b2a33;--sub:#575463;--peach:#ffd9c7;--mint:#cdeee3;--lav:#ded8f6;--accent:#b4441f;--teal:#17675a;--card:#fff;--line:#a38a66;--talk:#c2410c;--talk-bg:#ffe3d6;--talk-fg:#8a3412;--write:#17675a;--write-bg:#d5f1e7;--write-fg:#0f5243;--career:#5b4fc4;--career-bg:#e6e1fa;--career-fg:#3d3492;--on-fg:#fff;--shadow:rgba(60,40,20,.06);--invalid-bg:#fff7f3}
-*{box-sizing:border-box}
-html{scroll-padding-block-start:5.75rem;overflow-x:clip}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;font-size:1.0625rem;line-height:1.8;letter-spacing:.03em}
-a{color:var(--teal);text-underline-offset:.22em}
-:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:0.375rem}
-.skip{position:absolute;inset-block-start:1rem;inset-inline-start:1rem;transform:translateY(calc(-100% - 1rem));z-index:30}
-.skip:focus-visible{transform:translateY(0);background:var(--fg);color:var(--on-fg);padding:.5em 1em;border-radius:62.4375rem}
-.wrap{max-inline-size:67.5rem;margin-inline:auto;padding-inline:1.25rem}
-header.top{position:sticky;inset-block-start:0;z-index:20;background:var(--bg);border-block-end:1px solid var(--line)}
-header.top .bar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-block-size:4.25rem}
-.logo{font-weight:700;color:var(--fg);text-decoration:none;font-size:1.0625rem}
-.menu{display:none;font:inherit;font-size:1rem;font-weight:700;min-block-size:2.75rem;padding-inline:1rem;border-radius:62.4375rem;border:2px solid var(--line);background:var(--card);color:var(--fg)}
-html:not(.js) .menu{display:none}
-header nav ul{display:flex;gap:.35rem;list-style:none;margin:0;padding:0;flex-wrap:wrap;justify-content:flex-end}
-header nav a{display:inline-block;padding:.4em .85em;border-radius:62.4375rem;background:var(--card);color:var(--fg);text-decoration:none;font-size:1rem;border:2px solid var(--line)}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.25rem;align-items:center;padding-block:2rem 1.5rem}
-.hero h1{font-size:clamp(2.25rem,6vw,3.5rem);line-height:1.25;margin:.2em 0}
-.hero .role{margin:0;color:var(--sub);font-size:1rem}
-.hero .vision{margin:.8em 0 0;font-size:clamp(1.25rem,2.6vw,1.75rem);font-weight:700;line-height:1.55}
-.hero .photo{inline-size:5.5rem;block-size:5.5rem;object-fit:cover;border-radius:50%}
-.hero-links,.links{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:1rem 0 0}
-.hero-links a,.links a{display:inline-block;padding:.4em 1em;border-radius:62.4375rem;background:var(--card);border:2px solid var(--line);color:var(--fg);text-decoration:none;font-size:1rem;font-weight:500}
-section{padding-block:2.25rem}
-h2{font-size:1.625rem;margin:0 0 .8em;line-height:1.4}
-h3{font-size:1.125rem;margin:0 0 .35em}
-.layers{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;list-style:none;padding:0;margin:1rem 0 0}
-.layers li,.ev,.contact form,.status.done{background:var(--card);border-radius:1.25rem;padding:1.1rem 1.2rem;box-shadow:0 .25rem 1rem var(--shadow)}
-.layers p,.ev .w{margin:0;color:var(--sub);font-size:1rem}
-.theme,.to-top{font:inherit;font-size:1rem;font-weight:700;min-block-size:2.75rem;padding-inline:1rem;border-radius:62.4375rem;border:2px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
-.interests{display:flex;flex-wrap:wrap;gap:.35rem 1.25rem;list-style:none;padding:0;margin:0}
-.interests li{font-size:1.0625rem;font-weight:700;white-space:nowrap}
-.plain{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.75rem}
-.badge{display:inline-block;font-size:.875rem;font-weight:700;border-radius:62.4375rem;padding:0 .7em;background:var(--talk-bg);color:var(--talk-fg)}
-.badge.write{background:var(--write-bg);color:var(--write-fg)}
-.badge.career{background:var(--career-bg);color:var(--career-fg)}
-.badge.plan{background:var(--fg);color:var(--on-fg)}
-.more{font-size:1rem}
-.facts ul,.practice{padding-inline-start:1.2em}
-.contact{max-inline-size:45rem}
-.contact .note,.reply{font-size:1rem;color:var(--sub)}
-.field{margin:0 0 1.1rem}
-.field label{display:flex;align-items:center;gap:.6em;font-weight:700;margin-block-end:.35rem}
-.tag{font-size:.875rem;font-weight:700;border-radius:62.4375rem;padding:0 .7em}
-.tag.req{color:var(--talk-fg);background:var(--talk-bg)}
-.tag.opt{color:var(--sub);background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
-.field input,.field textarea{display:block;inline-size:100%;font:inherit;font-size:1rem;color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:.875rem;padding:.625rem .875rem;min-block-size:3rem}
-.field textarea{min-block-size:9rem}
-.field [aria-invalid="true"]{border-color:var(--accent);background:var(--invalid-bg)}
-.err{margin:.35rem 0 0;color:var(--accent);font-size:1rem;font-weight:700}
-.err:empty,.status:empty{display:none}
-.honey{display:none!important}
-.submit{font:inherit;font-size:1rem;font-weight:700;min-block-size:3rem;padding-inline:2rem;border-radius:62.4375rem;border:0;background:var(--fg);color:var(--on-fg)}
-.status.error{background:var(--talk-bg);color:var(--talk-fg);border-radius:1rem;padding:.8rem 1rem;font-weight:700}
-.status.done{font-weight:700}
-footer{padding:1.5rem 0 2.5rem}
-footer .wrap{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between}
-details.practice-box{flex:1 1 100%;background:var(--card);border-radius:1rem;padding:.8rem 1rem;border:2px solid var(--line)}
-details.practice-box summary{font-weight:700;cursor:pointer;font-size:1rem}
-[hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media (prefers-color-scheme:dark){
- :root:not([data-theme="light"]){--bg:#1f1b18;--fg:#f3ece4;--sub:#c8bdb0;--peach:#56352a;--mint:#21423a;--lav:#353050;--accent:#ff9d7a;--teal:#6fd4bd;--card:#2a2521;--line:#9a8468;--talk:#ff8a5c;--talk-bg:#4a2b1f;--talk-fg:#ffc6ad;--write:#4fc7a5;--write-bg:#173f35;--write-fg:#aaeedb;--career:#a69cff;--career-bg:#332e5a;--career-fg:#d4ceff;--on-fg:#1f1b18;--shadow:rgba(0,0,0,.3);--invalid-bg:#3a2620}
-}
-:root[data-theme="dark"]{--bg:#1f1b18;--fg:#f3ece4;--sub:#c8bdb0;--peach:#56352a;--mint:#21423a;--lav:#353050;--accent:#ff9d7a;--teal:#6fd4bd;--card:#2a2521;--line:#9a8468;--talk:#ff8a5c;--talk-bg:#4a2b1f;--talk-fg:#ffc6ad;--write:#4fc7a5;--write-bg:#173f35;--write-fg:#aaeedb;--career:#a69cff;--career-bg:#332e5a;--career-fg:#d4ceff;--on-fg:#1f1b18;--shadow:rgba(0,0,0,.3);--invalid-bg:#3a2620}
-:root[data-theme="light"]{color-scheme:light}
-:root[data-theme="dark"]{color-scheme:dark}
-@media (max-width:47.5rem){
- body{font-size:1rem}
- .menu{display:inline-flex;align-items:center}
- .js header nav{display:none;position:absolute;inset-inline:0;inset-block-start:100%;background:var(--bg);border-block-end:1px solid var(--line);padding:.75rem 1.25rem 1rem}
- .js header nav.open{display:block}
- header nav ul{justify-content:flex-start}
- .hero{grid-template-columns:minmax(0,1fr) auto;padding-block:1.25rem}
- .hero .photo{inline-size:3.75rem;block-size:3.75rem}
- .layers{grid-template-columns:1fr}
- .interests li{font-size:1rem}
-}
+{{SHARED_CSS}}
 </style>
 </head>
 <body id="top">
-<a class="skip" href="#main">本文へスキップ</a>
-<header class="top">
- <div class="wrap bar">
-  <a class="logo" href="#main">{{NAME}}</a>
-  <button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="site-nav">メニュー</button>
-  <nav id="site-nav" aria-label="サイト内">
-   <ul>
-    <li><a href="#statement">考え</a></li>
-    <li><a href="#interests">関心</a></li>
-    {{NAV_PRODUCTS}}
-    <li><a href="#activity">活動</a></li>
-    <li><a href="#contact">お問い合わせ</a></li>
-   </ul>
+<a class="skip-link" href="#main">本文へスキップ</a>
+<header class="band-cobalt">
+ <div class="band-inner">
+  <nav class="top-nav" aria-label="主要ナビゲーション">
+   <div class="nav-links">
+    <a href="#top">denomoto.ai</a>
+    <a href="#activity">活動</a>
+    <a href="#career">略歴</a>
+   </div>
+   <button class="settings-btn" id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings-panel">表示設定</button>
   </nav>
+  <div class="hero-grid">
+   <div>
+    <p class="poster-kicker">{{EYEBROW}}</p>
+    <h1 class="poster-headline">{{VISION}}</h1>
+   </div>
+   <div class="id-strip">
+    {{PHOTO}}
+    <div>
+     <p class="id-name">{{NAME}}</p>
+     <p class="id-role">{{ROLE}}</p>
+    </div>
+   </div>
+  </div>
  </div>
 </header>
 <main id="main" tabindex="-1">
- <div class="wrap">
-  <div class="hero">
-   <div>
-    <h1>{{NAME}}</h1>
-    <p class="role">{{ROLE}}</p>
-    <p class="vision">{{VISION}}</p>
-    <ul class="hero-links">{{HERO_LINKS}}</ul>
-   </div>
-   {{PHOTO}}
+ <section class="band-white" id="statement" aria-labelledby="h-statement">
+  <div class="band-inner">
+   <h2 class="sec-title" id="h-statement">考えていること</h2>
+   <p class="def">{{DEFINITION}}</p>
   </div>
+ </section>
 
-  <section id="statement" aria-labelledby="h-statement">
-   <h2 id="h-statement">考えていること</h2>
-   <p>アクセシビリティとは、<q>{{DEFINITION}}</q>だと考えます。</p>
-   <ol class="layers">
-{{LAYERS}}
-   </ol>
-  </section>
-
-  <section id="interests" aria-labelledby="h-interests">
-   <h2 id="h-interests">関心のある分野</h2>
-   <ul class="interests">
+ <section class="band-yellow" id="interests" aria-labelledby="h-interests">
+  <div class="band-inner">
+   <h2 class="sec-title" id="h-interests">関心のある分野</h2>
+   <ul class="tags">
 {{INTERESTS}}
    </ul>
-  </section>
+  </div>
+ </section>
 
-  {{PRODUCTS}}
+ {{PRODUCTS}}
 
-  <section id="activity" aria-labelledby="h-activity">
-   <h2 id="h-activity">活動と研究</h2>
-   <div id="upcoming">{{UPCOMING}}</div>
-   <h3>直近の活動</h3>
-   <ol class="plain" id="recent">
+ <div class="band-white">
+  <div class="band-inner plus">
+   <section id="activity" aria-labelledby="h-activity">
+    <h2 class="sec-title" id="h-activity">最近の活動</h2>
+    <div id="upcoming">{{UPCOMING}}</div>
+    <ol class="rec-list" id="recent">
 {{RECENT}}
-   </ol>
-   <h3>代表的な研究</h3>
-   <ol class="plain">
-{{FEATURED_WORKS}}
-   </ol>
-   <p class="more"><a href="archive/">活動と研究の全件</a></p>
-  </section>
+    </ol>
+    <p class="more"><a href="archive/">活動と研究の全件</a></p>
+   </section>
 
-  <section id="books" aria-labelledby="h-books">
-   <h2 id="h-books">本</h2>
-   <h3>執筆に関わった本</h3>
-   <ol class="plain">
+   <section id="research" aria-labelledby="h-research">
+    <h2 class="sec-title" id="h-research">研究業績</h2>
 {{AUTHORED_BOOKS}}
-   </ol>
-   {{RECOMMENDED_BOOKS}}
-  </section>
+    <ol class="rec-list">
+{{FEATURED_WORKS}}
+    </ol>
+    <p class="rec-sub">{{WORKS_COUNT}}</p>
+    <p class="more"><a href="{{RESEARCHMAP}}">researchmapを見る</a></p>
+   </section>
+  </div>
+ </div>
 
-  <section id="career" aria-labelledby="h-career">
-   <h2 id="h-career">経歴</h2>
-   <p>{{CAREER}}</p>
-   <ol class="plain">
+ {{BOOKS_EXTRA}}
+ {{APPS}}
+
+ <section class="band-cobalt" id="career" aria-labelledby="h-career">
+  <div class="band-inner">
+   <h2 class="sec-title" id="h-career">これまでの歩み</h2>
+   <p class="career-lead">{{CAREER}}</p>
+   <ol class="career-list">
 {{CAREER_ITEMS}}
    </ol>
    <div class="facts">
@@ -195,19 +123,21 @@ details.practice-box summary{font-weight:700;cursor:pointer;font-size:1rem}
     <h3>所属学会</h3>
     <p>{{SOCIETIES}}</p>
    </div>
-  </section>
+  </div>
+ </section>
 
-  {{APPS}}
-
-  <section id="links" aria-labelledby="h-links">
-   <h2 id="h-links">リンク</h2>
-   <ul class="links">
+ <section class="band-yellow" id="links" aria-labelledby="h-links">
+  <div class="band-inner">
+   <h2 class="sec-title" id="h-links">リンク</h2>
+   <ul class="f-links">
 {{LINKS}}
    </ul>
-  </section>
+  </div>
+ </section>
 
-  <section id="contact" aria-labelledby="h-contact" tabindex="-1">
-   <h2 id="h-contact">お問い合わせ</h2>
+ <section class="band-white" id="contact" aria-labelledby="h-contact" tabindex="-1">
+  <div class="band-inner">
+   <h2 class="sec-title" id="h-contact">お問い合わせ</h2>
    <div class="contact">
     <p class="reply">返信は本人が行います。</p>
     <p class="note">送信内容は、外部サービスの <a href="https://formsubmit.co/">FormSubmit</a> を経由して届きます。</p>
@@ -239,11 +169,11 @@ details.practice-box summary{font-weight:700;cursor:pointer;font-size:1rem}
      <button type="submit" class="submit">送信する</button>
     </form>
    </div>
-  </section>
- </div>
+  </div>
+ </section>
 </main>
-<footer>
- <div class="wrap">
+<footer class="band-yellow">
+ <div class="band-inner">
   <details class="practice-box">
    <summary>このサイトで守っていること</summary>
    <ul class="practice">
@@ -252,31 +182,31 @@ details.practice-box summary{font-weight:700;cursor:pointer;font-size:1rem}
    <p>{{PRACTICE_OUTSIDE}}</p>
    <p>使いにくい点は、<a href="#contact">お問い合わせ</a>から送ってください。</p>
   </details>
-  <button type="button" class="theme" id="theme">暗い表示にする</button>
-  <button type="button" class="theme" id="theme-reset" hidden>端末の設定に戻す</button>
-  <a class="to-top" href="#top">ページ先頭へ戻る</a>
-  <p>© {{NAME}}</p>
+  <p class="f-copy">{{NAME}}</p>
  </div>
 </footer>
+
+<div class="settings-panel" id="settings-panel" role="region" aria-labelledby="settings-title" tabindex="-1" hidden>
+ <div class="settings-head">
+  <h2 class="settings-title" id="settings-title">表示設定</h2>
+  <div class="settings-actions">
+   <button class="reset-btn" id="btn-reset" type="button">元に戻す</button>
+   <button class="close-btn" id="btn-close" type="button">閉じる</button>
+  </div>
+ </div>
+ <div class="settings-grid">
+  <button class="opt-btn" id="btn-large" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">文字を大きく</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
+  <button class="opt-btn" id="btn-wide" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">行間を広く</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
+  <button class="opt-btn" id="btn-contrast" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">高コントラスト</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
+  <button class="opt-btn" id="btn-motion" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">動きを止める</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
+ </div>
+</div>
+<p class="settings-status" id="settings-status" role="status" aria-live="polite"></p>
+<script>
+{{DISPLAY_JS}}
+</script>
 <script>
 (function(){
- var menu=document.getElementById('menu'), nav=document.getElementById('site-nav');
- menu.addEventListener('click',function(){
-  var open=menu.getAttribute('aria-expanded')!=='true';
-  menu.setAttribute('aria-expanded', open?'true':'false');
-  nav.classList.toggle('open', open);
- });
- nav.addEventListener('click',function(e){
-  if(e.target.closest('a')){menu.setAttribute('aria-expanded','false');nav.classList.remove('open')}
- });
- document.addEventListener('keydown',function(e){
-  if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){
-   menu.setAttribute('aria-expanded','false');
-   nav.classList.remove('open');
-   menu.focus();
-  }
- });
-
  function todayTokyo(){
   try{
    var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
@@ -293,19 +223,16 @@ details.practice-box summary{font-weight:700;cursor:pointer;font-size:1rem}
   var upcomingList=upcoming.querySelector('#upcoming-list');
   if(!upcomingList){
    upcomingList=document.createElement('ol');
-   upcomingList.className='plain';
+   upcomingList.className='rec-list';
    upcomingList.id='upcoming-list';
   }
   [].slice.call(recent.children).forEach(function(li){
    var d=li.getAttribute('data-date')||'';
    if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>today){
     li.classList.add('plan');
-    var meta=li.querySelector('.meta');
+    var meta=li.querySelector('.rec-meta');
     if(meta&&!meta.querySelector('.plan')){
-     var badge=document.createElement('span');
-     badge.className='badge plan';
-     badge.textContent='予定';
-     meta.insertBefore(badge, meta.firstChild);
+     meta.insertBefore(document.createTextNode('予定 ｜ '), meta.firstChild);
     }
     upcomingList.appendChild(li);
    }
@@ -313,6 +240,7 @@ details.practice-box summary{font-weight:700;cursor:pointer;font-size:1rem}
   if(upcomingList.children.length){
    if(!upcoming.querySelector('h3')){
     var heading=document.createElement('h3');
+    heading.className='sec-title';
     heading.textContent='今後の予定';
     upcoming.appendChild(heading);
    }
@@ -353,28 +281,6 @@ details.practice-box summary{font-weight:700;cursor:pointer;font-size:1rem}
    .then(function(){form.reset();tried=false;setStatus('done','お問い合わせを送信しました。ありがとうございました。');status.focus()})
    .catch(function(){setStatus('error','送信できませんでした。通信状況を確認して、もう一度お試しください。')})
    .then(function(){sending=false;submit.removeAttribute('aria-disabled')});
- });
-
- var themeBtn=document.getElementById('theme'),themeReset=document.getElementById('theme-reset');
- function lockedTheme(){return document.documentElement.getAttribute('data-theme')}
- function effectiveDark(){
-  var t=lockedTheme();
-  if(t==='dark'||t==='light')return t==='dark';
-  return matchMedia('(prefers-color-scheme: dark)').matches;
- }
- function themeLabel(){themeBtn.textContent=effectiveDark()?'明るい表示にする':'暗い表示にする'}
- function syncReset(){themeReset.hidden=!lockedTheme()}
- themeLabel(); syncReset();
- themeBtn.addEventListener('click',function(){
-  var next=effectiveDark()?'light':'dark';
-  document.documentElement.setAttribute('data-theme',next);
-  try{localStorage.setItem('theme',next)}catch(e){}
-  themeLabel(); syncReset();
- });
- themeReset.addEventListener('click',function(){
-  try{localStorage.removeItem('theme')}catch(e){}
-  document.documentElement.removeAttribute('data-theme');
-  themeLabel(); syncReset(); themeBtn.focus();
  });
 })();
 </script>

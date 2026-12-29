@@ -249,12 +249,25 @@ def validate_site(data: object, works: object, errors: list[str]) -> None:
     if themes != expected_themes:
         errors.append("data/site.json: themes は アクセシビリティ、AI、障害福祉、読書・勉強、公衆衛生、品質マネジメント、手話、支援 の順にしてください。")
     hero_links = data.get("heroLinks")
+    link_labels = {
+        link.get("label")
+        for link in (links if isinstance(links, list) else [])
+        if isinstance(link, dict) and is_non_empty_str(link.get("label"))
+    }
     if not isinstance(hero_links, list) or not hero_links:
         errors.append("data/site.json: heroLinks が空です。")
     else:
         for idx, link in enumerate(hero_links):
-            if not isinstance(link, dict) or not is_non_empty_str(link.get("label")) or not is_valid_http_url(link.get("url")):
-                errors.append(f"data/site.json: heroLinks[{idx}] に label と URL が必要です。")
+            if not is_non_empty_str(link):
+                errors.append(f"data/site.json: heroLinks[{idx}] は links の label にしてください。")
+            elif link not in link_labels:
+                errors.append(f"data/site.json: heroLinks[{idx}] の {link} が links にありません。")
+            elif isinstance(link, dict):
+                errors.append(f"data/site.json: heroLinks[{idx}] に URL を重ねて書かないでください。")
+    if isinstance(links, list):
+        for idx, link in enumerate(links):
+            if isinstance(link, dict) and isinstance(link.get("url"), str) and "m.facebook.com" in link["url"]:
+                errors.append(f"data/site.json: links[{idx}] の Facebook は www.facebook.com にしてください。")
     for key, fields in (
         ("products", ("name", "role", "description")),
         ("recommendedBooks", ("title",)),
@@ -325,6 +338,7 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
     if not html_path.exists() or not llms_path.exists():
         return
     html = html_path.read_text(encoding="utf-8")
+    html_text = re.sub(r"<[^>]+>", "", html)
     llms = llms_path.read_text(encoding="utf-8")
     if "{{" in html:
         errors.append("dist/index.html: 未置換のテンプレート記号が残っています。")
@@ -335,19 +349,26 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
     if "README" in html or "wrangler" in html:
         errors.append("dist/index.html: 公開用ではない文言が含まれています。")
     archive = archive_path.read_text(encoding="utf-8") if archive_path.exists() else ""
+    archive_text = re.sub(r"<[^>]+>", "", archive)
     if "{{" in archive:
         errors.append("dist/archive/index.html: 未置換のテンプレート記号が残っています。")
+    if 'id="settings-toggle"' not in archive or 'aria-controls="settings-panel"' not in archive:
+        errors.append("dist/archive/index.html: 表示設定がありません。")
+    if ":focus-visible { outline: 3px solid var(--ink)" not in html or ":focus-visible { outline: 3px solid var(--ink)" not in archive:
+        errors.append("dist/: トップと全件ページのフォーカス表示が共通CSSになっていません。")
+    if ".skip-link:focus-visible" not in html or ".skip-link:focus-visible" not in archive:
+        errors.append("dist/: スキップリンクのフォーカス表示が共通CSSになっていません。")
     if isinstance(events, list):
         for item in events:
-            if isinstance(item, dict) and is_non_empty_str(item.get("title")) and item["title"] not in archive:
+            if isinstance(item, dict) and is_non_empty_str(item.get("title")) and item["title"] not in archive_text:
                 errors.append(f"dist/archive/index.html: タイムラインの題名がありません: {item['title']}")
     if isinstance(works, list):
         for item in works:
-            if isinstance(item, dict) and is_non_empty_str(item.get("title")) and item["title"] not in archive:
+            if isinstance(item, dict) and is_non_empty_str(item.get("title")) and item["title"] not in archive_text:
                 errors.append(f"dist/archive/index.html: 業績の題名がありません: {item['title']}")
         books = [item for item in works if isinstance(item, dict) and item.get("type") == "book" and is_non_empty_str(item.get("title"))]
         for item in books:
-            if item["title"] not in html:
+            if item["title"] not in html_text:
                 errors.append(f"dist/index.html: 執筆に関わった本がありません: {item['title']}")
     if isinstance(site, dict) and is_non_empty_str(site.get("name")) and site["name"] not in html:
         errors.append("dist/index.html: 名前がありません。")
@@ -367,6 +388,10 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
             errors.append("dist/index.html: 重複した現在の役割が残っています。")
         if "テーマから探す" in html or "theme-pick" in html or "view-toggle" in html or "グラフで見る" in html:
             errors.append("dist/index.html: テーマ検索の表示が残っています。")
+        if "非支援業務を減らす" in html or "支援の質を高める" in html or "社会側の障害を減らす" in html:
+            errors.append("dist/index.html: 3つの層がトップに残っています。")
+        if 'id="settings-toggle"' not in html or 'aria-controls="settings-panel"' not in html:
+            errors.append("dist/index.html: 表示設定がありません。")
         if "関心のある分野" not in html:
             errors.append("dist/index.html: 関心のある分野がありません。")
         if isinstance(site.get("themes"), list):

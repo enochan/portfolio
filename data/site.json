@@ -63,7 +63,7 @@
     },
     {
       "label": "Facebook",
-      "url": "https://m.facebook.com/profile.php?id=100001662883801"
+      "url": "https://www.facebook.com/profile.php?id=100001662883801"
     },
     {
       "label": "mixi2",
@@ -130,18 +130,9 @@
     "支援"
   ],
   "heroLinks": [
-    {
-      "label": "note",
-      "url": "https://note.com/enomotod"
-    },
-    {
-      "label": "Zenn",
-      "url": "https://zenn.dev/enochan"
-    },
-    {
-      "label": "researchmap",
-      "url": "https://researchmap.jp/denomoto"
-    }
+    "note",
+    "Zenn",
+    "researchmap"
   ],
   "products": [],
   "recommendedBooks": [],

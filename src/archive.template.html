@@ -3,118 +3,119 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1739C9">
 <title>活動と研究の全件 | {{NAME}}</title>
 <meta name="description" content="{{NAME}}の活動と研究の全件。">
 <link rel="canonical" href="{{SITE_URL}}archive/">
 <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <script>
-(function(){
- document.documentElement.classList.add('js');
- try{
-  var t=localStorage.getItem('theme');
-  if(t==='dark'||t==='light') document.documentElement.setAttribute('data-theme',t);
- }catch(e){}
+(function () {
+  const root = document.documentElement;
+  root.classList.add("js");
+  try {
+    const saved = JSON.parse(localStorage.getItem("denomoto-display-settings") || "{}") || {};
+    const get = (k, d) => typeof saved[k] === "boolean" ? saved[k] : d;
+    root.classList.toggle("mode-large", get("large", false));
+    root.classList.toggle("mode-wide", get("wide", false));
+    root.classList.toggle("mode-contrast", get("contrast", matchMedia("(prefers-contrast: more)").matches));
+    root.classList.toggle("reduce-motion", get("motion", matchMedia("(prefers-reduced-motion: reduce)").matches));
+  } catch (e) {}
 })();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#fffaf3;--fg:#2b2a33;--sub:#575463;--mint:#cdeee3;--teal:#17675a;--card:#fff;--line:#a38a66;--talk:#c2410c;--talk-bg:#ffe3d6;--talk-fg:#8a3412;--write:#17675a;--write-bg:#d5f1e7;--write-fg:#0f5243;--career:#5b4fc4;--career-bg:#e6e1fa;--career-fg:#3d3492;--on-fg:#fff}
-*{box-sizing:border-box}
-html{scroll-padding-block-start:5.75rem;overflow-x:clip}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;font-size:1.0625rem;line-height:1.8}
-a{color:var(--teal)}
-:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
-.skip{position:absolute;inset-block-start:1rem;inset-inline-start:1rem;transform:translateY(calc(-100% - 1rem));z-index:30}
-.skip:focus-visible{transform:none;background:var(--fg);color:var(--on-fg);padding:.5em 1em}
-.wrap{max-inline-size:67.5rem;margin-inline:auto;padding-inline:1.25rem}
-header{position:sticky;inset-block-start:0;background:var(--bg);border-block-end:1px solid var(--line);z-index:20}
-header .wrap{display:flex;justify-content:space-between;align-items:center;min-block-size:4.25rem;gap:.75rem;flex-wrap:wrap}
-header a{color:var(--fg);font-weight:700;text-decoration:none;font-size:1rem}
-h1{font-size:1.75rem}
-h2{font-size:1.5rem}
-.filters{border:0;padding:0;margin:0 0 1rem}
-.choices{display:flex;flex-wrap:wrap;gap:.5rem}
-.choice{position:relative;display:inline-flex;align-items:center;gap:.45rem;min-block-size:2.75rem;padding-inline:1rem;border-radius:62.4375rem;border:2px solid var(--line);background:var(--card);font-size:1rem;font-weight:500}
-.choice input{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
-.choice:has(:checked){background:var(--fg);color:var(--on-fg);border-color:var(--fg)}
-.choice:has(:focus-visible){outline:3px solid var(--teal);outline-offset:3px}
-.sw{inline-size:.75rem;block-size:.75rem;border-radius:50%;display:inline-block}
-.live{font-size:1rem;color:var(--sub)}
-.plain,.works{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.75rem}
-.ev{background:var(--card);border-radius:1.25rem;padding:1rem 1.1rem}
-.ev h3,.ev h4{margin:.2rem 0;font-size:1.0625rem}
-.meta{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-size:1rem;color:var(--sub)}
-.badge{font-size:.875rem;font-weight:700;border-radius:62.4375rem;padding:0 .7em;background:var(--talk-bg);color:var(--talk-fg)}
-.badge.write{background:var(--write-bg);color:var(--write-fg)}
-.badge.career{background:var(--career-bg);color:var(--career-fg)}
-.badge.plan{background:var(--fg);color:var(--on-fg)}
-.w{display:block;color:var(--sub);font-size:1rem}
-.year h3{font-size:1.5rem}
-[hidden]{display:none!important}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1b18;--fg:#f3ece4;--sub:#c8bdb0;--mint:#21423a;--teal:#6fd4bd;--card:#2a2521;--line:#9a8468;--talk-bg:#4a2b1f;--talk-fg:#ffc6ad;--on-fg:#1f1b18}}
-:root[data-theme="dark"]{--bg:#1f1b18;--fg:#f3ece4;--sub:#c8bdb0;--mint:#21423a;--teal:#6fd4bd;--card:#2a2521;--line:#9a8468;--talk-bg:#4a2b1f;--talk-fg:#ffc6ad;--on-fg:#1f1b18}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media (max-width:47.5rem){body{font-size:1rem}}
+{{SHARED_CSS}}
 </style>
 </head>
-<body>
-<a class="skip" href="#main">本文へスキップ</a>
-<header>
- <div class="wrap">
-  <a href="../">{{NAME}}</a>
-  <a href="../#activity">トップの活動へ</a>
+<body id="top">
+<a class="skip-link" href="#main">本文へスキップ</a>
+<header class="band-cobalt">
+ <div class="band-inner">
+  <nav class="top-nav" aria-label="主要ナビゲーション">
+   <div class="nav-links">
+    <a href="../">denomoto.ai</a>
+    <a href="#timeline">活動</a>
+    <a href="../#career">略歴</a>
+   </div>
+   <button class="settings-btn" id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings-panel">表示設定</button>
+  </nav>
  </div>
 </header>
-<main id="main" class="wrap" tabindex="-1">
- <h1>活動と研究の全件</h1>
- <p>{{WORKS_GUIDE}} <a href="{{RESEARCHMAP}}">researchmapを見る</a></p>
-
- <section aria-labelledby="h-tl">
-  <h2 id="h-tl">活動</h2>
-  <fieldset class="filters" id="tl-filters">
-   <legend>表示する種類</legend>
-   <div class="choices">
-    <label class="choice"><input type="radio" name="tl-kind" value="all" checked>すべて</label>
-    <label class="choice"><input type="radio" name="tl-kind" value="talk"><span class="sw" style="background:var(--talk)" aria-hidden="true"></span>登壇・講座</label>
-    <label class="choice"><input type="radio" name="tl-kind" value="write"><span class="sw" style="background:var(--write)" aria-hidden="true"></span>執筆・インタビュー</label>
-    <label class="choice"><input type="radio" name="tl-kind" value="career"><span class="sw" style="background:var(--career)" aria-hidden="true"></span>経歴</label>
-   </div>
-  </fieldset>
-  <p class="live" id="count-text" aria-live="polite">すべて：{{EVENT_COUNT}}件を表示しています</p>
-  <p id="tl-empty" hidden>該当する活動はありません</p>
-  <div class="year" id="upcoming" hidden>
-   <h3>これから</h3>
-   <ol class="plain"></ol>
+<main id="main" class="archive-main" tabindex="-1">
+ <div class="band-white">
+  <div class="band-inner">
+   <h1>活動と研究の全件</h1>
+   <p>{{WORKS_GUIDE}} <a href="{{RESEARCHMAP}}">researchmapを見る</a></p>
   </div>
-  <div id="timeline">
+ </div>
+
+ <div class="band-white">
+  <div class="band-inner archive-split">
+   <section id="timeline-section" aria-labelledby="h-tl">
+    <h2 class="sec-title" id="h-tl">活動</h2>
+    <fieldset class="filters" id="tl-filters">
+     <legend>表示する種類</legend>
+     <div class="choices">
+      <label class="choice"><input type="radio" name="tl-kind" value="all" checked>すべて</label>
+      <label class="choice"><input type="radio" name="tl-kind" value="talk"><span class="sw" style="background:var(--cobalt)" aria-hidden="true"></span>登壇・講座</label>
+      <label class="choice"><input type="radio" name="tl-kind" value="write"><span class="sw" style="background:var(--ink)" aria-hidden="true"></span>執筆・インタビュー</label>
+      <label class="choice"><input type="radio" name="tl-kind" value="career"><span class="sw" style="background:var(--yellow)" aria-hidden="true"></span>経歴</label>
+     </div>
+    </fieldset>
+    <p class="live" id="count-text" aria-live="polite">すべて：{{EVENT_COUNT}}件を表示しています</p>
+    <p id="tl-empty" hidden>該当する活動はありません</p>
+    <div class="year" id="upcoming" hidden>
+     <h3>これから</h3>
+     <ol class="rec-list"></ol>
+    </div>
+    <div id="timeline">
 {{TIMELINE}}
-  </div>
-  <p>学会発表の一覧は <a href="{{PRESENTATIONS}}">researchmap</a> にあります。</p>
- </section>
+    </div>
+    <p>学会発表の一覧は <a href="{{PRESENTATIONS}}">researchmap</a> にあります。</p>
+   </section>
 
- <section aria-labelledby="h-works">
-  <h2 id="h-works">研究業績</h2>
-  <fieldset class="filters" id="works-filters">
-   <legend>表示する種類</legend>
-   <div class="choices">
-    <label class="choice"><input type="radio" name="works-kind" value="all" checked>すべて</label>
-    <label class="choice"><input type="radio" name="works-kind" value="paper"><span class="sw" style="background:var(--write)" aria-hidden="true"></span>論文</label>
-    <label class="choice"><input type="radio" name="works-kind" value="patent"><span class="sw" style="background:var(--career)" aria-hidden="true"></span>特許</label>
-    <label class="choice"><input type="radio" name="works-kind" value="award"><span class="sw" style="background:var(--talk)" aria-hidden="true"></span>受賞</label>
-    <label class="choice"><input type="radio" name="works-kind" value="book"><span class="sw" style="background:var(--teal)" aria-hidden="true"></span>書籍</label>
-   </div>
-  </fieldset>
-  <p class="live" id="works-count-text" aria-live="polite"></p>
-  <p id="works-empty" hidden>該当する業績はありません</p>
-  <ol class="works" id="works-list">
+   <section id="works" aria-labelledby="h-works">
+    <h2 class="sec-title" id="h-works">研究業績</h2>
+    <fieldset class="filters" id="works-filters">
+     <legend>表示する種類</legend>
+     <div class="choices">
+      <label class="choice"><input type="radio" name="works-kind" value="all" checked>すべて</label>
+      <label class="choice"><input type="radio" name="works-kind" value="paper"><span class="sw" style="background:var(--ink)" aria-hidden="true"></span>論文</label>
+      <label class="choice"><input type="radio" name="works-kind" value="patent"><span class="sw" style="background:var(--cobalt)" aria-hidden="true"></span>特許</label>
+      <label class="choice"><input type="radio" name="works-kind" value="award"><span class="sw" style="background:var(--yellow)" aria-hidden="true"></span>受賞</label>
+      <label class="choice"><input type="radio" name="works-kind" value="book"><span class="sw" style="background:var(--ink-sub)" aria-hidden="true"></span>書籍</label>
+     </div>
+    </fieldset>
+    <p class="live" id="works-count-text" aria-live="polite"></p>
+    <p id="works-empty" hidden>該当する業績はありません</p>
+    <ol class="rec-list" id="works-list">
 {{WORKS}}
-  </ol>
- </section>
+    </ol>
+   </section>
+  </div>
+ </div>
 </main>
+
+<div class="settings-panel" id="settings-panel" role="region" aria-labelledby="settings-title" tabindex="-1" hidden>
+ <div class="settings-head">
+  <h2 class="settings-title" id="settings-title">表示設定</h2>
+  <div class="settings-actions">
+   <button class="reset-btn" id="btn-reset" type="button">元に戻す</button>
+   <button class="close-btn" id="btn-close" type="button">閉じる</button>
+  </div>
+ </div>
+ <div class="settings-grid">
+  <button class="opt-btn" id="btn-large" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">文字を大きく</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
+  <button class="opt-btn" id="btn-wide" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">行間を広く</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
+  <button class="opt-btn" id="btn-contrast" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">高コントラスト</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
+  <button class="opt-btn" id="btn-motion" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">動きを止める</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
+ </div>
+</div>
+<p class="settings-status" id="settings-status" role="status" aria-live="polite"></p>
+<script>
+{{DISPLAY_JS}}
+</script>
 <script>
 (function(){
  function todayTokyo(){
@@ -135,10 +136,8 @@ h2{font-size:1.5rem}
    if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>today){
     var ol=li.parentNode;
     li.classList.add('plan');
-    var badge=document.createElement('span');
-    badge.className='badge plan';
-    badge.textContent='予定';
-    li.querySelector('.meta').insertBefore(badge, li.querySelector('.meta').firstChild);
+    var meta=li.querySelector('.rec-meta');
+    if(meta) meta.insertBefore(document.createTextNode('予定 ｜ '), meta.firstChild);
     upList.appendChild(li);
     if(!ol.children.length) ol.parentNode.remove();
    }

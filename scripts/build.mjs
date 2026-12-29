@@ -18,6 +18,22 @@ function esc(value) {
     .replaceAll('"', "&quot;");
 }
 
+function phraseHtml(text) {
+  const raw = String(text ?? "");
+  if (!raw) return "";
+  const parts = [];
+  let buf = "";
+  for (const ch of raw) {
+    buf += ch;
+    if ("、。！？／・）)」』 　".includes(ch)) {
+      parts.push(buf);
+      buf = "";
+    }
+  }
+  if (buf) parts.push(buf);
+  return parts.map((part) => `<span class="ph">${esc(part)}</span>`).join("");
+}
+
 function visibleDate(date, label) {
   if (label) return label;
   const m = String(date || "").match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/);
@@ -60,28 +76,52 @@ function isUpcoming(item, today) {
 }
 
 function eventCard(item, heading = "h3") {
-  const media = item.media ? `<span>${esc(item.media)}</span>` : "";
-  const title = item.url ? `<a href="${esc(item.url)}">${esc(item.title)}</a>` : esc(item.title);
-  const detail = item.detail ? `<span class="w">${esc(item.detail)}</span>` : "";
-  const plan = item.plan ? `<span class="badge plan">予定</span>` : "";
-  return `<li data-type="${esc(item.type)}" data-date="${esc(item.date)}"><div class="ev"><div class="meta">${plan}<span class="badge ${esc(item.type)}">${esc(item.label)}</span><time datetime="${esc(item.date)}">${esc(visibleDate(item.date, item.dateLabel))}</time>${media}</div><${heading}>${title}</${heading}>${detail}</div></li>`;
+  const media = item.media ? `（${esc(item.media)}）` : "";
+  const title = item.url ? `<a href="${esc(item.url)}">${phraseHtml(item.title)}</a>` : phraseHtml(item.title);
+  const detail = item.detail ? `<p class="rec-sub">${phraseHtml(item.detail)}</p>` : "";
+  const plan = item.plan ? "予定 ｜ " : "";
+  return `<li data-type="${esc(item.type)}" data-date="${esc(item.date)}"><p class="rec-meta">${plan}<time datetime="${esc(item.date)}">${esc(visibleDate(item.date, item.dateLabel))}</time> ｜ ${esc(item.label)}${media}</p><${heading} class="rec-title">${title}</${heading}>${detail}</li>`;
 }
 
-function workCard(item) {
+function workMeta(item) {
   const label = { paper: "論文", patent: "特許", award: "受賞", book: "書籍" }[item.type] || item.type;
-  let meta = `<span class="badge">${esc(label)}</span>`;
-  if (item.type === "patent") meta += `<span class="when">${esc(item.number)}</span>`;
-  else if (item.year) meta += `<time datetime="${esc(item.year)}">${esc(item.year)}年</time>`;
-  if (item.reviewed) meta += `<span class="rev">査読あり</span>`;
-  const english = item.lang === "en" || (/[A-Za-z]/.test(item.title) && !/[\u3040-\u30ff\u4e00-\u9faf]/.test(item.title));
-  const lang = english ? ' lang="en"' : "";
+  const bits = [];
+  if (item.year) bits.push(esc(item.year));
+  bits.push(esc(label));
+  if (item.type === "book" && typeof item.note === "string" && item.note.includes("分担執筆")) bits.push("分担執筆");
+  if (item.type === "patent" && item.number) bits.push(esc(item.number));
+  if (item.reviewed) bits.push("査読あり");
+  return bits.join(" ｜ ");
+}
+
+function workSub(item) {
   const bits = [];
   if (item.work) bits.push("「" + item.work + "」");
   if (item.venue) bits.push(item.venue);
   if (item.people) bits.push(item.people);
   if (item.note) bits.push(item.note);
   const sub = bits.join("。") + (bits.length ? "。" : "");
-  return `<li data-type="${esc(item.type)}"><div class="ev"><div class="meta">${meta}</div><h3${lang}>${esc(item.title)}</h3><span class="w">${esc(sub)}</span></div></li>`;
+  return sub ? `<p class="rec-sub">${phraseHtml(sub)}</p>` : "";
+}
+
+function workCard(item) {
+  const english = item.lang === "en" || (/[A-Za-z]/.test(item.title) && !/[\u3040-\u30ff\u4e00-\u9faf]/.test(item.title));
+  const lang = english ? ' lang="en"' : "";
+  const title = english ? esc(item.title) : phraseHtml(item.title);
+  return `<li data-type="${esc(item.type)}"><p class="rec-meta">${workMeta(item)}</p><h3 class="rec-title"${lang}>${title}</h3>${workSub(item)}</li>`;
+}
+
+function bookCard(item) {
+  const english = item.lang === "en" || (/[A-Za-z]/.test(item.title) && !/[\u3040-\u30ff\u4e00-\u9faf]/.test(item.title));
+  const lang = english ? ' lang="en"' : "";
+  const title = english ? esc(item.title) : phraseHtml(item.title);
+  return `<div class="book-card"><p class="rec-meta">${workMeta(item)}</p><p class="rec-title"${lang}>${title}</p>${workSub(item)}</div>`;
+}
+
+function careerCard(item) {
+  const date = item.dateLabel || visibleDate(item.date);
+  const detail = item.detail ? `<p>${phraseHtml(item.detail)}</p>` : "";
+  return `<li><span class="career-date">${esc(date)}</span><h3>${phraseHtml(item.title)}</h3>${detail}</li>`;
 }
 
 function workSortKey(item) {
@@ -104,7 +144,7 @@ function timelineHtml(events) {
   return years
     .map((year) => {
       const items = byYear.get(year).map((item) => "   " + eventCard(item, "h4")).join("\n");
-      return `  <div class="year">\n   <h3>${esc(year)}</h3>\n   <ol class="plain">\n${items}\n   </ol>\n  </div>`;
+      return `  <div class="year">\n   <h3>${esc(year)}</h3>\n   <ol class="rec-list">\n${items}\n   </ol>\n  </div>`;
     })
     .join("\n");
 }
@@ -121,17 +161,58 @@ function photoHtml(site) {
   }
   const file = path.join(root, "public", src);
   if (!fs.existsSync(file)) throw new Error("顔写真のファイルがありません: public/" + src);
-  return `<img class="photo" src="${esc(src)}" alt="${esc(alt)}" width="88" height="88">`;
+  return `<img class="photo" src="${esc(src)}" alt="${esc(alt)}" width="56" height="56">`;
 }
 
-function optionalSection(id, heading, items, render) {
+function optionalSection(id, heading, items, render, band = "band-white") {
   if (!Array.isArray(items) || items.length === 0) return "";
-  return `<section id="${id}" aria-labelledby="h-${id}">
-   <h2 id="h-${id}">${heading}</h2>
-   <ol class="plain">
+  return `<section class="${band}" id="${id}" aria-labelledby="h-${id}">
+  <div class="band-inner">
+   <h2 class="sec-title" id="h-${id}">${heading}</h2>
+   <ol class="rec-list">
 ${items.map(render).join("\n")}
    </ol>
+  </div>
   </section>`;
+}
+
+function eyebrowHtml(text) {
+  return String(text)
+    .split(/\s*×\s*/)
+    .map((part) => `<span class="ph">${esc(part)}</span>`)
+    .join(" × ");
+}
+
+function keepHtml(text, parts) {
+  if (parts.join("") !== text) return phraseHtml(text);
+  return parts.map((part) => `<span class="ph">${esc(part)}</span>`).join("");
+}
+
+function visionHtml(site) {
+  const lead = keepHtml(site.visionLead, ["誰もが", "アクセシビリティを", "身近に感じ、"]);
+  const rest = keepHtml(site.visionRest, ["実践したくなる", "社会を目指す"]);
+  return `<span class="line">${lead}</span><span class="line"><span class="keep">${rest}</span></span>`;
+}
+
+function definitionHtml(definition) {
+  const quote = String(definition);
+  const cut = quote.indexOf("に");
+  const quoted = cut >= 0
+    ? `<span class="ph">「${esc(quote.slice(0, cut + 1))}</span><br class="q-br"><span class="ph">${esc(quote.slice(cut + 1))}」</span>`
+    : `<span class="ph">「${esc(quote)}」</span>`;
+  return `<span class="def-frame"><span class="ph">アクセシビリティとは、</span></span><span class="quote">${quoted}</span><span class="def-frame"><span class="ph">だと考えます。</span></span>`;
+}
+
+function roleHtml(lines) {
+  return lines.map((line) => `<span class="grp">${phraseHtml(line)}</span>`).join("<br>");
+}
+
+function resolveHeroLinks(site) {
+  const byLabel = new Map((site.links || []).map((link) => [link.label, link]));
+  return (site.heroLinks || []).map((entry) => {
+    const label = typeof entry === "string" ? entry : entry && entry.label;
+    return byLabel.get(label);
+  }).filter(Boolean);
 }
 
 function llmsText(site, works) {
@@ -192,6 +273,8 @@ const events = readJson("events.json");
 const works = readJson("works.json");
 const template = fs.readFileSync(path.join(root, "src/index.template.html"), "utf8");
 const archiveTemplate = fs.readFileSync(path.join(root, "src/archive.template.html"), "utf8");
+const sharedCss = fs.readFileSync(path.join(root, "src/shared.css"), "utf8");
+const displayJs = fs.readFileSync(path.join(root, "src/display-settings.js"), "utf8");
 
 const today = tokyoToday();
 const activities = sortByDateDesc(events.filter((item) => item.type !== "career"));
@@ -202,47 +285,53 @@ const featured = works.filter((item) => item.featured === true);
 const featuredWorks = (
   featured.length
     ? featured
-    : works.slice().sort((a, b) => workSortKey(b).localeCompare(workSortKey(a)))
+    : works.filter((item) => item.type !== "book").slice().sort((a, b) => workSortKey(b).localeCompare(workSortKey(a)))
 ).slice(0, 4);
 const authoredBooks = works.filter((item) => item.type === "book");
+const counts = { paper: 0, patent: 0, award: 0, book: 0 };
+for (const work of works) counts[work.type] = (counts[work.type] || 0) + 1;
 const upcomingBlock = upcomingItems.length
-  ? `<h3>今後の予定</h3>\n   <ol class="plain" id="upcoming-list">\n${upcomingItems.map((item) => "    " + eventCard(item)).join("\n")}\n   </ol>`
+  ? `<h3 class="sec-title">今後の予定</h3>\n   <ol class="rec-list" id="upcoming-list">\n${upcomingItems.map((item) => "    " + eventCard(item)).join("\n")}\n   </ol>`
   : `<div id="upcoming-empty" hidden></div>`;
 
+resolveHeroLinks(site);
+
 const html = fill(template, {
+  SHARED_CSS: sharedCss,
+  DISPLAY_JS: displayJs,
   TITLE: esc(site.title),
   DESCRIPTION: esc(site.description),
   SITE_URL: esc(site.siteUrl),
   NAME: esc(site.name),
   PHOTO: photoHtml(site),
-  ROLE: site.roleLines.map(esc).join("<br>"),
-  VISION: esc(site.visionLead + site.visionRest),
-  DEFINITION: esc(site.definition),
-  HERO_LINKS: site.heroLinks.map((link) => `<li><a href="${esc(link.url)}">${esc(link.label)}</a></li>`).join(""),
-  LAYERS: site.layers
-    .map((layer, index) => `    <li><h3>${esc(layer.title)}</h3><p>${esc(layer.body)}</p></li>`)
-    .join("\n"),
+  ROLE: roleHtml(site.roleLines),
+  EYEBROW: eyebrowHtml(site.eyebrow),
+  VISION: visionHtml(site),
+  DEFINITION: definitionHtml(site.definition),
   INTERESTS: (site.themes || []).map((theme) => `    <li><span aria-hidden="true">#</span>${esc(theme)}</li>`).join("\n"),
-  NAV_PRODUCTS: site.products && site.products.length ? `<li><a href="#products">プロダクト</a></li>` : "",
-  PRODUCTS: optionalSection("products", "関わったプロダクト", site.products, (item) => `    <li><div class="ev"><h3>${esc(item.name)}</h3><p class="w">${esc(item.role)}</p><p>${esc(item.description)}</p></div></li>`),
-  CAREER: esc(site.career),
+  PRODUCTS: optionalSection("products", "関わったプロダクト", site.products, (item) => `    <li><p class="rec-title">${phraseHtml(item.name)}</p><p class="rec-sub">${phraseHtml(item.role)}</p><p>${phraseHtml(item.description)}</p></li>`),
+  CAREER: phraseHtml(site.career),
   UPCOMING: upcomingBlock,
   RECENT: pastActivities.slice(0, 5).map((item) => "    " + eventCard(item)).join("\n"),
   FEATURED_WORKS: featuredWorks.map((item) => "    " + workCard(item)).join("\n"),
-  AUTHORED_BOOKS: authoredBooks.map((item) => "    " + workCard(item)).join("\n"),
-  RECOMMENDED_BOOKS: site.recommendedBooks && site.recommendedBooks.length
-    ? `<h3>紹介したい本</h3><ol class="plain">${site.recommendedBooks.map((item) => `<li><div class="ev"><h3>${esc(item.title)}</h3><p class="w">${esc(item.note || "")}</p></div></li>`).join("")}</ol>`
+  AUTHORED_BOOKS: authoredBooks.map((item) => "    " + bookCard(item)).join("\n"),
+  BOOKS_EXTRA: site.recommendedBooks && site.recommendedBooks.length
+    ? `<section class="band-white" id="books" aria-labelledby="h-books"><div class="band-inner"><h2 class="sec-title" id="h-books">紹介したい本</h2><ol class="rec-list">${site.recommendedBooks.map((item) => `<li><p class="rec-title">${phraseHtml(item.title)}</p><p class="rec-sub">${phraseHtml(item.note || "")}</p></li>`).join("")}</ol></div></section>`
     : "",
-  CAREER_ITEMS: careerItems.map((item) => "    " + eventCard(item)).join("\n"),
-  EDUCATION: site.education.map((line) => `     <li>${esc(line)}</li>`).join("\n"),
-  SOCIETIES: esc(site.societies),
-  APPS: optionalSection("apps", "試してみる", site.apps, (item) => `    <li><div class="ev"><h3><a href="${esc(item.url)}">${esc(item.name)}</a></h3><p class="w">${esc(item.description || "")}</p></div></li>`),
+  WORKS_COUNT: `論文${counts.paper}・特許${counts.patent}・受賞${counts.award}・書籍${counts.book}`,
+  RESEARCHMAP: esc(site.researchmapUrl),
+  CAREER_ITEMS: careerItems.map((item) => "    " + careerCard(item)).join("\n"),
+  EDUCATION: site.education.map((line) => `     <li>${phraseHtml(line)}</li>`).join("\n"),
+  SOCIETIES: phraseHtml(site.societies),
+  APPS: optionalSection("apps", "試してみる", site.apps, (item) => `    <li><p class="rec-title"><a href="${esc(item.url)}">${phraseHtml(item.name)}</a></p><p class="rec-sub">${phraseHtml(item.description || "")}</p></li>`),
   LINKS: site.links.map((link) => `    <li><a href="${esc(link.url)}">${esc(link.label)}</a></li>`).join("\n"),
   PRACTICE: site.practice.map((line) => `    <li>${esc(line)}</li>`).join("\n"),
   PRACTICE_OUTSIDE: esc(site.practiceOutside),
 });
 
 const archive = fill(archiveTemplate, {
+  SHARED_CSS: sharedCss,
+  DISPLAY_JS: displayJs,
   NAME: esc(site.name),
   SITE_URL: esc(site.siteUrl),
   WORKS_GUIDE: esc(site.worksGuide),
