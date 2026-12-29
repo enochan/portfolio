@@ -327,6 +327,9 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
     src = photo_src(site)
     if src:
         allowed.add(src)
+        webp = re.sub(r"\.(jpg|jpeg|png)$", ".webp", src, flags=re.IGNORECASE)
+        if webp != src and (DIST / webp).is_file():
+            allowed.add(webp)
     extra = sorted(names - allowed)
     missing = sorted(allowed - names)
     extra_dirs = sorted(dirs - PUBLIC_DIRS)
@@ -424,6 +427,12 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
     if src:
         if f'src="{src}"' not in html or 'class="photo"' not in html:
             errors.append("dist/index.html: 設定した顔写真が出ていません。")
+        webp = re.sub(r"\.(jpg|jpeg|png)$", ".webp", src, flags=re.IGNORECASE)
+        if webp != src and (DIST / webp).is_file():
+            if f'<picture><source srcset="{webp}" type="image/webp">' not in html:
+                errors.append("dist/index.html: 顔写真は webp を優先した picture にしてください。")
+            if 'width="56"' not in html or 'height="56"' not in html:
+                errors.append("dist/index.html: 顔写真に width と height がありません。")
         alt = site.get("photo", {}).get("alt", "") if isinstance(site, dict) else ""
         if is_non_empty_str(alt) and f'alt="{alt}"' not in html:
             errors.append("dist/index.html: 顔写真の代替テキストがありません。")

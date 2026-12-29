@@ -244,7 +244,12 @@ function photoHtml(site) {
   }
   const file = path.join(root, "public", src);
   if (!fs.existsSync(file)) throw new Error("顔写真のファイルがありません: public/" + src);
-  return `<img class="photo" src="${esc(src)}" alt="${esc(alt)}" width="56" height="56">`;
+  const img = `<img class="photo" src="${esc(src)}" alt="${esc(alt)}" width="56" height="56">`;
+  const webp = src.replace(/\.(jpg|jpeg|png)$/i, ".webp");
+  if (webp !== src && fs.existsSync(path.join(root, "public", webp))) {
+    return `<picture><source srcset="${esc(webp)}" type="image/webp">${img}</picture>`;
+  }
+  return img;
 }
 
 function optionalSection(id, heading, items, render, band = "band-white") {
@@ -475,6 +480,12 @@ for (const name of fs.readdirSync(logoDir)) {
   fs.copyFileSync(path.join(logoDir, name), path.join(dist, "logos", name));
 }
 const photoSrc = site.photo && typeof site.photo.src === "string" ? site.photo.src.trim() : "";
-if (photoSrc) fs.copyFileSync(path.join(root, "public", photoSrc), path.join(dist, photoSrc));
+if (photoSrc) {
+  fs.copyFileSync(path.join(root, "public", photoSrc), path.join(dist, photoSrc));
+  const webp = photoSrc.replace(/\.(jpg|jpeg|png)$/i, ".webp");
+  if (webp !== photoSrc && fs.existsSync(path.join(root, "public", webp))) {
+    fs.copyFileSync(path.join(root, "public", webp), path.join(dist, webp));
+  }
+}
 
 console.log("built dist/");

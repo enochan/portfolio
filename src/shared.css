@@ -110,10 +110,16 @@ html:not(.js) .settings-btn { display: none; }
 html.mode-wide .poster-headline { line-height: 1.65; }
 .id-strip { display: flex; gap: 14px; align-items: center; padding-top: 18px; border-top: 1px solid var(--cobalt-line); }
 .id-strip > div:last-child { min-width: 0; }
+.id-strip picture {
+  display: block; flex: 0 0 56px;
+  width: 56px; height: 56px;
+}
 .photo-box, .photo {
+  display: block;
   width: 56px; height: 56px; flex: 0 0 56px;
   border: 1.5px solid var(--cobalt-sub); border-radius: 6px;
-  object-fit: cover;
+  object-fit: cover; object-position: center;
+  transition: none;
 }
 .id-name { font-size: 1.25rem; font-weight: 800; margin: 0 0 2px; line-height: 1.4; }
 .id-role { font-size: 1rem; color: var(--cobalt-sub); margin: 0; line-height: 1.55; overflow-wrap: break-word; }
@@ -352,6 +358,7 @@ html.mode-contrast .opt-btn { border-width: 2px; border-color: #000; }
   .def { font-size: 1.25rem; }
   html.mode-large .def { font-size: min(1.265rem, calc((100vw - 34px) / 12.2)); }
   html.mode-large .id-strip { display: grid; grid-template-columns: 40px 1fr; gap: 6px 10px; align-items: center; }
+  html.mode-large .id-strip picture { flex-basis: 40px; width: 40px; height: 40px; }
   html.mode-large .photo, html.mode-large .photo-box { width: 40px; height: 40px; }
   html.mode-large .id-strip > div:last-child { display: contents; }
   html.mode-large .id-name { grid-column: 1 / -1; }
@@ -385,6 +392,7 @@ html.mode-large .def { font-size: min(1.5rem, calc((100vw - 42px) / 12.2)); }
   html:not(.mode-large) .q-br,
   .q-br { display: none; }
   .id-strip { border-top: 0; padding-top: 0; align-items: flex-start; }
+  .id-strip picture { flex-basis: 72px; width: 72px; height: 72px; }
   .photo, .photo-box { width: 72px; height: 72px; flex-basis: 72px; }
   .id-name { font-size: 1.75rem; }
   .plus { grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
@@ -395,7 +403,7 @@ html.mode-large .def { font-size: min(1.5rem, calc((100vw - 42px) / 12.2)); }
 
 html.interactive,
 html.interactive body,
-html.interactive :is(header, section, footer, nav, .id-strip, h1, h2, h3, p, ul, ol, li, a, .photo, .book-card) {
+html.interactive :is(header, section, footer, nav, .id-strip, h1, h2, h3, p, ul, ol, li, a, .book-card) {
   transition-property: font-size, line-height, background-color, color, border-color, padding, gap;
   transition-duration: .3s;
   transition-timing-function: cubic-bezier(.2,.7,.2,1);
