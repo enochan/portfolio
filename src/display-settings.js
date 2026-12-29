@@ -222,12 +222,41 @@
       statusEl.textContent = "「" + o.label + "」を" + (current()[o.key] ? "オン" : "オフ") + "にしました";
     });
   }
+  const resetStatus = document.getElementById("reset-status");
+  let resetTimer = null;
+  let resetFadeTimer = null;
+  function showResetFeedback() {
+    if (!resetStatus) return;
+    clearTimeout(resetTimer);
+    clearTimeout(resetFadeTimer);
+    resetStatus.classList.remove("is-fading");
+    resetStatus.textContent = "";
+    resetStatus.textContent = "標準に戻しました";
+    resetBtn.classList.add("is-pressed");
+    resetBtn.focus({ preventScroll: true });
+    const hold = 3000;
+    if (still()) {
+      resetBtn.classList.remove("is-pressed");
+      resetTimer = setTimeout(() => {
+        resetStatus.textContent = "";
+      }, hold);
+      return;
+    }
+    setTimeout(() => resetBtn.classList.remove("is-pressed"), 200);
+    resetTimer = setTimeout(() => {
+      resetStatus.classList.add("is-fading");
+      resetFadeTimer = setTimeout(() => {
+        resetStatus.classList.remove("is-fading");
+        resetStatus.textContent = "";
+      }, 200);
+    }, hold);
+  }
   resetBtn.addEventListener("click", () => {
     root.classList.add("interactive");
     overrides = {};
     apply();
     save();
-    statusEl.textContent = "表示設定を元に戻しました";
+    showResetFeedback();
   });
   mqMotion.addEventListener("change", apply);
   mqContrast.addEventListener("change", apply);
