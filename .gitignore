@@ -2,3 +2,5 @@ node_modules/
 dist/
 .wrangler/
 .dev.vars
+fonts/src/
+fonts/subset-chars.txt

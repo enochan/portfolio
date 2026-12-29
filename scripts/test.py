@@ -15,6 +15,10 @@ SITE_URL = "https://denomoto.ai/"
 
 
 def visible(html: str) -> str:
+    import re
+    html = re.sub(r"<rt\b[^>]*>.*?</rt>", "", html, flags=re.I | re.S)
+    html = re.sub(r"<rp\b[^>]*>.*?</rp>", "", html, flags=re.I | re.S)
+    html = re.sub(r"</?(?:ruby|rb)\b[^>]*>", "", html, flags=re.I)
     return html.replace("\u200b", "").replace("\u2060", "").replace("\u00a0", " ")
 
 

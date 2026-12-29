@@ -35,6 +35,12 @@
     root.classList.toggle("mode-wide", leading === "wide" || leading === "wider");
     root.classList.toggle("mode-wider", leading === "wider");
     root.classList.toggle("mode-contrast", get("contrast", matchMedia("(prefers-contrast: more)").matches));
+    const bg = saved.bg === "white" || saved.bg === "cream" || saved.bg === "dark" ? saved.bg : "white";
+    root.classList.toggle("bg-cream", bg === "cream");
+    root.classList.toggle("bg-dark", bg === "dark");
+    root.classList.toggle("font-gothic", saved.font === "gothic");
+    root.classList.toggle("font-mincho", saved.font === "mincho");
+    root.classList.toggle("mode-ruby", saved.ruby === true);
     root.classList.toggle("reduce-motion", matchMedia("(prefers-reduced-motion: reduce)").matches);
   } catch (e) {}
 })();
@@ -206,6 +212,7 @@
    <button class="close-btn" id="btn-close" type="button">閉じる</button>
   </div>
  </div>
+ <p class="reset-status" id="reset-status" role="status" aria-live="polite"></p>
  <div class="settings-grid">
   <fieldset class="opt-set">
    <legend>文字の大きさ</legend>
@@ -223,7 +230,24 @@
     <label class="opt-level"><input type="radio" name="leading" value="wider"><span>もっと広い</span></label>
    </div>
   </fieldset>
+  <fieldset class="opt-set">
+   <legend>背景色</legend>
+   <div class="opt-levels">
+    <label class="opt-level"><input type="radio" name="bg" value="white" checked><span>白（標準）</span></label>
+    <label class="opt-level"><input type="radio" name="bg" value="cream"><span>クリーム</span></label>
+    <label class="opt-level"><input type="radio" name="bg" value="dark"><span>黒（ダーク）</span></label>
+   </div>
+  </fieldset>
+  <fieldset class="opt-set">
+   <legend>フォント</legend>
+   <div class="opt-levels">
+    <label class="opt-level opt-level-stack"><input type="radio" name="font" value="standard" checked><span class="opt-level-text"><span>標準</span><span class="opt-note">端末のフォント：ヒラギノ角ゴ、游ゴシックなど</span></span></label>
+    <label class="opt-level"><input type="radio" name="font" value="gothic"><span>BIZ UDPゴシック</span></label>
+    <label class="opt-level"><input type="radio" name="font" value="mincho"><span>BIZ UDP明朝</span></label>
+   </div>
+  </fieldset>
   <button class="opt-btn" id="btn-contrast" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">高コントラスト</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
+  <button class="opt-btn" id="btn-ruby" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">ルビ</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
  </div>
 </div>
 <p class="settings-status" id="settings-status" role="status" aria-live="polite"></p>

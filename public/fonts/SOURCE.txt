@@ -1,0 +1,26 @@
+BIZ UDPGothic and BIZ UDPMincho
+License: SIL Open Font License 1.1
+See OFL-BIZ-UDGothic.txt and OFL-BIZ-UDMincho.txt
+
+Sources (official OFL releases):
+- BIZ UDPGothic v1.051
+  https://github.com/googlefonts/morisawa-biz-ud-gothic/releases/tag/v1.051
+  Files: BIZUDPGothic-Regular.ttf, BIZUDPGothic-Bold.ttf
+  SHA-256:
+    Regular 5050778170c19fde190eb7ac7b3c5285bbf917d2cb0bdf184d89b6e4b6207d96
+    Bold    4372c4325944342bdd5efa489ff6204b273953c384ad3d8b4625fb58aaec5a1e
+- BIZ UDPMincho v1.06
+  https://github.com/googlefonts/morisawa-biz-ud-mincho/releases/tag/v1.06
+  Files: BIZUDPMincho-Regular.ttf, BIZUDPMincho-Bold.ttf
+  SHA-256:
+    Regular 074c3aa6802db79a5d7e5b40156414162acd78b758c55ccce6167524e290584a
+    Bold    ac2d2cc85e58342522b2f498f516788633e543f3e598ffa05f1dfced7dd3fcc7
+
+The WOFF2 files in this folder are subsets of those official TTF files.
+Published names include the official version so a one-year immutable cache cannot keep an old file after an update:
+- biz-udpgothic-regular.v1.051.woff2
+- biz-udpgothic-bold.v1.051.woff2
+- biz-udpmincho-regular.v1.06.woff2
+- biz-udpmincho-bold.v1.06.woff2
+They load only when the visitor chooses BIZ UDPゴシック or BIZ UDP明朝.
+The default system font path does not download these files.
