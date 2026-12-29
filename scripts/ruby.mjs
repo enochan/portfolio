@@ -22,6 +22,8 @@ const SKIP_TAGS = new Set([
 
 const KANJI_RE = /[\u3400-\u9fff\u3005\u3006\u30f6]/u;
 const LATIN_OR_URL_RE = /https?:\/\/[^\s]+|[A-Za-z][A-Za-z0-9+./:_-]*/g;
+const NO_RUBY_SURFACES = new Set(["年", "月", "日", "年度"]);
+const KEEP_RUBY_IN_NAMES = ["榎本大貴", "榎本", "大貴"];
 
 function kataToHira(text) {
   return String(text).replace(/[\u30a1-\u30f6]/g, (ch) =>
@@ -39,8 +41,32 @@ function loadDict(file) {
 function wrapRuby(surface, reading) {
   const hira = kataToHira(reading).replace(/\s+/g, "");
   if (!surface || !hira || !KANJI_RE.test(surface)) return surface;
+  if (NO_RUBY_SURFACES.has(surface)) return surface;
   if (kataToHira(surface) === hira) return surface;
   return `<ruby><rb>${surface}</rb><rt aria-hidden="true">${hira}</rt></ruby>`;
+}
+
+function rubyOwnerNameOnly(text) {
+  let html = "";
+  let rest = text;
+  while (rest) {
+    let matched = "";
+    for (const name of KEEP_RUBY_IN_NAMES) {
+      if (rest.startsWith(name)) {
+        matched = name;
+        break;
+      }
+    }
+    if (matched) {
+      const reading = matched === "榎本大貴" ? "えのもとだいき" : matched === "榎本" ? "えのもと" : "だいき";
+      html += wrapRuby(matched, reading);
+      rest = rest.slice(matched.length);
+      continue;
+    }
+    html += rest[0];
+    rest = rest.slice(1);
+  }
+  return html;
 }
 
 function applyDict(text, dict) {
@@ -86,11 +112,23 @@ function tokenizePlain(text, tokenizer, dict = []) {
   if (!KANJI_RE.test(text)) return text;
   const tokens = tokenizer.tokenize(text);
   let html = "";
-  for (const token of tokens) {
-    const surface = token.surface_form || "";
-    const override = dict.find(([key]) => key === surface);
-    const reading = override ? override[1] : (token.reading && token.reading !== "*" ? token.reading : "");
+  let i = 0;
+  while (i < tokens.length) {
+    const rest = tokens.slice(i).map((token) => token.surface_form || "").join("");
+    const override = dict.find(([key]) => [...key].length <= 8 && rest.startsWith(key));
+    if (override) {
+      html += wrapRuby(override[0], override[1]);
+      let consumed = 0;
+      while (i < tokens.length && consumed < override[0].length) {
+        consumed += (tokens[i].surface_form || "").length;
+        i += 1;
+      }
+      continue;
+    }
+    const surface = tokens[i].surface_form || "";
+    const reading = tokens[i].reading && tokens[i].reading !== "*" ? tokens[i].reading : "";
     html += wrapRuby(surface, reading);
+    i += 1;
   }
   return html;
 }
@@ -110,11 +148,17 @@ function rubyPlain(text, tokenizer, dict) {
 
 function rubyJapanese(text, tokenizer, dict) {
   let html = "";
-  for (const part of applyDict(text, dict)) {
+  const shielded = [];
+  const masked = text.replace(/方向け/g, () => {
+    const key = `\uE000${shielded.length}\uE001`;
+    shielded.push(`<ruby><rb>方</rb><rt aria-hidden="true">かた</rt></ruby><ruby><rb>向け</rb><rt aria-hidden="true">むけ</rt></ruby>`);
+    return key;
+  });
+  for (const part of applyDict(masked, dict)) {
     if (part.type === "dict" && [...part.surface].length <= 8) html += wrapRuby(part.surface, part.reading);
     else html += tokenizePlain(part.surface, tokenizer, dict);
   }
-  return html;
+  return html.replace(/\uE000(\d+)\uE001/g, (_, idx) => shielded[Number(idx)]);
 }
 
 function parseTag(chunk) {
@@ -132,6 +176,7 @@ function shouldSkipOpen(info) {
   if (SKIP_TAGS.has(info.name)) return true;
   if (info.name === "input" || info.name === "textarea" || info.name === "select") return true;
   if (/\slang\s*=\s*["']en["']/i.test(info.chunk || "")) return true;
+  if (/\sclass\s*=\s*["'][^"']*\bno-ruby\b/i.test(info.chunk || "")) return true;
   return false;
 }
 
@@ -158,7 +203,10 @@ export function rubyDocument(html, engine) {
       if (info && shouldSkipOpen(info) && !info.selfClosing) skip.push(info.name);
       return chunk;
     }
-    if (skip.length) return chunk;
+    if (skip.length) {
+      if (skip[skip.length - 1] === "span" || skip.includes("span")) return rubyOwnerNameOnly(chunk);
+      return chunk;
+    }
     return rubyPlain(chunk, tokenizer, dict);
   });
 }

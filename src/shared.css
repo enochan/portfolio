@@ -1,27 +1,27 @@
 @font-face {
   font-family: "BIZ UDPGothic";
-  src: url("/fonts/biz-udpgothic-regular.woff2") format("woff2");
+  src: url("/fonts/biz-udpgothic-regular.v1.051.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "BIZ UDPGothic";
-  src: url("/fonts/biz-udpgothic-bold.woff2") format("woff2");
+  src: url("/fonts/biz-udpgothic-bold.v1.051.woff2") format("woff2");
   font-weight: 700 800;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "BIZ UDPMincho";
-  src: url("/fonts/biz-udpmincho-regular.woff2") format("woff2");
+  src: url("/fonts/biz-udpmincho-regular.v1.06.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "BIZ UDPMincho";
-  src: url("/fonts/biz-udpmincho-bold.woff2") format("woff2");
+  src: url("/fonts/biz-udpmincho-bold.v1.06.woff2") format("woff2");
   font-weight: 700 800;
   font-style: normal;
   font-display: swap;
@@ -605,8 +605,9 @@ html.mode-contrast .opt-btn { border-width: 2px; border-color: #000; }
 .choices { display: flex; flex-wrap: wrap; gap: .5rem; }
 .choice {
   position: relative; display: inline-flex; align-items: center; gap: .45rem;
-  min-height: 44px; min-width: 44px; padding-inline: 1rem;
+  min-height: 44px; min-width: 44px; max-width: 100%; padding-inline: 1rem;
   border: 2px solid var(--ink); background: var(--white); font-size: 1rem; font-weight: 700;
+  white-space: normal; overflow-wrap: anywhere;
 }
 .choice input { position: absolute; width: 24px; height: 24px; margin: 0; opacity: 0; }
 .choice:has(:checked) { background: var(--ink); color: var(--white); border-color: var(--ink); }

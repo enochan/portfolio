@@ -12,10 +12,10 @@ SRC = ROOT / "fonts" / "src"
 OUT = ROOT / "public" / "fonts"
 
 FONTS = [
-    ("BIZUDPGothic-Regular.ttf", "biz-udpgothic-regular.woff2"),
-    ("BIZUDPGothic-Bold.ttf", "biz-udpgothic-bold.woff2"),
-    ("BIZUDPMincho-Regular.ttf", "biz-udpmincho-regular.woff2"),
-    ("BIZUDPMincho-Bold.ttf", "biz-udpmincho-bold.woff2"),
+    ("BIZUDPGothic-Regular.ttf", "biz-udpgothic-regular.v1.051.woff2"),
+    ("BIZUDPGothic-Bold.ttf", "biz-udpgothic-bold.v1.051.woff2"),
+    ("BIZUDPMincho-Regular.ttf", "biz-udpmincho-regular.v1.06.woff2"),
+    ("BIZUDPMincho-Bold.ttf", "biz-udpmincho-bold.v1.06.woff2"),
 ]
 
 

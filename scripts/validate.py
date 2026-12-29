@@ -43,10 +43,10 @@ PUBLIC_FILES = {
 }
 PUBLIC_DIRS = {"archive", "logos", "privacy", "fonts"}
 FONT_FILES = {
-    "biz-udpgothic-regular.woff2",
-    "biz-udpgothic-bold.woff2",
-    "biz-udpmincho-regular.woff2",
-    "biz-udpmincho-bold.woff2",
+    "biz-udpgothic-regular.v1.051.woff2",
+    "biz-udpgothic-bold.v1.051.woff2",
+    "biz-udpmincho-regular.v1.06.woff2",
+    "biz-udpmincho-bold.v1.06.woff2",
     "OFL-BIZ-UDGothic.txt",
     "OFL-BIZ-UDMincho.txt",
     "SOURCE.txt",
