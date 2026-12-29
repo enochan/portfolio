@@ -345,7 +345,14 @@ function definitionHtml(definition) {
 }
 
 function roleHtml(lines) {
-  const phrases = ["株式会社LITALICO", "LITALICO研究所", "AI統括部長", "執行役員", "「みんなのアクセス」"];
+  const phrases = [
+    "LITALICO研究所 所長／",
+    "「みんなのアクセス」代表",
+    "株式会社LITALICO",
+    "AI統括部長",
+    "執行役員／",
+    "任意団体",
+  ];
   return lines.map((line) => {
     let html = esc(line);
     for (const phrase of phrases) {
