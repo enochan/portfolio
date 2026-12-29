@@ -14,7 +14,7 @@
   const TEXT_LABELS = { standard: "標準", large: "大", xlarge: "特大" };
   const LEADING_LABELS = { standard: "標準", wide: "広い", wider: "もっと広い" };
   const BG_LABELS = { white: "白（標準）", cream: "クリーム", dark: "黒（ダーク）" };
-  const FONT_LABELS = { standard: "標準", gothic: "BIZ UDPゴシック", mincho: "BIZ UDP明朝" };
+  const FONT_LABELS = { standard: "標準（端末のフォント：ヒラギノ角ゴ、游ゴシックなど）", gothic: "BIZ UDPゴシック", mincho: "BIZ UDP明朝" };
   const toggles = [
     { key: "contrast", id: "btn-contrast", cls: "mode-contrast", label: "高コントラスト" },
     { key: "ruby", id: "btn-ruby", cls: "mode-ruby", label: "ルビ" },
