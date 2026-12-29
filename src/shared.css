@@ -186,6 +186,7 @@ html.mode-wide .career-list li { padding: 21px 0; }
 .f-links a:has(.link-logo-instagram),
 .f-links a:has(.link-logo-facebook) { width: 44px; margin-right: -12px; }
 .f-links a:has(.link-logo-zenn) { width: 44px; margin-right: -16px; }
+.f-links a:has(.link-logo-linkedin) { width: 44px; margin-right: calc(32px * 635 / 540 - 44px); }
 .link-logo { display: block; flex: 0 0 auto; }
 .link-logo-x { width: 24px; height: 25px; margin: 24px 4px 24px 0; }
 .link-logo-note { width: 4.5rem; height: auto; min-width: 30px; margin: 9px 0; }
@@ -194,6 +195,7 @@ html.mode-wide .career-list li { padding: 21px 0; }
 .link-logo-youtube { width: 46px; height: 32px; margin: 14px 0; }
 .link-logo-instagram { width: 32px; height: 32px; margin: 16px 0; }
 .link-logo-facebook { width: 32px; height: 32px; margin: 8px 0; }
+.link-logo-linkedin { width: calc(32px * 635 / 540); height: 32px; margin: 32px 0; }
 .link-name {
   position: absolute; left: 50%; top: 100%; z-index: 2;
   display: none;

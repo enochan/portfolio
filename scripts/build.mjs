@@ -295,6 +295,7 @@ function roleHtml(lines) {
 const LINK_LOGOS = {
   X: { file: "x-logo-black.png", width: 24, height: 25, kind: "x" },
   note: { file: "note-logo.svg", width: 72, height: 27, kind: "note" },
+  LinkedIn: { file: "linkedin-in-bug-blue.png", width: 38, height: 32, kind: "linkedin" },
   researchmap: { file: "researchmap-130.gif", width: 130, height: 40, kind: "researchmap" },
   "YouTube（みんなのアクセス）": { file: "youtube-icon-red.png", width: 46, height: 32, kind: "youtube" },
   Instagram: { file: "instagram-glyph-gradient.png", width: 32, height: 32, kind: "instagram" },

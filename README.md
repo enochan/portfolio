@@ -114,7 +114,7 @@ Asia/Tokyo の今日より後の日付は、トップでは「今後の予定」
 
 `data/site.json` を編集します。ページの文章と `llms.txt` の文章は、このファイルから作られます。`llms.txt` を手で同期する必要はありません。リンク欄は `links` です。`heroLinks` には `links` の label だけを書き、同じ URL を重ねて書きません。Facebook は `https://www.facebook.com/` にします。
 
-リンク欄の X、note、researchmap、YouTube（みんなのアクセス）、Instagram、Facebook、Zenn は、各公式配布元のロゴだけのリンクです。表示は `links` のうちロゴがあるものを先に出し、そのあとに文字リンクを出します。画像の `alt` は「X」「note」「researchmap」「YouTube（みんなのアクセス）」「Instagram」「Facebook」「Zenn」で、リンクの名前になります。YouTube のアクセシブルネームは「YouTube」で始まります。マウスを乗せるかフォーカスすると、同じ名前がロゴの下に出ます。この表示は読み上げから外しています。表示にポインターを移しても残り、Esc で消せます。名前が画面の端に寄るときは、端から 8pixel 離します。GitHub は、このサイトの `links` に GitHub の URL がないため、ロゴを付けていません。Speaker Deck は文字リンクのままです。ロゴのないサービスは文字リンクのままです。
+リンク欄の X、note、LinkedIn、researchmap、YouTube（みんなのアクセス）、Instagram、Facebook、Zenn は、各公式配布元のロゴだけのリンクです。表示は `links` のうちロゴがあるものを先に出し、そのあとに文字リンクを出します。画像の `alt` は「X」「note」「LinkedIn」「researchmap」「YouTube（みんなのアクセス）」「Instagram」「Facebook」「Zenn」で、リンクの名前になります。YouTube のアクセシブルネームは「YouTube」で始まります。マウスを乗せるかフォーカスすると、同じ名前がロゴの下に出ます。この表示は読み上げから外しています。表示にポインターを移しても残り、Esc で消せます。名前が画面の端に寄るときは、端から 8pixel 離します。GitHub は、このサイトの `links` に GitHub の URL がないため、ロゴを付けていません。Speaker Deck は文字リンクのままです。ロゴのないサービスは文字リンクのままです。
 
 | サービス | ファイル | 取得元 | 使った版 |
 | --- | --- | --- | --- |
@@ -125,6 +125,7 @@ Asia/Tokyo の今日より後の日付は、トップでは「今後の予定」
 | YouTube | `public/logos/youtube-icon-red.png` | アイコンは [YouTube Icon](https://brand.youtube/youtube-icon/) の `youtube-icon.zip`（2025-06-04）内 `yt_icon_red_digital.png`。採用した最小サイズの案内は [YouTube のブランド関連情報](https://www.youtube.com/intl/ALL_jp/howyoutubeworks/resources/brand-resources/) | フルカラーの赤アイコン。透明の書き出し余白を除き、表示 46×32pixel の 3 倍（138×96）に縮小。形と色は変えていない |
 | Instagram | `public/logos/instagram-glyph-gradient.png` | [Instagram brand assets](https://www.meta.com/brand/resources/instagram/instagram-brand/) の Logo pack `IG_brand_asset_pack_2023.zip`。アイコンの説明は [Instagram icon](https://www.meta.com/en-gb/brand/resources/instagram/icons/) | グラデーションのグリフ。公式 SVG は画像を埋め込んだ 10.9MB なので、公式 PNG を表示 32pixel の 3 倍（96×96）に縮小 |
 | Facebook | `public/logos/facebook-logo-primary.png` | [Facebook logo](https://www.meta.com/brand/resources/facebook/logo/) の Logo pack `Facebook-Brand-Asset-Pack.zip` | 現行のプライマリロゴ。公式パックにベクターはないので、PNG を表示 32pixel の 3 倍（96×96）に縮小 |
+| LinkedIn | `public/logos/linkedin-in-bug-blue.png` | [Downloads](https://brand.linkedin.com/downloads) の [in] Logo、`in-logo.zip` 内 `LI-In-Bug.png`。利用条件は [[in] Logo](https://brand.linkedin.com/in-logo) | 公式の青。635×540、8,375 bytes。色と形を変えないため縮小していない。表示高さ 32pixel、幅は比率どおり約 38pixel。右下の ® も残している |
 
 利用上の要点:
 
@@ -135,6 +136,7 @@ Asia/Tokyo の今日より後の日付は、トップでは「今後の予定」
 - YouTube: 榎本さんの判断で、[YouTube のブランド関連情報](https://www.youtube.com/intl/ALL_jp/howyoutubeworks/resources/brand-resources/) の「アイコンのデジタル最小は高さ 20pixel」を採用した。同じページは、ソーシャルメディアのアイコンと並べるときはロゴではなくアイコンを使うこと、リンク先が YouTube チャンネルのときにアイコンをリンクにしてよいこと、余白はアイコン内の三角以上、改変しないことを案内している。表示の高さは 32pixel。三角は表示時およそ 14pixel なので、上下に 14pixel、ロゴ同士の間隔は 32pixel 取る。[YouTube Icon](https://brand.youtube/youtube-icon/) と [開発者向けブランディングガイドライン](https://developers.google.com/youtube/terms/branding-guidelines) はデジタルの最小を 100pixel としている。100pixel では他のロゴと大きさが揃わないため、20pixel の案内を使っている。
 - Instagram: Brand Resource Center の素材だけを使う。形と色は変えない。放送、ラジオ、屋外広告、A4 より大きい印刷以外は、このサイトのような掲載では許可申請は不要と案内されている。アイコンページの本文はこの環境では取得できなかった。公開されている従来の案内では、最小 29×29pixel、余白はグリフの半分。表示は 32pixel にし、周囲に 16pixel の余白を取る。
 - Facebook: 現行ロゴを使い、色や形を変えない。デジタルの最小は幅 16pixel。余白はロゴ幅の 1/4。ロゴの横に「Facebook」と書かない。表示は 32pixel にし、周囲に 8pixel の余白を取る。ホバー時の名前はロゴの下に一時的に出す。FAQ は、Facebook 上の自分のページへ誘導する f ロゴの利用を認めている。
+- LinkedIn: 会員は [[in] Logo](https://brand.linkedin.com/in-logo) を、自分のプロフィールへのリンク、またはソーシャルアイコンの並びに使ってよい。申請の案内はない。[LinkedIn Logo](https://brand.linkedin.com/linkedin-logo)（「LinkedIn」の文字を含むロゴ）は、既存の商標ライセンスがないと使えないので使っていない。色は青、黒、白だけ。推奨は青。淡い背景でもよい。形と色は変えない。画面上の最小は [in] 部分の高さ 21pixel。余白は [in] 1つ分。表示高さ 32pixel、周囲の余白は 32pixel。
 - Speaker Deck: [Logos and Marks](https://help.speakerdeck.com/help/logos-and-marks) に公式マークはあるが、「Please email support@speakerdeck.com for any and all usage requests.」とあり、利用には申請が必要。申請前にロゴを使わず、文字リンクのままにしている。
 
 ### 顔写真を足す
