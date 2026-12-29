@@ -312,7 +312,12 @@ fieldset.field { border: 0; padding: 0; min-width: 0; }
   border: 2px solid var(--ink); background: var(--white); cursor: pointer;
 }
 .choice input { width: 1.25rem; height: 1.25rem; min-height: 0; margin: 0; flex: 0 0 auto; }
-.tag { font-size: 1rem; font-weight: 700; padding: 0 .5em; border: 1.5px solid var(--ink); }
+.tag {
+  display: inline-block; font-size: 1rem; font-weight: 700; line-height: 1.4;
+  padding: .1em .5em; border: 2px solid transparent;
+}
+.tag.req { background: #294799; color: #FFFFFF; border-color: #294799; }
+.tag.opt { background: transparent; color: var(--ink); border-color: var(--ink); }
 .field input:not([type="radio"]), .field textarea {
   display: block; width: 100%; font: inherit; font-size: 1rem; color: var(--ink);
   background: var(--white); border: 2px solid var(--ink); border-radius: 0;
@@ -366,6 +371,9 @@ html.mode-contrast .f-links a, html.mode-contrast .rec-title a { text-decoration
 html.mode-contrast .f-links a.link-logo-only { text-decoration: none; background: #000000; }
 html.mode-contrast .choice { border-width: 3px; }
 html.mode-large .choice { min-height: 44px; }
+html.mode-contrast .tag.req { background: #0A1E7A; color: #FFFFFF; border-color: #0A1E7A; }
+html.mode-contrast .tag.opt { background: #FFFFFF; color: #000000; border-color: #000000; border-width: 3px; }
+html.mode-large .tag { font-size: 1rem; }
 html.mode-contrast .link-name { background: #000; color: #fff; border: 2px solid #000; }
 html.mode-large .f-links-logos { row-gap: 2.5rem; padding-bottom: 2.5rem; }
 
