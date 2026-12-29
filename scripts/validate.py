@@ -43,7 +43,7 @@ PUBLIC_FILES = {
 PUBLIC_DIRS = {"archive", "logos"}
 LOGO_FILES = {
     "x-logo-black.png",
-    "note-square.svg",
+    "note-logo.svg",
     "zenn-mark.svg",
     "researchmap-130.gif",
 }
@@ -433,7 +433,7 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
                 break
         for label, src in (
             ("X", "logos/x-logo-black.png"),
-            ("note", "logos/note-square.svg"),
+            ("note", "logos/note-logo.svg"),
             ("researchmap", "logos/researchmap-130.gif"),
             ("Zenn", "logos/zenn-mark.svg"),
         ):

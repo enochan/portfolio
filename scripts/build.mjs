@@ -34,6 +34,10 @@ function phraseHtml(text) {
   return parts.map((part) => `<span class="ph">${esc(part)}</span>`).join("");
 }
 
+function keepHtmlText(text) {
+  return esc(text).replace(/（[^）]*）/g, (part) => `<span class="nowrap">${part}</span>`);
+}
+
 function visibleDate(date, label) {
   if (label) return label;
   const m = String(date || "").match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/);
@@ -77,8 +81,8 @@ function isUpcoming(item, today) {
 
 function eventCard(item, heading = "h3") {
   const media = item.media ? `（${esc(item.media)}）` : "";
-  const title = item.url ? `<a href="${esc(item.url)}">${phraseHtml(item.title)}</a>` : phraseHtml(item.title);
-  const detail = item.detail ? `<p class="rec-sub">${phraseHtml(item.detail)}</p>` : "";
+  const title = item.url ? `<a href="${esc(item.url)}">${esc(item.title)}</a>` : esc(item.title);
+  const detail = item.detail ? `<p class="rec-sub">${keepHtmlText(item.detail)}</p>` : "";
   const plan = item.plan ? "予定 ｜ " : "";
   return `<li data-type="${esc(item.type)}" data-date="${esc(item.date)}"><p class="rec-meta">${plan}<time datetime="${esc(item.date)}">${esc(visibleDate(item.date, item.dateLabel))}</time> ｜ ${esc(item.label)}${media}</p><${heading} class="rec-title">${title}</${heading}>${detail}</li>`;
 }
@@ -198,18 +202,21 @@ function definitionHtml(definition) {
   const quote = String(definition);
   const cut = quote.indexOf("に");
   const quoted = cut >= 0
-    ? `<span class="ph">「${esc(quote.slice(0, cut + 1))}</span><br class="q-br"><span class="ph">${esc(quote.slice(cut + 1))}」</span>`
-    : `<span class="ph">「${esc(quote)}」</span>`;
-  return `<span class="def-frame"><span class="ph">アクセシビリティとは、</span></span><span class="quote">${quoted}</span><span class="def-frame"><span class="ph">だと考えます。</span></span>`;
+    ? `「${esc(quote.slice(0, cut + 1))}<br class="q-br">${esc(quote.slice(cut + 1))}」`
+    : `「${esc(quote)}」`;
+  return `<span class="def-frame">アクセシビリティとは、</span><span class="quote">${quoted}</span><span class="def-frame">だと考えます。</span>`;
 }
 
 function roleHtml(lines) {
-  return lines.map((line) => `<span class="grp">${phraseHtml(line)}</span>`).join("<br>");
+  return lines.map((line) => {
+    const html = esc(line).replaceAll("LITALICO研究所 所長", `<span class="nowrap">LITALICO研究所 所長</span>`);
+    return `<span class="grp">${html}</span>`;
+  }).join("<br>");
 }
 
 const LINK_LOGOS = {
   X: { file: "x-logo-black.png", width: 24, height: 25, kind: "x" },
-  note: { file: "note-square.svg", width: 56, height: 56, kind: "note" },
+  note: { file: "note-logo.svg", width: 72, height: 27, kind: "note" },
   researchmap: { file: "researchmap-130.gif", width: 130, height: 40, kind: "researchmap" },
   Zenn: { file: "zenn-mark.svg", width: 28, height: 28, kind: "zenn" },
 };

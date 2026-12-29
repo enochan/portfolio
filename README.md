@@ -119,7 +119,7 @@ Asia/Tokyo の今日より後の日付は、トップでは「今後の予定」
 | サービス | ファイル | 取得元 | 使った版 |
 | --- | --- | --- | --- |
 | X | `public/logos/x-logo-black.png` | [X Brand Toolkit](https://about.x.com/en/who-we-are/brand-toolkit) の X logo ダウンロード。ガイドラインは [X Brand Guidelines](https://about.x.com/assets/x/brand-toolkit/x-brand-guidelines.pdf) | 黒の単色。配布 SVG は白なので、淡い黄色の背景には黒 PNG を使う |
-| note | `public/logos/note-square.svg` | [ブランドガイドライン](https://www.help-note.com/hc/ja/articles/360000235582) の note Visual Identity.zip。同封の Design System Manual | 黒の square。ヘルプは、ソーシャルアイコンと並ぶときは square を使うよう指定している |
+| note | `public/logos/note-logo.svg` | [ブランドガイドライン](https://www.help-note.com/hc/ja/articles/360000235582) の note Visual Identity.zip。同封の Design System Manual | 黒のワードマーク。square は素材内の余白が大きく、リンク文字と重なって見えたため、公式の横組みロゴを幅 30pixel 以上で使う |
 | Zenn | `public/logos/zenn-mark.svg` | [Zenn メディアキット](https://zenn.dev/mediakit) の zenn-logo.zip 内 `logo-only.svg` | フルカラー（`#3EA8FF`）。ガイドラインは原則フルカラー |
 | researchmap | `public/logos/researchmap-130.gif` | [リンクについて](https://researchmap.jp/public/about-link) の 130×40 リンクバナー | 公式バナーのカラー版。単体のロゴマーク配布はない |
 
