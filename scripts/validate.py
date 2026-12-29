@@ -427,9 +427,24 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
     else:
         if 'class="photo"' in html:
             errors.append("dist/index.html: 写真が未設定なのに画像が出ています。")
+        logo_alts = {
+            "logos/x-logo-black.png": "X",
+            "logos/note-logo.svg": "note",
+            "logos/researchmap-130.gif": "researchmap",
+            "logos/zenn-mark.svg": "Zenn",
+        }
         for img in re.findall(r"<img\b[^>]*>", html):
-            if 'class="link-logo' not in img or 'alt=""' not in img or 'aria-hidden="true"' not in img:
-                errors.append("dist/index.html: 写真以外の画像は、装飾のリンクロゴだけにしてください。")
+            src_match = re.search(r'src="([^"]+)"', img)
+            src = src_match.group(1) if src_match else ""
+            expected_alt = logo_alts.get(src)
+            if (
+                'class="link-logo' not in img
+                or expected_alt is None
+                or f'alt="{expected_alt}"' not in img
+                or 'aria-hidden="true"' in img
+                or 'alt=""' in img
+            ):
+                errors.append("dist/index.html: 写真以外の画像は、サービス名を alt にしたリンクロゴだけにしてください。")
                 break
         for label, src in (
             ("X", "logos/x-logo-black.png"),
@@ -437,8 +452,14 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
             ("researchmap", "logos/researchmap-130.gif"),
             ("Zenn", "logos/zenn-mark.svg"),
         ):
-            if f">{label}</a>" in html and f'src="{src}"' not in html:
-                errors.append(f"dist/index.html: {label} の公式ロゴがありません。")
+            logo_link = re.search(
+                rf'<a class="link-logo-only" href="[^"]+"><img class="link-logo[^"]*" src="{re.escape(src)}" alt="{re.escape(label)}"[^>]*><span class="link-name" aria-hidden="true">{re.escape(label)}</span></a>',
+                html,
+            )
+            if not logo_link:
+                errors.append(f"dist/index.html: {label} はロゴだけのリンクにしてください。")
+            if f">{label}</a>" in html:
+                errors.append(f"dist/index.html: {label} の文字リンク名が残っています。")
 
 
 def main() -> int:

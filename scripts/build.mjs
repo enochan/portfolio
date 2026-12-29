@@ -301,10 +301,9 @@ const LINK_LOGOS = {
 
 function linkHtml(link) {
   const logo = LINK_LOGOS[link.label];
-  const mark = logo
-    ? `<img class="link-logo link-logo-${logo.kind}" src="logos/${logo.file}" alt="" width="${logo.width}" height="${logo.height}" aria-hidden="true">`
-    : "";
-  return `    <li><a href="${esc(link.url)}">${mark}${esc(link.label)}</a></li>`;
+  if (!logo) return `    <li><a href="${esc(link.url)}">${esc(link.label)}</a></li>`;
+  const name = esc(link.label);
+  return `    <li><a class="link-logo-only" href="${esc(link.url)}"><img class="link-logo link-logo-${logo.kind}" src="logos/${logo.file}" alt="${name}" width="${logo.width}" height="${logo.height}"><span class="link-name" aria-hidden="true">${name}</span></a></li>`;
 }
 
 function resolveHeroLinks(site) {
