@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 import sys
@@ -20,6 +21,51 @@ def visible(html: str) -> str:
     html = re.sub(r"<rp\b[^>]*>.*?</rp>", "", html, flags=re.I | re.S)
     html = re.sub(r"</?(?:ruby|rb)\b[^>]*>", "", html, flags=re.I)
     return html.replace("\u200b", "").replace("\u2060", "").replace("\u00a0", " ")
+
+
+def check_make_fixture() -> list[str]:
+    fixture_path = ROOT / "test" / "fixtures" / "make-event.json"
+    events_path = ROOT / "events.json"
+    errors: list[str] = []
+    original = events_path.read_text(encoding="utf-8")
+    try:
+        fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+        events = json.loads(original)
+        events.insert(0, fixture)
+        events_path.write_text(json.dumps(events, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        built = subprocess.run(["npm", "run", "build"], cwd=ROOT, check=False)
+        if built.returncode != 0:
+            return ["製作のテスト用データでビルドできませんでした。"]
+        index = visible((DIST / "index.html").read_text(encoding="utf-8"))
+        archive = visible((DIST / "archive" / "index.html").read_text(encoding="utf-8"))
+        llms_full = (DIST / "llms-full.txt").read_text(encoding="utf-8")
+        title = fixture["title"]
+        detail = fixture["detail"]
+        url = fixture["url"]
+        card = (
+            r'<li class="rec-item" data-type="make"[^>]*>'
+            r'<p class="kind-tag">製作</p>'
+            r'<p class="rec-meta"><time datetime="2026-12-01">2026年12月1日</time></p>'
+            r'<div class="rec-body"><h[34] class="rec-title">'
+            rf'<a href="{re.escape(url)}">{re.escape(title)}</a>'
+            r'</h[34]>'
+            rf'<p class="rec-sub">{re.escape(detail)}</p></div></li>'
+        )
+        if not re.search(card, archive):
+            errors.append("archive/index.html: 製作のテスト項目が、タグ・日付・GitHubリンク付きタイトル・補足の形で出ていません。")
+        if not re.search(card, index):
+            errors.append("index.html: 製作のテスト項目が、タグ・日付・GitHubリンク付きタイトル・補足の形で出ていません。")
+        if 'name="tl-kind" value="make"' not in archive or ">製作</label>" not in archive:
+            errors.append("archive/index.html: 製作の項目があるのに絞り込みが出ていません。")
+        expected_llms = f"- 製作 ｜ 2026年12月1日 ｜ [{title}]({url}) — {detail}"
+        if expected_llms not in llms_full:
+            errors.append("llms-full.txt: 製作のテスト項目が種類、日付、リンク付きタイトル、補足の順で出ていません。")
+    finally:
+        events_path.write_text(original, encoding="utf-8")
+        restored = subprocess.run(["npm", "run", "build"], cwd=ROOT, check=False)
+        if restored.returncode != 0:
+            errors.append("製作のテストのあと、元のデータでビルドし直せませんでした。")
+    return errors
 
 
 def main() -> int:
@@ -99,6 +145,14 @@ def main() -> int:
 
     if "/llms-full.txt" not in headers or "text/plain; charset=utf-8" not in headers:
         errors.append("_headers: llms-full.txt の Content-Type がありません。")
+
+    if 'name="tl-kind" value="make"' in archive:
+        errors.append("archive/index.html: 製作の項目がないのに絞り込みが出ています。")
+    if "テスト用の製作物（例）" in index or "テスト用の製作物（例）" in archive or "テスト用の製作物（例）" in llms_full:
+        errors.append("サイトデータにテスト用の製作項目が入っています。")
+
+    fixture_errors = check_make_fixture()
+    errors.extend(fixture_errors)
 
     if errors:
         print("テスト失敗:")
