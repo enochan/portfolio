@@ -105,7 +105,7 @@
     "contactLead": "連絡はこのフォームから送ってください。",
     "contactFields": "項目：お名前、ご所属（任意）、メール、内容",
     "contactRequest": "依頼の場合は、内容に「希望日程」「形式（登壇／寄稿／取材など）」を書いてください。",
-    "contactReply": "返信は本人が行います。",
+    "contactReply": "返信は榎本本人と AI で行います。",
     "contactFormSubmit": "送信内容は、このサイトのサーバーで受け付け、問い合わせへの対応にだけ使います。",
     "siteBlurb": "プロフィール、考えていること、関心のある分野、研究、経歴、リンク、お問い合わせ",
     "presentationsNote": "学会発表の一覧は [researchmap の発表ページ](https://researchmap.jp/denomoto/presentations)",
