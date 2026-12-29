@@ -2,6 +2,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadDefaultJapaneseParser } from "budoux";
+
+const jaParser = loadDefaultJapaneseParser();
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
@@ -19,19 +22,95 @@ function esc(value) {
 }
 
 function phraseHtml(text) {
-  const raw = String(text ?? "");
-  if (!raw) return "";
-  const parts = [];
-  let buf = "";
-  for (const ch of raw) {
-    buf += ch;
-    if ("、。！？／・）)」』 　".includes(ch)) {
-      parts.push(buf);
-      buf = "";
-    }
+  return esc(text);
+}
+
+const jaWords = new Intl.Segmenter("ja", { granularity: "word" });
+
+function mergeHiragana(parts) {
+  const merged = [];
+  for (const part of parts) {
+    const prev = merged.at(-1);
+    if (prev && /[\u3040-\u309f]$/u.test(prev) && /^[\u3040-\u309f]/u.test(part)) merged[merged.length - 1] = prev + part;
+    else merged.push(part);
   }
-  if (buf) parts.push(buf);
-  return parts.map((part) => `<span class="ph">${esc(part)}</span>`).join("");
+  return merged;
+}
+
+function splitLongPhrase(part) {
+  if ([...part].length <= 16) return [part];
+  const words = mergeHiragana([...jaWords.segment(part)].map((item) => item.segment));
+  const units = [];
+  for (const word of words) {
+    const prev = units.at(-1);
+    if (prev && /責任$/u.test(prev) && /^者/u.test(word)) units[units.length - 1] = prev + word;
+    else units.push(word);
+  }
+  const glued = [];
+  for (const word of units) {
+    const prev = glued.at(-1);
+    const suffix = /^[\u3040-\u309f]{1,3}$/u.test(word)
+      || /^[\u3400-\u9fff]$/u.test(word)
+      || /^[\u3400-\u9fff][\u3040-\u309f]+$/u.test(word)
+      || /^[、。！？／・）」』]$/u.test(word);
+    const katakana = prev && /[\u3040-\u30ff\u3400-\u9fff]$/u.test(prev) && /^[\u30a0-\u30ff]/u.test(word) && [...prev + word].length <= 16;
+    const kanjiRun = prev && /^[\u3400-\u9fff]+$/u.test(prev) && /^[\u3400-\u9fff]+$/u.test(word) && [...prev + word].length <= 8;
+    const roleTail = prev && /管理$/u.test(prev) && /^責任者/u.test(word);
+    const orgTail = prev && /[\u30a0-\u30ff\u3400-\u9fff]$/u.test(prev) && /^(学会|研究所|大学|学部|学科|協会|機構)$/u.test(word) && [...prev + word].length <= 16;
+    if (prev && (suffix || katakana || kanjiRun || roleTail || orgTail)) glued[glued.length - 1] = prev + word;
+    else glued.push(word);
+  }
+  return glued.length ? glued : [part];
+}
+
+function lockPhrase(part) {
+  return part.split(/( )/g).map((bit) => (bit === " " ? bit : [...bit].join("\u2060"))).join("");
+}
+
+function phraseBreaks(text) {
+  if (!/[\u3040-\u30ff\u3400-\u9fff]/.test(text)) return text;
+  const phrases = mergeHiragana(jaParser.parse(text)).flatMap(splitLongPhrase);
+  const kept = [];
+  for (let i = 0; i < phrases.length; i++) {
+    const prev = kept.at(-1);
+    const next = phrases[i + 1] || "";
+    if (prev && /^\s+$/.test(phrases[i]) && /研究所$/.test(prev) && /^所長/.test(next)) {
+      kept[kept.length - 1] = prev + "\u00a0" + next;
+      i += 1;
+      continue;
+    }
+    if (prev && /研究所$/.test(prev) && /^所長/.test(phrases[i])) {
+      kept[kept.length - 1] = prev + "\u00a0" + phrases[i];
+      continue;
+    }
+    if (prev && /管理$/.test(prev) && /^責任者/.test(phrases[i])) {
+      kept[kept.length - 1] = prev + phrases[i];
+      continue;
+    }
+    if (prev && /日本$/.test(prev) && /^[\u3400-\u9fff]/u.test(phrases[i])) {
+      kept[kept.length - 1] = prev + phrases[i];
+      continue;
+    }
+    if (prev && /[\u30a0-\u30ff\u3400-\u9fff]$/u.test(prev) && /^(学会|研究所|大学|学部|学科|協会|機構)/u.test(phrases[i])) {
+      kept[kept.length - 1] = prev + phrases[i];
+      continue;
+    }
+    if (prev && /^[\u3400-\u9fff]+$/u.test(prev) && /^[\u3400-\u9fff]/u.test(phrases[i])) {
+      const lead = phrases[i].match(/^[\u3400-\u9fff]+/u)[0];
+      if ([...prev + lead].length <= 8) {
+        kept[kept.length - 1] = prev + phrases[i];
+        continue;
+      }
+    }
+    kept.push(phrases[i]);
+  }
+  return kept.map(lockPhrase).join("\u200b");
+}
+
+function phraseDocument(html) {
+  return html.replace(/<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<[^>]+>|[^<]+/gi, (chunk) => (
+    chunk.startsWith("<") ? chunk : phraseBreaks(chunk)
+  ));
 }
 
 function keepHtmlText(text) {
@@ -209,8 +288,7 @@ function definitionHtml(definition) {
 
 function roleHtml(lines) {
   return lines.map((line) => {
-    const html = esc(line).replaceAll("LITALICO研究所 所長", `<span class="nowrap">LITALICO研究所 所長</span>`);
-    return `<span class="grp">${html}</span>`;
+    return `<span class="grp">${esc(line)}</span>`;
   }).join("<br>");
 }
 
@@ -368,8 +446,8 @@ if (html.includes("{{") || archive.includes("{{")) throw new Error("unfilled pla
 
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(path.join(dist, "archive"), { recursive: true });
-fs.writeFileSync(path.join(dist, "index.html"), html);
-fs.writeFileSync(path.join(dist, "archive", "index.html"), archive);
+fs.writeFileSync(path.join(dist, "index.html"), phraseDocument(html));
+fs.writeFileSync(path.join(dist, "archive", "index.html"), phraseDocument(archive));
 fs.writeFileSync(path.join(dist, "llms.txt"), llmsText(site, works));
 for (const name of ["favicon.ico", "apple-touch-icon.png", "events.json", "works.json"]) {
   fs.copyFileSync(path.join(root, name), path.join(dist, name));

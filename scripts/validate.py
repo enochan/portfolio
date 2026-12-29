@@ -354,7 +354,7 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
     llms_path = DIST / "llms.txt"
     if not html_path.exists() or not llms_path.exists():
         return
-    html = html_path.read_text(encoding="utf-8")
+    html = html_path.read_text(encoding="utf-8").replace("\u200b", "").replace("\u2060", "").replace("\u00a0", " ")
     html_text = re.sub(r"<[^>]+>", "", html)
     llms = llms_path.read_text(encoding="utf-8")
     if "{{" in html:
@@ -365,7 +365,7 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         errors.append("dist/llms.txt: URL が https://denomoto.ai/ になっていません。")
     if "README" in html or "wrangler" in html:
         errors.append("dist/index.html: 公開用ではない文言が含まれています。")
-    archive = archive_path.read_text(encoding="utf-8") if archive_path.exists() else ""
+    archive = archive_path.read_text(encoding="utf-8").replace("\u200b", "").replace("\u2060", "").replace("\u00a0", " ") if archive_path.exists() else ""
     archive_text = re.sub(r"<[^>]+>", "", archive)
     if "{{" in archive:
         errors.append("dist/archive/index.html: 未置換のテンプレート記号が残っています。")

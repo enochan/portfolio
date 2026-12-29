@@ -48,6 +48,12 @@ body {
   word-break: normal;
   overflow-wrap: break-word;
 }
+@supports (word-break: auto-phrase) {
+  body { word-break: auto-phrase; }
+}
+@supports not (word-break: auto-phrase) {
+  body { word-break: keep-all; }
+}
 .ph { display: inline-block; max-width: 100%; }
 .grp { display: inline-block; max-width: 100%; }
 .nowrap { white-space: nowrap; }
@@ -110,7 +116,7 @@ html.mode-wide .poster-headline { line-height: 1.65; }
   object-fit: cover;
 }
 .id-name { font-size: 1.25rem; font-weight: 800; margin: 0 0 2px; line-height: 1.4; }
-.id-role { font-size: 1rem; color: var(--cobalt-sub); margin: 0; line-height: 1.55; word-break: auto-phrase; overflow-wrap: break-word; }
+.id-role { font-size: 1rem; color: var(--cobalt-sub); margin: 0; line-height: 1.55; overflow-wrap: break-word; }
 html.mode-wide .id-role { line-height: 2; }
 
 .sec-title { font-size: 1rem; font-weight: 800; color: var(--cobalt); margin: 0 0 14px; line-height: 1.5; }
@@ -118,7 +124,7 @@ html.mode-wide .id-role { line-height: 2; }
 .band-cobalt .sec-title { color: var(--yellow); }
 .read { max-width: var(--read); }
 
-.def { font-size: 1.5rem; font-weight: 800; line-height: 1.5; margin: 0; letter-spacing: -.01em; word-break: auto-phrase; overflow-wrap: break-word; }
+.def { font-size: 1.5rem; font-weight: 800; line-height: 1.5; margin: 0; letter-spacing: -.01em; overflow-wrap: break-word; }
 html.mode-wide .def { line-height: 1.9; }
 .def-frame { display: block; font-size: 1rem; font-weight: 700; color: var(--ink-sub); line-height: 1.6; }
 .def .quote { display: block; margin: 6px 0; color: var(--cobalt); }
@@ -133,10 +139,10 @@ html.mode-wide .tags li { line-height: 1.8; }
 .rec-list li { padding: 15px 0; border-bottom: 1px solid var(--rule); }
 html.mode-wide .rec-list li { padding: 21px 0; }
 .rec-meta { font-family: var(--font-mono); font-size: 1rem; color: var(--ink-sub); margin: 0 0 5px; }
-.rec-title { font-size: 1.125rem; font-weight: 800; margin: 0; line-height: 1.5; word-break: auto-phrase; overflow-wrap: break-word; text-wrap: pretty; }
+.rec-title { font-size: 1.125rem; font-weight: 800; margin: 0; line-height: 1.5; overflow-wrap: break-word; text-wrap: pretty; }
 html.mode-wide .rec-title { line-height: 1.95; }
 .rec-title a { display: inline; padding-block: 2px; }
-.rec-sub { font-size: 1rem; color: var(--ink-sub); margin: 5px 0 0; word-break: auto-phrase; overflow-wrap: break-word; }
+.rec-sub { font-size: 1rem; color: var(--ink-sub); margin: 5px 0 0; overflow-wrap: break-word; }
 .plus { display: grid; gap: 32px; }
 .plus > * { min-width: 0; }
 .more { margin: 16px 0 0; }
@@ -309,11 +315,18 @@ html.mode-contrast .opt-btn { border-width: 2px; border-color: #000; }
   html.mode-large .id-strip { display: grid; grid-template-columns: 40px 1fr; gap: 6px 10px; align-items: center; }
   html.mode-large .photo, html.mode-large .photo-box { width: 40px; height: 40px; }
   html.mode-large .id-strip > div:last-child { display: contents; }
+  html.mode-large .id-name { grid-column: 1 / -1; }
+  html.mode-large .id-strip:has(.photo) .id-name,
+  html.mode-large .id-strip:has(.photo-box) .id-name { grid-column: 2; }
   html.mode-large .id-role { grid-column: 1 / -1; }
   .opt-state { line-height: 1.2; }
 }
 @media (max-width: 520px) {
-  .settings-grid { grid-template-columns: 1fr; }
+  .settings-panel { bottom: 6px; padding: 6px 8px 8px; }
+  .settings-head { margin-bottom: 4px; gap: 6px; }
+  .reset-btn, .close-btn { min-height: 32px; min-width: 32px; padding: 2px 8px; }
+  .settings-grid { grid-template-columns: 1fr; gap: 4px; }
+  .opt-btn { min-height: 32px; padding: 2px 8px; line-height: 1.25; }
 }
 html.mode-large .def { font-size: min(1.5rem, calc((100vw - 42px) / 12.2)); }
 
