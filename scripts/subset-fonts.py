@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Subset official BIZ UD fonts to WOFF2 for self-hosting."""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "fonts" / "src"
+OUT = ROOT / "public" / "fonts"
+
+FONTS = [
+    ("BIZUDPGothic-Regular.ttf", "biz-udpgothic-regular.woff2"),
+    ("BIZUDPGothic-Bold.ttf", "biz-udpgothic-bold.woff2"),
+    ("BIZUDPMincho-Regular.ttf", "biz-udpmincho-regular.woff2"),
+    ("BIZUDPMincho-Bold.ttf", "biz-udpmincho-bold.woff2"),
+]
+
+
+def charset() -> str:
+    chars = set()
+    for path in [
+        ROOT / "data" / "site.json",
+        ROOT / "data" / "easy-ja.json",
+        ROOT / "data" / "ruby-dict.json",
+        ROOT / "events.json",
+        ROOT / "works.json",
+        ROOT / "src" / "index.template.html",
+        ROOT / "src" / "archive.template.html",
+        ROOT / "src" / "privacy.template.html",
+        ROOT / "src" / "display-settings.js",
+        ROOT / "README.md",
+    ]:
+        chars.update(path.read_text(encoding="utf-8"))
+    chars.update(chr(c) for c in range(0x20, 0x7F))
+    chars.update(chr(c) for c in range(0x3040, 0x3100))
+    chars.update("、。・「」『』（）〜ー－—…※©×／｜")
+    chars.discard("\n")
+    chars.discard("\r")
+    chars.discard("\t")
+    return "".join(sorted(chars))
+
+
+def main() -> int:
+    OUT.mkdir(parents=True, exist_ok=True)
+    text = charset()
+    text_file = ROOT / "fonts" / "subset-chars.txt"
+    text_file.parent.mkdir(parents=True, exist_ok=True)
+    text_file.write_text(text, encoding="utf-8")
+    pyftsubset = Path.home() / ".local" / "bin" / "pyftsubset"
+    cmd_base = [str(pyftsubset if pyftsubset.exists() else "pyftsubset")]
+    for src_name, out_name in FONTS:
+        src = SRC / src_name
+        dest = OUT / out_name
+        if not src.is_file():
+            print(f"missing {src}", file=sys.stderr)
+            return 1
+        cmd = cmd_base + [
+            str(src),
+            f"--output-file={dest}",
+            "--flavor=woff2",
+            f"--text-file={text_file}",
+            "--layout-features=*",
+            "--glyph-names",
+            "--symbol-cmap",
+            "--legacy-cmap",
+            "--notdef-glyph",
+            "--notdef-outline",
+            "--recommended-glyphs",
+            "--name-IDs=*",
+            "--name-legacy",
+            "--name-languages=*",
+        ]
+        subprocess.run(cmd, check=True)
+        print(f"{out_name}: {dest.stat().st_size} bytes")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

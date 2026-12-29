@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadDefaultJapaneseParser } from "budoux";
+import { createRubyEngine, rubyDocument } from "./ruby.mjs";
 
 const jaParser = loadDefaultJapaneseParser();
 
@@ -118,7 +119,7 @@ function phraseBreaks(text) {
 }
 
 function phraseDocument(html) {
-  return html.replace(/<title\b[\s\S]*?<\/title>|<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<[^>]+>|[^<]+/gi, (chunk) => (
+  return html.replace(/<title\b[\s\S]*?<\/title>|<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<ruby\b[\s\S]*?<\/ruby>|<[^>]+>|[^<]+/gi, (chunk) => (
     chunk.startsWith("<") ? chunk : phraseBreaks(chunk)
   ));
 }
@@ -429,7 +430,7 @@ ${site.llms.intro}
 
 ## ページ
 
-${llmsLink("トップ", url, "プロフィール、考えていること、関心のある分野、活動、これまでの歩み、リンク")}
+${llmsLink("トップ", url, "プロフィール、やさしい日本語、考えていること、関心のある分野、活動、これまでの歩み、リンク")}
 ${llmsLink("活動と研究の全件", url + "archive/", site.llms.archive)}
 ${llmsLink("プライバシーポリシー", url + "privacy/")}
 ${llmsLink("llms-full.txt", url + "llms-full.txt", "このサイトに載せている内容をまとめた Markdown")}
@@ -517,6 +518,10 @@ ${site.llms.intro}
 - アクセシビリティとは「${site.definition}」だと考えます。
 - ${site.career}
 
+## やさしい日本語
+
+${(site.easyJaParagraphs || []).join("\n\n")}
+
 ## 関心のある分野
 
 ${(site.themes || []).map((theme) => `- ${theme}`).join("\n")}
@@ -563,8 +568,10 @@ ${(site.practice || []).map((line) => `- ${line}`).join("\n")}
 }
 
 const site = readJson("data/site.json");
+const easyJa = readJson("data/easy-ja.json");
 const events = readJson("events.json");
 const works = readJson("works.json");
+site.easyJaParagraphs = Array.isArray(easyJa.paragraphs) ? easyJa.paragraphs : [];
 const template = fs.readFileSync(path.join(root, "src/index.template.html"), "utf8");
 const archiveTemplate = fs.readFileSync(path.join(root, "src/archive.template.html"), "utf8");
 const privacyTemplate = fs.readFileSync(path.join(root, "src/privacy.template.html"), "utf8");
@@ -606,6 +613,14 @@ const html = fill(template, {
   EYEBROW: eyebrowHtml(site.eyebrow),
   VISION: visionHtml(site),
   DEFINITION: definitionHtml(site.definition),
+  EASY_JA: `<section class="band-white" id="easy-ja" aria-labelledby="h-easy-ja">
+  <div class="band-inner">
+   <h2 class="sec-title" id="h-easy-ja">${esc(easyJa.title || "やさしい日本語")}</h2>
+   <div class="easy-ja">
+${(easyJa.paragraphs || []).map((line) => `    <p>${esc(line)}</p>`).join("\n")}
+   </div>
+  </div>
+ </section>`,
   INTERESTS: (site.themes || []).map((theme) => `    <li><span aria-hidden="true">#</span>${esc(theme)}</li>`).join("\n"),
   PRODUCTS: optionalSection("products", "関わったプロダクト", site.products, (item) => `    <li><p class="rec-title">${phraseHtml(item.name)}</p><p class="rec-sub">${phraseHtml(item.role)}</p><p>${phraseHtml(item.description)}</p></li>`),
   CAREER: phraseHtml(site.career),
@@ -654,12 +669,14 @@ const privacy = fill(privacyTemplate, {
 
 if (html.includes("{{") || archive.includes("{{") || privacy.includes("{{")) throw new Error("unfilled placeholder remains");
 
+const rubyEngine = await createRubyEngine(root);
+
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(path.join(dist, "archive"), { recursive: true });
 fs.mkdirSync(path.join(dist, "privacy"), { recursive: true });
-fs.writeFileSync(path.join(dist, "index.html"), phraseDocument(html));
-fs.writeFileSync(path.join(dist, "archive", "index.html"), phraseDocument(archive));
-fs.writeFileSync(path.join(dist, "privacy", "index.html"), phraseDocument(privacy));
+fs.writeFileSync(path.join(dist, "index.html"), phraseDocument(rubyDocument(html, rubyEngine)));
+fs.writeFileSync(path.join(dist, "archive", "index.html"), phraseDocument(rubyDocument(archive, rubyEngine)));
+fs.writeFileSync(path.join(dist, "privacy", "index.html"), phraseDocument(rubyDocument(privacy, rubyEngine)));
 fs.writeFileSync(path.join(dist, "llms.txt"), llmsText(site));
 fs.writeFileSync(path.join(dist, "llms-full.txt"), llmsFullText(site, events, works));
 for (const name of ["favicon.ico", "apple-touch-icon.png", "events.json", "works.json"]) {
@@ -670,6 +687,11 @@ const logoDir = path.join(root, "public", "logos");
 fs.mkdirSync(path.join(dist, "logos"), { recursive: true });
 for (const name of fs.readdirSync(logoDir)) {
   fs.copyFileSync(path.join(logoDir, name), path.join(dist, "logos", name));
+}
+const fontDir = path.join(root, "public", "fonts");
+fs.mkdirSync(path.join(dist, "fonts"), { recursive: true });
+for (const name of fs.readdirSync(fontDir)) {
+  fs.copyFileSync(path.join(fontDir, name), path.join(dist, "fonts", name));
 }
 const photoSrc = site.photo && typeof site.photo.src === "string" ? site.photo.src.trim() : "";
 if (photoSrc) {
