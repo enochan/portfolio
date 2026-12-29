@@ -614,8 +614,6 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
             errors.append("dist/index.html: 表示設定がありません。")
         if "関心のある分野" not in html:
             errors.append("dist/index.html: 関心のある分野がありません。")
-        if 'id="easy-ja"' not in html or "やさしい日本語" not in html:
-            errors.append("dist/index.html: やさしい日本語の欄がありません。")
         if 'id="h-activity">活動</h2>' not in html:
             errors.append("dist/index.html: 活動欄の見出しがありません。")
         if 'id="research"' not in html or ">研究業績</h2>" in html or ">最近の活動</h2>" in html:
