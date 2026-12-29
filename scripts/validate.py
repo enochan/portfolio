@@ -48,6 +48,7 @@ LOGO_FILES = {
     "researchmap-130.gif",
     "instagram-glyph-gradient.png",
     "facebook-logo-primary.png",
+    "youtube-icon-red.png",
 }
 
 SITE_URL = "https://denomoto.ai/"
@@ -436,6 +437,7 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
             "logos/zenn-mark.svg": "Zenn",
             "logos/instagram-glyph-gradient.png": "Instagram",
             "logos/facebook-logo-primary.png": "Facebook",
+            "logos/youtube-icon-red.png": "YouTube（みんなのアクセス）",
         }
         for img in re.findall(r"<img\b[^>]*>", html):
             src_match = re.search(r'src="([^"]+)"', img)
@@ -457,6 +459,7 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
             ("Zenn", "logos/zenn-mark.svg"),
             ("Instagram", "logos/instagram-glyph-gradient.png"),
             ("Facebook", "logos/facebook-logo-primary.png"),
+            ("YouTube（みんなのアクセス）", "logos/youtube-icon-red.png"),
         ):
             logo_link = re.search(
                 rf'<a class="link-logo-only" href="[^"]+"><img class="link-logo[^"]*" src="{re.escape(src)}" alt="{re.escape(label)}"[^>]*><span class="link-name" aria-hidden="true">{re.escape(label)}</span></a>',

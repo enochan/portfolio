@@ -12,8 +12,12 @@
   function placeName(link) {
     const tip = link.querySelector(".link-name");
     if (!tip) return;
-    tip.style.left = "50%";
-    tip.style.transform = "translateX(-50%)";
+    tip.style.left = "0";
+    tip.style.transform = "none";
+    const linkRect = link.getBoundingClientRect();
+    const tipRect = tip.getBoundingClientRect();
+    const centered = linkRect.left + (linkRect.width - tipRect.width) / 2;
+    tip.style.left = `${centered - linkRect.left}px`;
     const pad = 8;
     const rect = tip.getBoundingClientRect();
     let shift = 0;
@@ -21,7 +25,7 @@
     if (rect.right + shift > window.innerWidth - pad) {
       shift = window.innerWidth - pad - rect.right;
     }
-    if (shift) tip.style.transform = `translateX(calc(-50% + ${shift}px))`;
+    if (shift) tip.style.transform = `translateX(${shift}px)`;
   }
 
   function dismissVisible() {
