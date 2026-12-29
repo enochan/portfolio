@@ -46,7 +46,6 @@ LOGO_FILES = {
     "note-logo.svg",
     "zenn-mark.svg",
     "researchmap-130.gif",
-    "youtube-icon-red.png",
     "instagram-glyph-gradient.png",
     "facebook-logo-primary.png",
 }
@@ -435,7 +434,6 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
             "logos/note-logo.svg": "note",
             "logos/researchmap-130.gif": "researchmap",
             "logos/zenn-mark.svg": "Zenn",
-            "logos/youtube-icon-red.png": "YouTube（みんなのアクセス）",
             "logos/instagram-glyph-gradient.png": "Instagram",
             "logos/facebook-logo-primary.png": "Facebook",
         }
@@ -457,7 +455,6 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
             ("note", "logos/note-logo.svg"),
             ("researchmap", "logos/researchmap-130.gif"),
             ("Zenn", "logos/zenn-mark.svg"),
-            ("YouTube（みんなのアクセス）", "logos/youtube-icon-red.png"),
             ("Instagram", "logos/instagram-glyph-gradient.png"),
             ("Facebook", "logos/facebook-logo-primary.png"),
         ):
