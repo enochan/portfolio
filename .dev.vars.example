@@ -1,0 +1,3 @@
+# ローカル確認用。コピーして .dev.vars にする。Git には入れない。
+# Turnstile のテスト用シークレット。本番の値は wrangler secret で入れる。
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA

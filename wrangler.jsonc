@@ -17,6 +17,41 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api", "/api/*"]
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "denomoto-contact",
+      "database_id": "19f30bfa-71d9-444d-b1b1-6faac1c7fec4",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // 本番の Turnstile サイトキー。公開してよい値
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAHH3Q2FWAtl0qPr_",
+    "TURNSTILE_HOSTNAMES": "denomoto.ai"
+  },
+  "env": {
+    "dev": {
+      "name": "denomoto-portfolio-dev",
+      "assets": {
+        "directory": "./dist",
+        "binding": "ASSETS",
+        "run_worker_first": ["/api", "/api/*"]
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "denomoto-contact-dev",
+          "database_id": "0efa09bc-0cba-478e-9a5b-07a0eaff58d5",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "vars": {
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAHH3RB-GL3aNMTKZ",
+        "TURNSTILE_HOSTNAMES": "dev.denomoto.ai,localhost,127.0.0.1"
+      }
+    }
+  },
   "observability": {
     "enabled": true,
     "logs": {
