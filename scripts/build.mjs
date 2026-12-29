@@ -407,56 +407,157 @@ function resolveHeroLinks(site) {
   }).filter(Boolean);
 }
 
-function llmsText(site, works) {
+const COPYRIGHT = "© 榎本大貴 / Daiki Enomoto 2026";
+
+function llmsLink(label, href, note) {
+  return note ? `- [${label}](${href}): ${note}` : `- [${label}](${href})`;
+}
+
+function llmsText(site) {
   const url = site.siteUrl;
-  const counts = { paper: 0, patent: 0, award: 0, book: 0 };
-  for (const work of works) counts[work.type] = (counts[work.type] || 0) + 1;
-  const layers = site.layers.map((layer) => `  - ${layer.title}：${layer.body}`).join("\n");
-  const links = site.links
-    .map((link) => {
-      if (link.label === "researchmap") return `- [researchmap](${link.url})：${site.llms.presentationsNote}`;
-      return `- [${link.label}](${link.url})`;
-    })
-    .join("\n");
+  const links = (site.links || []).map((link) => {
+    if (link.label === "researchmap") {
+      return llmsLink("researchmap", link.url, site.llms.presentationsNote);
+    }
+    return llmsLink(link.label, link.url);
+  });
   return `# ${site.name}
 
 > ${site.llms.summary}
 
 ${site.llms.intro}
 
-## 主な活動
+## ページ
 
-- 考えていること
-${layers}
-- ${site.llms.talks}
-- ${site.llms.writes}
-- ${site.llms.archive} ${url}archive/
+${llmsLink("トップ", url, "プロフィール、考えていること、関心のある分野、活動、これまでの歩み、リンク")}
+${llmsLink("活動と研究の全件", url + "archive/", site.llms.archive)}
+${llmsLink("llms-full.txt", url + "llms-full.txt", "このサイトに載せている内容をまとめた Markdown")}
+
+## 公開データ
+
+${llmsLink("events.json", url + "events.json", "活動と経歴")}
+${llmsLink("works.json", url + "works.json", "研究業績。全一覧と書誌は researchmap が正本")}
+
+## 外部リンク
+
+${links.join("\n")}
+${llmsLink("researchmap の発表", site.presentationsUrl, "学会発表の一覧")}
+`;
+}
+
+function mdEventLine(item) {
+  const date = item.dateLabel || visibleDate(item.date);
+  const tag = eventTag(item);
+  const media = item.media ? `（${item.media}）` : "";
+  const title = item.url ? `[${item.title}](${item.url})` : item.title;
+  const bits = [date, tag, title + media].filter(Boolean);
+  const detail = item.detail ? ` — ${item.detail}` : "";
+  return `- ${bits.join(" ｜ ")}${detail}`;
+}
+
+function mdWorkLine(item) {
+  const tag = workTag(item);
+  const meta = [];
+  if (item.year) meta.push(item.year);
+  if (item.type === "patent" && item.number) meta.push(item.number);
+  if (item.reviewed) meta.push("査読あり");
+  const bits = [tag, ...meta, item.title].filter(Boolean);
+  const sub = [];
+  if (item.work) sub.push("「" + item.work + "」");
+  if (item.venue) sub.push(item.venue);
+  if (item.people) sub.push(item.people);
+  if (item.note) sub.push(item.note);
+  const extra = sub.length ? ` — ${sub.join("。")}。` : "";
+  return `- ${bits.join(" ｜ ")}${extra}`;
+}
+
+function optionalMdSection(heading, items, render) {
+  if (!Array.isArray(items) || items.length === 0) return "";
+  return `## ${heading}
+
+${items.map(render).join("\n")}
+`;
+}
+
+function llmsFullText(site, events, works) {
+  const url = site.siteUrl;
+  const activities = sortByDateDesc(events.filter((item) => item.type !== "career"));
+  const careerItems = sortByDateDesc(events.filter((item) => item.type === "career"));
+  const workOrder = ["paper", "patent", "award", "book"];
+  const workBlocks = workOrder
+    .map((type) => {
+      const items = works.filter((item) => item.type === type);
+      if (!items.length) return "";
+      return `### ${WORK_TAGS[type]}
+
+${items.map(mdWorkLine).join("\n")}
+`;
+    })
+    .filter(Boolean)
+    .join("\n");
+  const products = optionalMdSection("関わったプロダクト", site.products, (item) => `- ${item.name}：${item.role}。${item.description}`);
+  const books = optionalMdSection("紹介したい本", site.recommendedBooks, (item) => `- ${item.title}${item.note ? "：" + item.note : ""}`);
+  const apps = optionalMdSection("試してみる", site.apps, (item) => `- [${item.name}](${item.url})${item.description ? "：" + item.description : ""}`);
+  const links = (site.links || []).map((link) => llmsLink(link.label, link.url)).join("\n");
+  return `# ${site.name}
+
+> ${site.llms.summary}
+
+${site.llms.intro}
+
+出典: ${url}
+
+## プロフィール
+
+- 名前：${site.name}
+- 肩書き：${(site.roleLines || []).join("／")}
+- ${site.eyebrow}
+- ${site.visionLead}${site.visionRest}
+- アクセシビリティとは「${site.definition}」だと考えます。
+- ${site.career}
+
+## 関心のある分野
+
+${(site.themes || []).map((theme) => `- ${theme}`).join("\n")}
+
+${products}${books}## 活動
+
+${site.llms.talks}
+${site.llms.writes}
+
+${activities.map(mdEventLine).join("\n")}
+
+全件: ${url}archive/
+
+## これまでの歩み
+
+${careerItems.map(mdEventLine).join("\n")}
+
+### 学歴
+
+${(site.education || []).map((line) => `- ${line}`).join("\n")}
+
+### 所属学会
+
+${site.societies}
 
 ## 研究業績
 
-- ${site.llms.researchLead}
-- ${site.llms.patents}
-- ページに出している論文は${counts.paper}件、受賞は${counts.award}件、書籍は${counts.book}件です。${site.llms.worksNote}
-- ${site.llms.education}
-- ${site.llms.societies}
+${site.llms.researchLead}
+${site.llms.patents}
+
+${workBlocks}
+${site.llms.presentationsNote}
+
+${apps}## リンク
+
+${llmsLink("ポートフォリオサイト", url)}
+${links}
 
 ## このサイトで守っていること
 
-${site.practice.map((line) => `- ${line}`).join("\n")}
+${(site.practice || []).map((line) => `- ${line}`).join("\n")}
 - ${site.practiceOutside}
-
-## 連絡
-
-- [お問い合わせフォーム](${url}#contact)：${site.llms.contactLead}
-- ${site.llms.contactFields}
-- ${site.llms.contactRequest}
-- ${site.llms.contactReply}
-- ${site.llms.contactFormSubmit}
-
-## リンク
-
-- [ポートフォリオサイト](${url})：${site.llms.siteBlurb}
-${links}
 `;
 }
 
@@ -525,6 +626,7 @@ const html = fill(template, {
   TEXT_LINKS: groupedLinks.textLinks.map((link) => linkHtml(link)).join("\n"),
   PRACTICE: site.practice.map((line) => `    <li>${esc(line)}</li>`).join("\n"),
   PRACTICE_OUTSIDE: esc(site.practiceOutside),
+  COPYRIGHT: esc(COPYRIGHT),
 });
 
 const archive = fill(archiveTemplate, {
@@ -537,6 +639,7 @@ const archive = fill(archiveTemplate, {
   EVENT_COUNT: String(events.length + works.length),
   TIMELINE: timelineHtml(events, works),
   PRESENTATIONS: esc(site.presentationsUrl),
+  COPYRIGHT: esc(COPYRIGHT),
 });
 
 if (html.includes("{{") || archive.includes("{{")) throw new Error("unfilled placeholder remains");
@@ -545,7 +648,8 @@ fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(path.join(dist, "archive"), { recursive: true });
 fs.writeFileSync(path.join(dist, "index.html"), phraseDocument(html));
 fs.writeFileSync(path.join(dist, "archive", "index.html"), phraseDocument(archive));
-fs.writeFileSync(path.join(dist, "llms.txt"), llmsText(site, works));
+fs.writeFileSync(path.join(dist, "llms.txt"), llmsText(site));
+fs.writeFileSync(path.join(dist, "llms-full.txt"), llmsFullText(site, events, works));
 for (const name of ["favicon.ico", "apple-touch-icon.png", "events.json", "works.json"]) {
   fs.copyFileSync(path.join(root, name), path.join(dist, name));
 }
