@@ -395,13 +395,6 @@ ${items.map(render).join("\n")}
   </section>`;
 }
 
-function eyebrowHtml(text) {
-  return String(text)
-    .split(/\s*×\s*/)
-    .map((part) => `<span class="ph">${esc(part)}</span>`)
-    .join(" × ");
-}
-
 function keepHtml(text, parts) {
   if (parts.join("") !== text) return phraseHtml(text);
   return parts.map((part) => `<span class="ph">${esc(part)}</span>`).join("");
@@ -570,7 +563,6 @@ ${site.llms.intro}
 
 - 名前：${site.name}
 - 肩書き：${(site.roleLines || []).join("／")}
-- ${site.eyebrow}
 - ${site.visionLead}${site.visionRest}
 - アクセシビリティとは「${site.definition}」だと考えます。
 - ${site.career}
@@ -661,7 +653,6 @@ const html = fill(template, {
   NAME: esc(site.name),
   PHOTO: photoHtml(site),
   ROLE: roleHtml(site.roleLines),
-  EYEBROW: eyebrowHtml(site.eyebrow),
   VISION: visionHtml(site),
   DEFINITION: definitionHtml(site.definition),
   INTERESTS: (site.themes || []).map((theme) => `    <li><span aria-hidden="true">#</span>${esc(theme)}</li>`).join("\n"),

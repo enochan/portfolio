@@ -212,7 +212,6 @@ html:not(.js) .settings-btn { display: none; }
   flex: 1 1 16em;
   min-width: min(100%, 16em);
 }
-.poster-kicker { margin: 22px 0 12px; font-size: 1rem; font-weight: 700; color: var(--cobalt-sub); letter-spacing: .02em; }
 .poster-headline {
   font-size: min(1.75rem, calc((100vw - 42px) / 9.1));
   font-weight: 800; line-height: 1.38; margin: 0 0 24px; letter-spacing: -.025em;
@@ -680,7 +679,6 @@ html.mode-xlarge .nowrap { white-space: normal; }
 @media (min-width: 900px) {
   .band-inner { padding: 48px 40px; }
   header.band-cobalt .band-inner { padding-top: 20px; padding-bottom: 48px; }
-  .poster-kicker { margin-top: 36px; font-size: 1.125rem; }
   html:not(.mode-large) .poster-headline,
   .poster-headline { font-size: clamp(2.4rem, 4.2vw, 3.6rem); line-height: 1.28; max-width: none; }
   html:not(.mode-large) .poster-headline .keep { white-space: normal; }
