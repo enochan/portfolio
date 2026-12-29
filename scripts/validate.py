@@ -41,7 +41,16 @@ PUBLIC_FILES = {
     "apple-touch-icon.png",
     "_headers",
 }
-PUBLIC_DIRS = {"archive", "logos", "privacy"}
+PUBLIC_DIRS = {"archive", "logos", "privacy", "fonts"}
+FONT_FILES = {
+    "biz-udpgothic-regular.v1.051.woff2",
+    "biz-udpgothic-bold.v1.051.woff2",
+    "biz-udpmincho-regular.v1.06.woff2",
+    "biz-udpmincho-bold.v1.06.woff2",
+    "OFL-BIZ-UDGothic.txt",
+    "OFL-BIZ-UDMincho.txt",
+    "SOURCE.txt",
+}
 LOGO_FILES = {
     "x-glyph-white.png",
     "note-glyph-white.png",
@@ -57,6 +66,13 @@ COPYRIGHT = "© 榎本大貴 / Daiki Enomoto 2026"
 PHOTO_NAME = re.compile(r"^[A-Za-z0-9._-]+\.(jpg|jpeg|png|webp)$", re.IGNORECASE)
 EMAIL_RE = re.compile(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", re.IGNORECASE)
 PHONE_RE = re.compile(r"(?:\+81|0)\d{1,4}-\d{1,4}-\d{3,4}")
+
+
+def strip_ruby(html: str) -> str:
+    html = re.sub(r"<rt\b[^>]*>.*?</rt>", "", html, flags=re.I | re.S)
+    html = re.sub(r"<rp\b[^>]*>.*?</rp>", "", html, flags=re.I | re.S)
+    html = re.sub(r"</?(?:ruby|rb)\b[^>]*>", "", html, flags=re.I)
+    return html
 
 
 def photo_src(site: object) -> str:
@@ -359,6 +375,17 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
             errors.append(f"dist/logos/: 必要なファイルがありません: {logo_missing}")
         if any(path.is_dir() for path in logo_dir.iterdir()):
             errors.append("dist/logos/: 公開しないディレクトリがあります。")
+    font_dir = DIST / "fonts"
+    if font_dir.is_dir():
+        font_names = {path.name for path in font_dir.iterdir() if path.is_file()}
+        font_extra = sorted(font_names - FONT_FILES)
+        font_missing = sorted(FONT_FILES - font_names)
+        if font_extra:
+            errors.append(f"dist/fonts/: 公開しないファイルがあります: {font_extra}")
+        if font_missing:
+            errors.append(f"dist/fonts/: 必要なファイルがありません: {font_missing}")
+        if any(path.is_dir() for path in font_dir.iterdir()):
+            errors.append("dist/fonts/: 公開しないディレクトリがあります。")
     archive_path = DIST / "archive" / "index.html"
     if not archive_path.exists():
         errors.append("dist/archive/index.html: 全件ページがありません。")
@@ -369,7 +396,7 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         if not llms_full_path.exists():
             errors.append("dist/llms-full.txt: ファイルがありません。")
         return
-    html = html_path.read_text(encoding="utf-8").replace("\u200b", "").replace("\u2060", "").replace("\u00a0", " ")
+    html = strip_ruby(html_path.read_text(encoding="utf-8")).replace("\u200b", "").replace("\u2060", "").replace("\u00a0", " ")
     html_text = re.sub(r"<[^>]+>", "", html)
     llms = llms_path.read_text(encoding="utf-8")
     llms_full = llms_full_path.read_text(encoding="utf-8")
@@ -427,7 +454,7 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         errors.append("dist/index.html: llms.txt への参照がありません。")
     if "README" in html or "wrangler" in html:
         errors.append("dist/index.html: 公開用ではない文言が含まれています。")
-    archive = archive_path.read_text(encoding="utf-8").replace("\u200b", "").replace("\u2060", "").replace("\u00a0", " ") if archive_path.exists() else ""
+    archive = strip_ruby(archive_path.read_text(encoding="utf-8")).replace("\u200b", "").replace("\u2060", "").replace("\u00a0", " ") if archive_path.exists() else ""
     archive_text = re.sub(r"<[^>]+>", "", archive)
     if "{{" in archive:
         errors.append("dist/archive/index.html: 未置換のテンプレート記号が残っています。")
@@ -444,7 +471,7 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         errors.append("dist/privacy/index.html: プライバシーポリシーのページがありません。")
         privacy = ""
     else:
-        privacy = privacy_path.read_text(encoding="utf-8").replace("\u200b", "").replace("\u2060", "").replace("\u00a0", " ")
+        privacy = strip_ruby(privacy_path.read_text(encoding="utf-8")).replace("\u200b", "").replace("\u2060", "").replace("\u00a0", " ")
     if privacy:
         if "{{" in privacy:
             errors.append("dist/privacy/index.html: 未置換のテンプレート記号が残っています。")
