@@ -195,8 +195,31 @@ function joinLine2(bits) {
 
 function eventLine2(item) {
   if (item.type === "write") return textBit(item.media);
-  if (item.type === "talk" || item.type === "career") return textBit(item.detail);
+  if (item.type === "talk" || item.type === "career" || item.type === "make") return textBit(item.detail);
   return textBit(item.detail) || textBit(item.media);
+}
+
+const FILTER_KINDS = [
+  { type: "talk", label: "登壇・講座", swatch: "var(--cobalt)" },
+  { type: "write", label: "執筆・インタビュー", swatch: "var(--ink)" },
+  { type: "make", label: "製作", swatch: "var(--invalid)" },
+  { type: "career", label: "経歴", swatch: "var(--yellow)" },
+  { type: "paper", label: "論文", swatch: "var(--ink)" },
+  { type: "patent", label: "特許", swatch: "var(--cobalt)" },
+  { type: "award", label: "受賞", swatch: "var(--yellow)" },
+  { type: "book", label: "書籍", swatch: "var(--ink-sub)" },
+];
+
+function filterChoicesHtml(events, works) {
+  const present = new Set(
+    [...events, ...works]
+      .map((item) => (item && typeof item.type === "string" ? item.type : ""))
+      .filter(Boolean),
+  );
+  return FILTER_KINDS
+    .filter((kind) => present.has(kind.type))
+    .map((kind) => `      <label class="choice"><input type="radio" name="tl-kind" value="${esc(kind.type)}"><span class="sw" style="background:${kind.swatch}" aria-hidden="true"></span>${esc(kind.label)}</label>`)
+    .join("\n");
 }
 
 function workLine2(item) {
@@ -457,7 +480,7 @@ ${llmsLink("llms-full.txt", url + "llms-full.txt", "このサイトに載せて�
 
 ## 公開データ
 
-${llmsLink("events.json", url + "events.json", "活動と経歴")}
+${llmsLink("events.json", url + "events.json", "活動、製作、経歴")}
 ${llmsLink("works.json", url + "works.json", "研究業績。全一覧と書誌は researchmap が正本")}
 
 ## 外部リンク
@@ -650,6 +673,7 @@ const archive = fill(archiveTemplate, {
   WORKS_GUIDE: esc(site.worksGuide),
   RESEARCHMAP: esc(site.researchmapUrl),
   EVENT_COUNT: String(events.length + works.length),
+  FILTERS: filterChoicesHtml(events, works),
   TIMELINE: timelineHtml(events, works),
   PRESENTATIONS: esc(site.presentationsUrl),
   COPYRIGHT: esc(COPYRIGHT),

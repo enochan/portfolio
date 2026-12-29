@@ -13,7 +13,7 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 
-EVENT_TYPES = {"talk", "write", "career"}
+EVENT_TYPES = {"talk", "write", "career", "make"}
 EVENT_REQUIRED = {"date", "type", "label", "title"}
 EVENT_ALLOWED = EVENT_REQUIRED | {"detail", "media", "url", "dateLabel"}
 
@@ -126,10 +126,10 @@ def validate_events(data: object, errors: list[str]) -> None:
                 errors.append(f"{prefix}: 必須キー `{key}` がありません。")
         event_type = item.get("type")
         if "type" in item and event_type not in EVENT_TYPES:
-            errors.append(f"{prefix}.type: talk / write / career のいずれかを指定してください。")
+            errors.append(f"{prefix}.type: talk / write / career / make のいずれかを指定してください。")
         if "date" in item and not is_valid_event_date(item.get("date"), event_type):
             errors.append(
-                f"{prefix}.date: 登壇と執筆は YYYY-MM-DD、経歴は YYYY-MM または YYYY-MM-DD の実在する日付にしてください。"
+                f"{prefix}.date: 登壇・執筆・製作は YYYY-MM-DD、経歴は YYYY-MM または YYYY-MM-DD の実在する日付にしてください。"
             )
         for key in ("label", "title"):
             if key in item and not is_non_empty_str(item[key]):
@@ -511,6 +511,27 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         errors.append("dist/archive/index.html: 活動と研究は一つの欄にしてください。")
     if "kind-tag" not in archive:
         errors.append("dist/archive/index.html: 種類のタグがありません。")
+    present_types = set()
+    if isinstance(events, list):
+        present_types.update(item.get("type") for item in events if isinstance(item, dict) and is_non_empty_str(item.get("type")))
+    if isinstance(works, list):
+        present_types.update(item.get("type") for item in works if isinstance(item, dict) and is_non_empty_str(item.get("type")))
+    for kind, label in (
+        ("talk", "登壇・講座"),
+        ("write", "執筆・インタビュー"),
+        ("make", "製作"),
+        ("career", "経歴"),
+        ("paper", "論文"),
+        ("patent", "特許"),
+        ("award", "受賞"),
+        ("book", "書籍"),
+    ):
+        needle = f'name="tl-kind" value="{kind}"'
+        if kind in present_types:
+            if needle not in archive:
+                errors.append(f"dist/archive/index.html: {label} の絞り込みがありません。")
+        elif needle in archive:
+            errors.append(f"dist/archive/index.html: {label} の項目がないのに絞り込みが出ています。")
     if ":focus-visible { outline: 3px solid var(--ink)" not in html or ":focus-visible { outline: 3px solid var(--ink)" not in archive:
         errors.append("dist/: トップと全件ページのフォーカス表示が共通CSSになっていません。")
     if ".skip-link:focus-visible" not in html or ".skip-link:focus-visible" not in archive:
