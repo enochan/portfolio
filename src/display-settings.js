@@ -7,23 +7,42 @@
   const closeBtn = document.getElementById("btn-close");
   const resetBtn = document.getElementById("btn-reset");
   if (!toggleBtn || !panel || !statusEl || !closeBtn || !resetBtn) return;
-  const options = [
-    { key: "large", id: "btn-large", cls: "mode-large", label: "文字を大きく" },
-    { key: "wide", id: "btn-wide", cls: "mode-wide", label: "行間を広く" },
+  const TEXT_LEVELS = ["standard", "large", "xlarge"];
+  const LEADING_LEVELS = ["standard", "wide", "wider"];
+  const TEXT_LABELS = { standard: "標準", large: "大", xlarge: "特大" };
+  const LEADING_LABELS = { standard: "標準", wide: "広い", wider: "もっと広い" };
+  const toggles = [
     { key: "contrast", id: "btn-contrast", cls: "mode-contrast", label: "高コントラスト" },
     { key: "motion", id: "btn-motion", cls: "reduce-motion", label: "動きを止める" },
   ];
   const mqMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const mqContrast = matchMedia("(prefers-contrast: more)");
   let overrides = {};
+  let migrated = false;
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
     if (saved && typeof saved === "object") {
-      for (const o of options) if (typeof saved[o.key] === "boolean") overrides[o.key] = saved[o.key];
+      if (TEXT_LEVELS.includes(saved.text)) overrides.text = saved.text;
+      else if (saved.large === true) {
+        overrides.text = "large";
+        migrated = true;
+      } else if (saved.large === false) {
+        overrides.text = "standard";
+        migrated = true;
+      }
+      if (LEADING_LEVELS.includes(saved.leading)) overrides.leading = saved.leading;
+      else if (saved.wide === true) {
+        overrides.leading = "wide";
+        migrated = true;
+      } else if (saved.wide === false) {
+        overrides.leading = "standard";
+        migrated = true;
+      }
+      for (const o of toggles) if (typeof saved[o.key] === "boolean") overrides[o.key] = saved[o.key];
     }
   } catch (e) {}
 
-  const defaults = () => ({ large: false, wide: false, contrast: mqContrast.matches, motion: mqMotion.matches });
+  const defaults = () => ({ text: "standard", leading: "standard", contrast: mqContrast.matches, motion: mqMotion.matches });
   const current = () => ({ ...defaults(), ...overrides });
   const still = () => mqMotion.matches || current().motion;
   let isOpen = false;
@@ -40,9 +59,22 @@
     root.style.scrollPaddingBottom = isOpen ? panel.offsetHeight + 20 + "px" : "";
   }
 
+  function setRadio(name, value) {
+    const input = panel.querySelector('input[name="' + name + '"][value="' + value + '"]');
+    if (input) input.checked = true;
+  }
+
   function apply() {
     const state = current();
-    for (const o of options) {
+    const text = TEXT_LEVELS.includes(state.text) ? state.text : "standard";
+    const leading = LEADING_LEVELS.includes(state.leading) ? state.leading : "standard";
+    root.classList.toggle("mode-large", text === "large" || text === "xlarge");
+    root.classList.toggle("mode-xlarge", text === "xlarge");
+    root.classList.toggle("mode-wide", leading === "wide" || leading === "wider");
+    root.classList.toggle("mode-wider", leading === "wider");
+    setRadio("text-size", text);
+    setRadio("leading", leading);
+    for (const o of toggles) {
       const on = !!state[o.key];
       root.classList.toggle(o.cls, on);
       const el = document.getElementById(o.id);
@@ -96,6 +128,13 @@
     updateScrollPadding();
   }
 
+  function focusable() {
+    return Array.from(panel.querySelectorAll("button:not([disabled]), input:not([disabled])")).filter((el) => {
+      if (el.type === "radio" && !el.checked) return false;
+      return true;
+    });
+  }
+
   toggleBtn.addEventListener("click", () => (isOpen ? closePanel(true) : openPanel()));
   closeBtn.addEventListener("click", () => closePanel(true));
 
@@ -107,7 +146,7 @@
       return;
     }
     if (e.key === "Tab") {
-      const items = Array.from(panel.querySelectorAll("button:not([disabled])"));
+      const items = focusable();
       const first = items[0];
       const last = items[items.length - 1];
       if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
@@ -132,7 +171,27 @@
     if (e.target !== toggleBtn) closePanel(false);
   });
 
-  for (const o of options) {
+  for (const input of panel.querySelectorAll('input[name="text-size"]')) {
+    input.addEventListener("change", () => {
+      if (!input.checked) return;
+      root.classList.add("interactive");
+      overrides.text = input.value;
+      apply();
+      save();
+      statusEl.textContent = "「文字の大きさ」を「" + TEXT_LABELS[input.value] + "」にしました";
+    });
+  }
+  for (const input of panel.querySelectorAll('input[name="leading"]')) {
+    input.addEventListener("change", () => {
+      if (!input.checked) return;
+      root.classList.add("interactive");
+      overrides.leading = input.value;
+      apply();
+      save();
+      statusEl.textContent = "「行間」を「" + LEADING_LABELS[input.value] + "」にしました";
+    });
+  }
+  for (const o of toggles) {
     document.getElementById(o.id).addEventListener("click", () => {
       root.classList.add("interactive");
       overrides[o.key] = !current()[o.key];
@@ -152,4 +211,5 @@
   mqContrast.addEventListener("change", apply);
   window.addEventListener("resize", updateScrollPadding);
   apply();
+  if (migrated) save();
 })();

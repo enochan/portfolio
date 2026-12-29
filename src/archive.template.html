@@ -20,8 +20,12 @@
   try {
     const saved = JSON.parse(localStorage.getItem("denomoto-display-settings") || "{}") || {};
     const get = (k, d) => typeof saved[k] === "boolean" ? saved[k] : d;
-    root.classList.toggle("mode-large", get("large", false));
-    root.classList.toggle("mode-wide", get("wide", false));
+    const text = saved.text === "large" || saved.text === "xlarge" || saved.text === "standard" ? saved.text : (saved.large === true ? "large" : "standard");
+    const leading = saved.leading === "wide" || saved.leading === "wider" || saved.leading === "standard" ? saved.leading : (saved.wide === true ? "wide" : "standard");
+    root.classList.toggle("mode-large", text === "large" || text === "xlarge");
+    root.classList.toggle("mode-xlarge", text === "xlarge");
+    root.classList.toggle("mode-wide", leading === "wide" || leading === "wider");
+    root.classList.toggle("mode-wider", leading === "wider");
     root.classList.toggle("mode-contrast", get("contrast", matchMedia("(prefers-contrast: more)").matches));
     root.classList.toggle("reduce-motion", get("motion", matchMedia("(prefers-reduced-motion: reduce)").matches));
   } catch (e) {}
@@ -102,8 +106,22 @@
   </div>
  </div>
  <div class="settings-grid">
-  <button class="opt-btn" id="btn-large" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">文字を大きく</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
-  <button class="opt-btn" id="btn-wide" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">行間を広く</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
+  <fieldset class="opt-set">
+   <legend>文字の大きさ</legend>
+   <div class="opt-levels">
+    <label class="opt-level"><input type="radio" name="text-size" value="standard" checked><span class="opt-check" aria-hidden="true"></span><span>標準</span></label>
+    <label class="opt-level"><input type="radio" name="text-size" value="large"><span class="opt-check" aria-hidden="true"></span><span>大</span></label>
+    <label class="opt-level"><input type="radio" name="text-size" value="xlarge"><span class="opt-check" aria-hidden="true"></span><span>特大</span></label>
+   </div>
+  </fieldset>
+  <fieldset class="opt-set">
+   <legend>行間</legend>
+   <div class="opt-levels">
+    <label class="opt-level"><input type="radio" name="leading" value="standard" checked><span class="opt-check" aria-hidden="true"></span><span>標準</span></label>
+    <label class="opt-level"><input type="radio" name="leading" value="wide"><span class="opt-check" aria-hidden="true"></span><span>広い</span></label>
+    <label class="opt-level"><input type="radio" name="leading" value="wider"><span class="opt-check" aria-hidden="true"></span><span>もっと広い</span></label>
+   </div>
+  </fieldset>
   <button class="opt-btn" id="btn-contrast" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">高コントラスト</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
   <button class="opt-btn" id="btn-motion" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">動きを止める</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
  </div>
