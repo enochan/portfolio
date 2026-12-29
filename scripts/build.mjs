@@ -108,7 +108,7 @@ function phraseBreaks(text) {
 }
 
 function phraseDocument(html) {
-  return html.replace(/<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<[^>]+>|[^<]+/gi, (chunk) => (
+  return html.replace(/<title\b[\s\S]*?<\/title>|<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<[^>]+>|[^<]+/gi, (chunk) => (
     chunk.startsWith("<") ? chunk : phraseBreaks(chunk)
   ));
 }

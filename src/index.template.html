@@ -40,13 +40,13 @@
 <a class="skip-link" href="#main">本文へスキップ</a>
 <header class="band-cobalt">
  <div class="band-inner">
-  <nav class="top-nav" aria-label="主要ナビゲーション">
-   <div class="nav-links">
-    <a href="#top">denomoto.ai</a>
-    <a href="#activity">活動</a>
-    <a href="#career">略歴</a>
+  <nav class="top-nav" aria-label="サイト内リンク">
+   <a class="site-home" href="#top">{{NAME}}</a>
+   <div class="nav-end">
+    <a class="nav-section" href="#activity">活動</a>
+    <a class="nav-section" href="#career">略歴</a>
+    <button class="settings-btn" id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings-panel">表示設定</button>
    </div>
-   <button class="settings-btn" id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings-panel">表示設定</button>
   </nav>
   <div class="hero-grid">
    <div>
@@ -60,6 +60,10 @@
      <p class="id-role">{{ROLE}}</p>
     </div>
    </div>
+   <p class="hero-actions">
+    <a href="#activity">最近の活動を見る</a>
+    <a href="#career">略歴を見る</a>
+   </p>
   </div>
  </div>
 </header>

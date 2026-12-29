@@ -84,17 +84,29 @@ header.band-cobalt .band-inner { padding-top: 14px; padding-bottom: 30px; }
   display: flex; justify-content: space-between; align-items: center; gap: 6px 10px;
   padding-bottom: 14px; border-bottom: 1px solid var(--cobalt-line); flex-wrap: wrap;
 }
-.nav-links { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.top-nav a {
+.site-home {
   color: var(--on-cobalt); text-decoration: none; font-size: 1rem; font-weight: 700;
-  min-height: 44px; min-width: 28px; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; min-width: 28px; display: inline-flex; align-items: center;
+  flex: 0 0 auto;
+}
+.nav-end {
+  display: flex; align-items: center; justify-content: flex-end;
+  gap: 0.5em 0.75em; flex: 1 1 auto; min-width: 0; flex-wrap: wrap;
+}
+.nav-section {
+  color: var(--on-cobalt); font-size: 1.125rem; font-weight: 700;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+  min-height: 44px; min-width: 44px; padding-inline: 0.15em;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 auto;
 }
 .settings-btn {
-  min-height: 44px; min-width: 44px; margin-left: auto; padding: 6px 12px;
+  min-height: 44px; min-width: 44px; margin-left: 0; padding: 6px 12px;
   background: rgba(255,255,255,.12); color: var(--on-cobalt);
   border: 1.5px solid var(--cobalt-sub); border-radius: 0;
   font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer;
   display: inline-flex; align-items: center; gap: 7px;
+  flex: 0 0 auto;
 }
 html:not(.js) .settings-btn { display: none; }
 .settings-btn[aria-expanded="true"] { background: var(--yellow); color: var(--ink); border-color: var(--yellow); }
@@ -164,6 +176,33 @@ html.mode-wide .poster-headline { line-height: 1.65; }
 .id-name { font-size: 1.25rem; font-weight: 800; margin: 0 0 2px; line-height: 1.4; }
 .id-role { font-size: 1rem; color: var(--cobalt-sub); margin: 0; line-height: 1.55; overflow-wrap: break-word; }
 html.mode-wide .id-role { line-height: 2; }
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1 1 100%;
+  gap: 0.75em;
+  margin: 1.1em 0 0;
+  max-width: 100%;
+  container-type: inline-size;
+  container-name: actions;
+}
+.hero-actions a {
+  flex: 1 1 10em;
+  min-width: min(100%, 10em);
+  min-height: max(44px, 2.75rem);
+  padding: 0.55em 0.9em;
+  display: inline-flex; align-items: center; justify-content: center;
+  text-align: center;
+  color: var(--on-cobalt);
+  background: transparent;
+  border: 1.5px solid var(--on-cobalt);
+  text-decoration: none;
+  font-size: 1rem; font-weight: 700; line-height: 1.35;
+  transition: none;
+}
+@container actions (max-width: 20.5em) {
+  .hero-actions a { flex-basis: 100%; }
+}
 
 .sec-title { font-size: 1rem; font-weight: 800; color: var(--cobalt); margin: 0 0 14px; line-height: 1.5; }
 .band-yellow .sec-title { color: var(--ink); }
@@ -311,7 +350,9 @@ html.mode-contrast .id-strip { border-width: 2px; }
 html.mode-contrast .settings-btn { background: var(--cobalt); border: 2px solid #fff; }
 html.mode-contrast .settings-btn[aria-expanded="true"] { background: var(--yellow); color: #000; border-color: var(--yellow); }
 html.mode-contrast .photo, html.mode-contrast .photo-box { background: transparent; border: 2px solid #fff; }
-html.mode-contrast .top-nav a { text-decoration: underline; text-decoration-thickness: 2px; }
+html.mode-contrast .site-home { text-decoration: underline; text-decoration-thickness: 2px; }
+html.mode-contrast .nav-section { text-decoration-thickness: 2px; }
+html.mode-contrast .hero-actions a { border-width: 2px; border-color: #fff; color: #fff; }
 html.mode-contrast .rec-list li { border-bottom-width: 2px; }
 html.mode-contrast .tags { gap: 10px; }
 html.mode-contrast .tags li { border: 2px solid #000; padding: 2px 8px; white-space: normal; }
@@ -378,7 +419,8 @@ html.mode-contrast .opt-btn { border-width: 2px; border-color: #000; }
 @media (max-width: 350px) {
   .band-inner { padding-left: 16px; padding-right: 16px; }
   .poster-headline { font-size: min(1.75rem, calc((100vw - 34px) / 9.1)); }
-  .nav-links { gap: 8px; }
+  .nav-end { gap: 0.35em 0.5em; }
+  .settings-btn { padding: 6px 8px; }
   .def { font-size: min(1.375rem, 7vw); }
   .settings-panel { width: calc(100vw - 8px); bottom: 4px; padding: 6px 8px 8px; }
   .settings-head { flex-wrap: wrap; }
@@ -425,7 +467,7 @@ html.mode-large .def { font-size: min(1.5rem, calc((100vw - 42px) / 12.2)); }
 
 html.interactive,
 html.interactive body,
-html.interactive :is(header, section, footer, nav, .id-strip, h1, h2, h3, p, ul, ol, li, a, .book-card) {
+html.interactive :is(header, section, footer, nav, .id-strip, .hero-actions, h1, h2, h3, p, ul, ol, li, a, .book-card) {
   transition-property: font-size, line-height, background-color, color, border-color, padding, gap;
   transition-duration: .3s;
   transition-timing-function: cubic-bezier(.2,.7,.2,1);

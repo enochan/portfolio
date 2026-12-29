@@ -192,6 +192,8 @@ def validate_site(data: object, works: object, errors: list[str]) -> None:
         return
     if data.get("siteUrl") != SITE_URL:
         errors.append(f"data/site.json: siteUrl は {SITE_URL} にしてください。")
+    if data.get("title") != "榎本大貴":
+        errors.append("data/site.json: title は 榎本大貴 にしてください。")
     photo = data.get("photo")
     if photo is None:
         pass
@@ -365,6 +367,16 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
     llms = llms_path.read_text(encoding="utf-8")
     if "{{" in html:
         errors.append("dist/index.html: 未置換のテンプレート記号が残っています。")
+    if "<title>榎本大貴</title>" not in html:
+        errors.append("dist/index.html: タイトルは 榎本大貴 にしてください。")
+    if 'property="og:title" content="榎本大貴"' not in html:
+        errors.append("dist/index.html: og:title は 榎本大貴 にしてください。")
+    if 'aria-label="サイト内リンク"' not in html:
+        errors.append("dist/index.html: ヘッダーのリンクは サイト内リンク のナビに入れてください。")
+    if ">denomoto.ai</a>" in html:
+        errors.append("dist/index.html: ヘッダー左上は 榎本大貴 にしてください。")
+    if 'href="#activity">最近の活動を見る</a>' not in html or 'href="#career">略歴を見る</a>' not in html:
+        errors.append("dist/index.html: 最初の画面に活動と略歴のボタンがありません。")
     if SITE_URL not in html or "https://enochan.github.io/portfolio/" in html:
         errors.append("dist/index.html: canonical などの URL が https://denomoto.ai/ になっていません。")
     if SITE_URL not in llms or "enochan.github.io" in llms:
@@ -375,6 +387,12 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
     archive_text = re.sub(r"<[^>]+>", "", archive)
     if "{{" in archive:
         errors.append("dist/archive/index.html: 未置換のテンプレート記号が残っています。")
+    if "<title>活動と研究の全件｜榎本大貴</title>" not in archive:
+        errors.append("dist/archive/index.html: タイトルは 活動と研究の全件｜榎本大貴 にしてください。")
+    if 'aria-label="サイト内リンク"' not in archive:
+        errors.append("dist/archive/index.html: ヘッダーのリンクは サイト内リンク のナビに入れてください。")
+    if ">denomoto.ai</a>" in archive:
+        errors.append("dist/archive/index.html: ヘッダー左上は 榎本大貴 にしてください。")
     if 'id="settings-toggle"' not in archive or 'aria-controls="settings-panel"' not in archive:
         errors.append("dist/archive/index.html: 表示設定がありません。")
     if ":focus-visible { outline: 3px solid var(--ink)" not in html or ":focus-visible { outline: 3px solid var(--ink)" not in archive:
