@@ -21,7 +21,6 @@
   ];
   const mqMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const mqContrast = matchMedia("(prefers-contrast: more)");
-  const mqDark = matchMedia("(prefers-color-scheme: dark)");
   let overrides = {};
   let migrated = false;
   try {
@@ -52,7 +51,7 @@
   const defaults = () => ({
     text: "standard",
     leading: "standard",
-    bg: mqDark.matches ? "dark" : "white",
+    bg: "white",
     font: "standard",
     contrast: mqContrast.matches,
     ruby: false,
@@ -82,7 +81,7 @@
     const state = current();
     const text = TEXT_LEVELS.includes(state.text) ? state.text : "standard";
     const leading = LEADING_LEVELS.includes(state.leading) ? state.leading : "standard";
-    const bg = BG_LEVELS.includes(state.bg) ? state.bg : (mqDark.matches ? "dark" : "white");
+    const bg = BG_LEVELS.includes(state.bg) ? state.bg : "white";
     const font = FONT_LEVELS.includes(state.font) ? state.font : "standard";
     root.classList.toggle("mode-large", text === "large" || text === "xlarge");
     root.classList.toggle("mode-xlarge", text === "xlarge");
@@ -232,7 +231,6 @@
   });
   mqMotion.addEventListener("change", apply);
   mqContrast.addEventListener("change", apply);
-  mqDark.addEventListener("change", apply);
   window.addEventListener("resize", updateScrollPadding);
   apply();
   if (migrated) save();

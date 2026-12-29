@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <meta name="theme-color" content="#294799">
 <title>{{TITLE}}</title>
 <meta name="description" content="{{DESCRIPTION}}">
@@ -35,7 +35,7 @@
     root.classList.toggle("mode-wide", leading === "wide" || leading === "wider");
     root.classList.toggle("mode-wider", leading === "wider");
     root.classList.toggle("mode-contrast", get("contrast", matchMedia("(prefers-contrast: more)").matches));
-    const bg = saved.bg === "white" || saved.bg === "cream" || saved.bg === "dark" ? saved.bg : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "white");
+    const bg = saved.bg === "white" || saved.bg === "cream" || saved.bg === "dark" ? saved.bg : "white";
     root.classList.toggle("bg-cream", bg === "cream");
     root.classList.toggle("bg-dark", bg === "dark");
     root.classList.toggle("font-gothic", saved.font === "gothic");
