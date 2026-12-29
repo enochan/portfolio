@@ -182,6 +182,10 @@ html.mode-wide .career-list li { padding: 21px 0; }
   text-decoration: none; gap: 0;
 }
 .f-links a:has(.link-logo-x) { justify-content: flex-start; }
+/* 44px の押せる範囲は右へ広げ、並びの幅はロゴ幅に戻す。規定余白は間隔 32px で取る */
+.f-links a:has(.link-logo-instagram),
+.f-links a:has(.link-logo-facebook) { width: 44px; margin-right: -12px; }
+.f-links a:has(.link-logo-zenn) { width: 44px; margin-right: -16px; }
 .link-logo { display: block; flex: 0 0 auto; }
 .link-logo-x { width: 24px; height: 25px; margin: 24px 4px 24px 0; }
 .link-logo-note { width: 4.5rem; height: auto; min-width: 30px; margin: 9px 0; }
