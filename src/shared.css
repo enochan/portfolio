@@ -223,7 +223,13 @@ html.mode-wide .tags li { line-height: 1.8; }
 .rec-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
 .rec-list li { padding: 15px 0; border-bottom: 1px solid var(--rule); }
 html.mode-wide .rec-list li { padding: 21px 0; }
-.rec-meta { font-family: var(--font-mono); font-size: 1rem; color: var(--ink-sub); margin: 0 0 5px; }
+.kind-tag {
+  display: inline-block; margin: 0 0 6px; padding: 1px 8px;
+  border: 1.5px solid var(--ink); color: var(--ink); background: var(--white);
+  font-size: 1rem; font-weight: 700; line-height: 1.4;
+}
+html.mode-contrast .kind-tag { border-width: 2px; border-color: #000; color: #000; }
+.rec-meta { font-family: var(--font-mono); font-size: 1rem; color: var(--ink-sub); margin: 5px 0 0; }
 .rec-title { font-size: 1.125rem; font-weight: 800; margin: 0; line-height: 1.5; overflow-wrap: break-word; text-wrap: pretty; }
 html.mode-wide .rec-title { line-height: 1.95; }
 .rec-title a { display: inline; padding-block: 2px; }
@@ -241,11 +247,7 @@ html.mode-wide .rec-title { line-height: 1.95; }
   background: var(--ink); color: var(--white);
   text-decoration: none; font-size: 1rem; font-weight: 700;
 }
-.book-card {
-  background: var(--white); padding: 16px; border: var(--card-border) solid var(--ink);
-  box-shadow: var(--card-shadow); margin-bottom: 22px;
-}
-
+#research, #works { display: block; height: 0; overflow: hidden; }
 .career-lead { font-size: 1.125rem; font-weight: 700; margin: 0 0 22px; line-height: var(--leading); max-width: var(--read); }
 .career-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--cobalt-line); }
 .career-list li { padding: 15px 0; border-bottom: 1px solid var(--cobalt-line); }
@@ -467,7 +469,7 @@ html.mode-large .def { font-size: min(1.5rem, calc((100vw - 42px) / 12.2)); }
 
 html.interactive,
 html.interactive body,
-html.interactive :is(header, section, footer, nav, .id-strip, .hero-actions, h1, h2, h3, p, ul, ol, li, a, .book-card) {
+html.interactive :is(header, section, footer, nav, .id-strip, .hero-actions, h1, h2, h3, p, ul, ol, li, a) {
   transition-property: font-size, line-height, background-color, color, border-color, padding, gap;
   transition-duration: .3s;
   transition-timing-function: cubic-bezier(.2,.7,.2,1);

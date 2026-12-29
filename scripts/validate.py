@@ -395,6 +395,10 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         errors.append("dist/archive/index.html: ヘッダー左上は 榎本大貴 にしてください。")
     if 'id="settings-toggle"' not in archive or 'aria-controls="settings-panel"' not in archive:
         errors.append("dist/archive/index.html: 表示設定がありません。")
+    if 'id="works"' not in archive or ">研究業績</h2>" in archive:
+        errors.append("dist/archive/index.html: 活動と研究は一つの欄にしてください。")
+    if "kind-tag" not in archive:
+        errors.append("dist/archive/index.html: 種類のタグがありません。")
     if ":focus-visible { outline: 3px solid var(--ink)" not in html or ":focus-visible { outline: 3px solid var(--ink)" not in archive:
         errors.append("dist/: トップと全件ページのフォーカス表示が共通CSSになっていません。")
     if ".skip-link:focus-visible" not in html or ".skip-link:focus-visible" not in archive:
@@ -435,6 +439,12 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
             errors.append("dist/index.html: 表示設定がありません。")
         if "関心のある分野" not in html:
             errors.append("dist/index.html: 関心のある分野がありません。")
+        if 'id="h-activity">活動</h2>' not in html:
+            errors.append("dist/index.html: 活動欄の見出しがありません。")
+        if 'id="research"' not in html or ">研究業績</h2>" in html or ">最近の活動</h2>" in html:
+            errors.append("dist/index.html: 活動と研究は一つの欄にしてください。")
+        if "kind-tag" not in html:
+            errors.append("dist/index.html: 種類のタグがありません。")
         if isinstance(site.get("themes"), list):
             for theme in site["themes"]:
                 if is_non_empty_str(theme) and f'<li><span aria-hidden="true">#</span>{theme}</li>' not in html:

@@ -158,19 +158,32 @@ function isUpcoming(item, today) {
   return /^\d{4}-\d{2}-\d{2}$/.test(item.date) && item.date > today;
 }
 
+const WORK_TAGS = { paper: "論文", patent: "特許", award: "受賞", book: "書籍" };
+
+function eventTag(item) {
+  return typeof item.label === "string" ? item.label.trim() : "";
+}
+
+function workTag(item) {
+  if (typeof item.type !== "string" || !item.type.trim()) return "";
+  return WORK_TAGS[item.type] || item.type;
+}
+
+function tagHtml(label) {
+  return label ? `<p class="kind-tag">${esc(label)}</p>` : "";
+}
+
 function eventCard(item, heading = "h3") {
   const media = item.media ? `（${esc(item.media)}）` : "";
   const title = item.url ? `<a href="${esc(item.url)}">${esc(item.title)}</a>` : esc(item.title);
   const detail = item.detail ? `<p class="rec-sub">${keepHtmlText(item.detail)}</p>` : "";
   const plan = item.plan ? "予定 ｜ " : "";
-  return `<li data-type="${esc(item.type)}" data-date="${esc(item.date)}"><p class="rec-meta">${plan}<time datetime="${esc(item.date)}">${esc(visibleDate(item.date, item.dateLabel))}</time> ｜ ${esc(item.label)}${media}</p><${heading} class="rec-title">${title}</${heading}>${detail}</li>`;
+  return `<li data-type="${esc(item.type || "")}" data-date="${esc(item.date || "")}">${tagHtml(eventTag(item))}<${heading} class="rec-title">${title}</${heading}><p class="rec-meta">${plan}<time datetime="${esc(item.date)}">${esc(visibleDate(item.date, item.dateLabel))}</time>${media ? " " + media : ""}</p>${detail}</li>`;
 }
 
 function workMeta(item) {
-  const label = { paper: "論文", patent: "特許", award: "受賞", book: "書籍" }[item.type] || item.type;
   const bits = [];
-  if (item.year) bits.push(esc(item.year));
-  bits.push(esc(label));
+  if (item.year) bits.push(`<time datetime="${esc(item.year)}">${esc(item.year)}</time>`);
   if (item.type === "book" && typeof item.note === "string" && item.note.includes("分担執筆")) bits.push("分担執筆");
   if (item.type === "patent" && item.number) bits.push(esc(item.number));
   if (item.reviewed) bits.push("査読あり");
@@ -187,18 +200,13 @@ function workSub(item) {
   return sub ? `<p class="rec-sub">${phraseHtml(sub)}</p>` : "";
 }
 
-function workCard(item) {
+function workCard(item, heading = "h3") {
   const english = item.lang === "en" || (/[A-Za-z]/.test(item.title) && !/[\u3040-\u30ff\u4e00-\u9faf]/.test(item.title));
   const lang = english ? ' lang="en"' : "";
   const title = english ? esc(item.title) : phraseHtml(item.title);
-  return `<li data-type="${esc(item.type)}"><p class="rec-meta">${workMeta(item)}</p><h3 class="rec-title"${lang}>${title}</h3>${workSub(item)}</li>`;
-}
-
-function bookCard(item) {
-  const english = item.lang === "en" || (/[A-Za-z]/.test(item.title) && !/[\u3040-\u30ff\u4e00-\u9faf]/.test(item.title));
-  const lang = english ? ' lang="en"' : "";
-  const title = english ? esc(item.title) : phraseHtml(item.title);
-  return `<div class="book-card"><p class="rec-meta">${workMeta(item)}</p><p class="rec-title"${lang}>${title}</p>${workSub(item)}</div>`;
+  const meta = workMeta(item);
+  const dateAttr = item.year ? ` data-date="${esc(item.year)}"` : "";
+  return `<li data-type="${esc(item.type || "")}"${dateAttr}>${tagHtml(workTag(item))}<${heading} class="rec-title"${lang}>${title}</${heading}>${meta ? `<p class="rec-meta">${meta}</p>` : ""}${workSub(item)}</li>`;
 }
 
 function careerCard(item) {
@@ -212,24 +220,69 @@ function workSortKey(item) {
   return "0000";
 }
 
-function timelineHtml(events) {
-  const sorted = sortByDateDesc(events);
+function itemDateValue(item) {
+  if (typeof item.date === "string" && item.date) return item.date;
+  if (typeof item.year === "string" && item.year) return item.year;
+  return "";
+}
+
+function dateSortParts(value) {
+  const raw = String(value || "");
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return { year: raw.slice(0, 4), precision: 3, key: raw };
+  if (/^\d{4}-\d{2}$/.test(raw)) return { year: raw.slice(0, 4), precision: 2, key: raw };
+  if (/^\d{4}$/.test(raw)) return { year: raw, precision: 1, key: raw };
+  return { year: "", precision: 0, key: "" };
+}
+
+function sortMixedDesc(entries) {
+  return entries
+    .map((entry, index) => ({ entry, index, parts: dateSortParts(itemDateValue(entry.item)) }))
+    .sort((a, b) => {
+      if (a.parts.year !== b.parts.year) {
+        if (!a.parts.year) return 1;
+        if (!b.parts.year) return -1;
+        return a.parts.year < b.parts.year ? 1 : -1;
+      }
+      if (a.parts.precision !== b.parts.precision) return b.parts.precision - a.parts.precision;
+      if (a.parts.key !== b.parts.key) return a.parts.key < b.parts.key ? 1 : -1;
+      return a.index - b.index;
+    })
+    .map((row) => row.entry);
+}
+
+function mixedCard(entry, heading = "h3") {
+  return entry.kind === "work" ? workCard(entry.item, heading) : eventCard(entry.item, heading);
+}
+
+function timelineHtml(events, works) {
+  const mixed = sortMixedDesc([
+    ...events.map((item, index) => ({ kind: "event", item, index })),
+    ...works.map((item, index) => ({ kind: "work", item, index: events.length + index })),
+  ]);
   const years = [];
   const byYear = new Map();
-  for (const item of sorted) {
-    const year = item.date.slice(0, 4);
+  const undated = [];
+  for (const entry of mixed) {
+    const year = dateSortParts(itemDateValue(entry.item)).year;
+    if (!year) {
+      undated.push(entry);
+      continue;
+    }
     if (!byYear.has(year)) {
       byYear.set(year, []);
       years.push(year);
     }
-    byYear.get(year).push(item);
+    byYear.get(year).push(entry);
   }
-  return years
-    .map((year) => {
-      const items = byYear.get(year).map((item) => "   " + eventCard(item, "h4")).join("\n");
-      return `  <div class="year">\n   <h3>${esc(year)}</h3>\n   <ol class="rec-list">\n${items}\n   </ol>\n  </div>`;
-    })
-    .join("\n");
+  const blocks = years.map((year) => {
+    const items = byYear.get(year).map((entry) => "   " + mixedCard(entry, "h4")).join("\n");
+    return `  <div class="year">\n   <h3>${esc(year)}</h3>\n   <ol class="rec-list">\n${items}\n   </ol>\n  </div>`;
+  });
+  if (undated.length) {
+    const items = undated.map((entry) => "   " + mixedCard(entry, "h4")).join("\n");
+    blocks.push(`  <div class="year" id="undated">\n   <ol class="rec-list">\n${items}\n   </ol>\n  </div>`);
+  }
+  return blocks.join("\n");
 }
 
 function photoHtml(site) {
@@ -437,9 +490,11 @@ const html = fill(template, {
   PRODUCTS: optionalSection("products", "関わったプロダクト", site.products, (item) => `    <li><p class="rec-title">${phraseHtml(item.name)}</p><p class="rec-sub">${phraseHtml(item.role)}</p><p>${phraseHtml(item.description)}</p></li>`),
   CAREER: phraseHtml(site.career),
   UPCOMING: upcomingBlock,
-  RECENT: pastActivities.slice(0, 5).map((item) => "    " + eventCard(item)).join("\n"),
-  FEATURED_WORKS: featuredWorks.map((item) => "    " + workCard(item)).join("\n"),
-  AUTHORED_BOOKS: authoredBooks.map((item) => "    " + bookCard(item)).join("\n"),
+  RECENT: sortMixedDesc([
+    ...pastActivities.slice(0, 5).map((item, index) => ({ kind: "event", item, index })),
+    ...featuredWorks.map((item, index) => ({ kind: "work", item, index: 100 + index })),
+    ...authoredBooks.map((item, index) => ({ kind: "work", item, index: 200 + index })),
+  ]).map((entry) => "    " + mixedCard(entry)).join("\n"),
   BOOKS_EXTRA: site.recommendedBooks && site.recommendedBooks.length
     ? `<section class="band-white" id="books" aria-labelledby="h-books"><div class="band-inner"><h2 class="sec-title" id="h-books">紹介したい本</h2><ol class="rec-list">${site.recommendedBooks.map((item) => `<li><p class="rec-title">${phraseHtml(item.title)}</p><p class="rec-sub">${phraseHtml(item.note || "")}</p></li>`).join("")}</ol></div></section>`
     : "",
@@ -462,10 +517,9 @@ const archive = fill(archiveTemplate, {
   SITE_URL: esc(site.siteUrl),
   WORKS_GUIDE: esc(site.worksGuide),
   RESEARCHMAP: esc(site.researchmapUrl),
-  EVENT_COUNT: String(events.length),
-  TIMELINE: timelineHtml(events),
+  EVENT_COUNT: String(events.length + works.length),
+  TIMELINE: timelineHtml(events, works),
   PRESENTATIONS: esc(site.presentationsUrl),
-  WORKS: works.map((item) => "   " + workCard(item)).join("\n"),
 });
 
 if (html.includes("{{") || archive.includes("{{")) throw new Error("unfilled placeholder remains");
