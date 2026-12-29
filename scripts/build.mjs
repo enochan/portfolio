@@ -244,7 +244,7 @@ function photoHtml(site) {
   }
   const file = path.join(root, "public", src);
   if (!fs.existsSync(file)) throw new Error("顔写真のファイルがありません: public/" + src);
-  const img = `<img class="photo" src="${esc(src)}" alt="${esc(alt)}" width="56" height="56">`;
+  const img = `<img class="photo" src="${esc(src)}" alt="${esc(alt)}" width="112" height="112">`;
   const webp = src.replace(/\.(jpg|jpeg|png)$/i, ".webp");
   if (webp !== src && fs.existsSync(path.join(root, "public", webp))) {
     return `<picture><source srcset="${esc(webp)}" type="image/webp">${img}</picture>`;
@@ -292,8 +292,13 @@ function definitionHtml(definition) {
 }
 
 function roleHtml(lines) {
+  const phrases = ["株式会社LITALICO", "LITALICO研究所", "AI統括部長", "執行役員", "「みんなのアクセス」"];
   return lines.map((line) => {
-    return `<span class="grp">${esc(line)}</span>`;
+    let html = esc(line);
+    for (const phrase of phrases) {
+      html = html.replaceAll(phrase, `<span class="nowrap">${phrase}</span>`);
+    }
+    return `<span class="grp">${html}</span>`;
   }).join("<br>");
 }
 

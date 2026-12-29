@@ -431,7 +431,7 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         if webp != src and (DIST / webp).is_file():
             if f'<picture><source srcset="{webp}" type="image/webp">' not in html:
                 errors.append("dist/index.html: 顔写真は webp を優先した picture にしてください。")
-            if 'width="56"' not in html or 'height="56"' not in html:
+            if 'width="112"' not in html or 'height="112"' not in html:
                 errors.append("dist/index.html: 顔写真に width と height がありません。")
         alt = site.get("photo", {}).get("alt", "") if isinstance(site, dict) else ""
         if is_non_empty_str(alt) and f'alt="{alt}"' not in html:
