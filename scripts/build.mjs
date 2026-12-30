@@ -163,8 +163,8 @@ function wrapTail(inner, count = 3) {
 function keepLineTails(html) {
   return html.replace(/(<h[34] class="rec-title"[^>]*>)([\s\S]*?)(<\/h[34]>)|(<p class="rec-sub">)([\s\S]*?)(<\/p>)|(<p class="career-lead">)([\s\S]*?)(<\/p>)|(<p class="def">)([\s\S]*?)(<\/p>)/g, (all, hOpen, hInner, hClose, pOpen, pInner, pClose, leadOpen, leadInner, leadClose, defOpen, defInner, defClose) => {
     if (hOpen) {
-      const linked = hInner.match(/^(<a\b[^>]*>)([\s\S]*)(<\/a>)$/);
-      if (linked) return hOpen + linked[1] + wrapTail(linked[2]) + linked[3] + hClose;
+      // リンクの中に複数行の inline-block があると、下線が最終行にしか付かない。
+      if (hInner.startsWith("<a ")) return all;
       return hOpen + wrapTail(hInner) + hClose;
     }
     if (pOpen) return pOpen + wrapTail(pInner) + pClose;
@@ -474,7 +474,7 @@ const LINK_LOGOS = {
 
 function linkHtml(link) {
   const logo = LINK_LOGOS[link.label];
-  if (!logo) return `    <li><a href="${esc(link.url)}">${esc(link.label)}</a></li>`;
+  if (!logo) return `    <li><a href="${esc(link.url)}"><span class="link-text">${esc(link.label)}</span></a></li>`;
   const name = esc(link.label);
   return `    <li><a class="link-logo-only" href="${esc(link.url)}"><img class="link-logo link-logo-${logo.kind}" src="logos/${logo.file}" alt="${name}" width="${logo.width}" height="${logo.height}"><span class="link-name" aria-hidden="true">${name}</span></a></li>`;
 }
@@ -719,7 +719,7 @@ const html = fill(template, {
     ? `<section class="band-white" id="books" aria-labelledby="h-books"><div class="band-inner"><h2 class="sec-title" id="h-books">紹介したい本</h2><ol class="rec-list">${site.recommendedBooks.map((item) => `<li><p class="rec-title">${phraseHtml(item.title)}</p><p class="rec-sub">${phraseHtml(item.note || "")}</p></li>`).join("")}</ol></div></section>`
     : "",
   WORKS_COUNT: `論文${counts.paper}・特許${counts.patent}・受賞${counts.award}・書籍${counts.book}`,
-  RESEARCHMAP: esc(site.researchmapUrl),
+  ACTIVITY_LINKS: fill(source("activity-links.html"), { RESEARCHMAP: esc(site.researchmapUrl) }),
   CAREER_ITEMS: careerItems.map((item) => "    " + careerCard(item)).join("\n"),
   EDUCATION: site.education.map((line) => `     <li>${phraseHtml(line)}</li>`).join("\n"),
   SOCIETIES: phraseHtml(site.societies),

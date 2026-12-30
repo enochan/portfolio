@@ -56,11 +56,29 @@ async function testDate(page, archive) {
   assert.equal(await page.locator(list + ' [data-type="book"]').count(), 1);
   const card = page.locator(list + ' [data-type="make"]');
   assert.equal(await card.locator(".rec-title a").getAttribute("href"), make.url);
+  assert.equal(await page.locator(".rec-title a .keep-tail").count(), 0);
   assert.equal(await card.locator("time").getAttribute("datetime"), make.date);
   if (archive) {
-    await page.check('input[value="make"]');
+    const top = page.locator("#tl-filters");
+    const bottom = page.locator("#tl-filters-bottom");
+    await top.locator('input[value="make"]').check();
+    assert.ok(await bottom.locator('input[value="make"]').isChecked());
     assert.equal(await page.textContent("#count-text"), "製作：1件を表示しています");
-    await page.check('input[value="talk"]');
+    assert.equal(await page.textContent("#count-text-bottom"), "製作：1件を表示しています");
+    await bottom.locator('input[value="talk"]').check();
+    assert.ok(await top.locator('input[value="talk"]').isChecked());
+    assert.equal(await page.textContent("#count-text"), "登壇・講座：5件を表示しています（うち予定2件）");
+    assert.equal(await page.textContent("#count-text-bottom"), await page.textContent("#count-text"));
+    assert.equal(await page.locator('#timeline-section [aria-live="polite"]').count(), 1);
+  } else {
+    const links = page.locator("#activity .activity-links");
+    assert.equal(await links.count(), 2);
+    const urls = await links.evaluateAll(groups => groups.map(group =>
+      [...group.querySelectorAll("a")].map(link => link.getAttribute("href"))));
+    assert.equal(urls[0][0], "archive/");
+    assert.equal(urls[0].length, 2);
+    assert.deepEqual(urls[0], urls[1]);
+    assert.equal(await page.locator(".activity-links ~ #recent ~ .activity-links").count(), 1);
   }
   await page.clock.fastForward(1100);
   assert.equal(await page.locator("#upcoming li").count(), 1);
@@ -71,6 +89,10 @@ async function testDate(page, archive) {
   if (archive) {
     assert.equal(await page.textContent("#count-text"), "登壇・講座：5件を表示しています");
     assert.equal(await card.isHidden(), true);
+    assert.equal(await page.textContent("#count-text-bottom"), await page.textContent("#count-text"));
+    await page.check('#tl-filters-bottom input[value="all"]');
+    assert.ok(await page.isChecked('#tl-filters input[value="all"]'));
+    assert.equal(await card.isVisible(), true);
   } else {
     assert.deepEqual(await page.locator("#recent li").evaluateAll(nodes => nodes.slice(0, 5).map(n => n.dataset.date)),
       ["2026-12-03", "2026-12-02", "2026-12-01", "2026-11-30", "2026-11-29"]);
