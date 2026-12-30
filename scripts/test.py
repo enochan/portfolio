@@ -175,6 +175,20 @@ def main() -> int:
                 html,
             ):
                 errors.append(f"{name}: URL はタイトルのリンクにしてください。")
+        if name == "index.html":
+            if 'href="#main"' not in html or '<main id="main"' not in html:
+                errors.append("index.html: スキップリンクの飛び先は main にしてください。")
+            header_at = html.find("<header")
+            hero_at = html.find('class="band-cobalt hero-band"')
+            main_at = html.find('<main id="main"')
+            if not (0 <= header_at < hero_at < main_at):
+                errors.append("index.html: 導入部はヘッダーのあと、本文の前に置いてください。")
+            if '<section class="band-cobalt hero-band" aria-labelledby="hero-title">' not in html:
+                errors.append("index.html: 導入部は名前のあるランドマークにしてください。")
+            if 'id="hero-title"' not in html:
+                errors.append("index.html: 導入部の見出しに hero-title がありません。")
+            if '<div class="band-cobalt hero-band">' in html:
+                errors.append("index.html: 導入部をランドマークの外に置かないでください。")
         if COPYRIGHT not in html:
             errors.append(f"{name}: コピーライト表記がありません。")
         if "©️" in html:
