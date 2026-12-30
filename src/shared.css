@@ -685,6 +685,9 @@ html.mode-contrast .opt-btn { border-width: 2px; border-color: #000; }
 .privacy-main li { margin: .25rem 0; }
 .f-privacy { margin: 18px 0 0; }
 .f-privacy a { font-weight: 700; }
+.easy-ja { max-width: var(--read); }
+.easy-ja p { margin: 0 0 0.85em; }
+.easy-ja p:last-child { margin-bottom: 0; }
 
 @media (max-width: 350px) {
   .band-inner { padding-left: 16px; padding-right: 16px; }
