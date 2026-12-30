@@ -1,6 +1,5 @@
 (() => {
   const root = document.documentElement;
-  const STORAGE_KEY = "denomoto-display-settings";
   const toggleBtn = document.getElementById("settings-toggle");
   const panel = document.getElementById("settings-panel");
   const statusEl = document.getElementById("settings-status");
@@ -23,30 +22,26 @@
   const mqContrast = matchMedia("(prefers-contrast: more)");
   let overrides = {};
   let migrated = false;
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    if (saved && typeof saved === "object") {
-      if (TEXT_LEVELS.includes(saved.text)) overrides.text = saved.text;
-      else if (saved.large === true) {
-        overrides.text = "large";
-        migrated = true;
-      } else if (saved.large === false) {
-        overrides.text = "standard";
-        migrated = true;
-      }
-      if (LEADING_LEVELS.includes(saved.leading)) overrides.leading = saved.leading;
-      else if (saved.wide === true) {
-        overrides.leading = "wide";
-        migrated = true;
-      } else if (saved.wide === false) {
-        overrides.leading = "standard";
-        migrated = true;
-      }
-      if (BG_LEVELS.includes(saved.bg)) overrides.bg = saved.bg;
-      if (FONT_LEVELS.includes(saved.font)) overrides.font = saved.font;
-      for (const o of toggles) if (typeof saved[o.key] === "boolean") overrides[o.key] = saved[o.key];
-    }
-  } catch (e) {}
+  const saved = displayPreferences.read();
+  if (TEXT_LEVELS.includes(saved.text)) overrides.text = saved.text;
+  else if (saved.large === true) {
+    overrides.text = "large";
+    migrated = true;
+  } else if (saved.large === false) {
+    overrides.text = "standard";
+    migrated = true;
+  }
+  if (LEADING_LEVELS.includes(saved.leading)) overrides.leading = saved.leading;
+  else if (saved.wide === true) {
+    overrides.leading = "wide";
+    migrated = true;
+  } else if (saved.wide === false) {
+    overrides.leading = "standard";
+    migrated = true;
+  }
+  if (BG_LEVELS.includes(saved.bg)) overrides.bg = saved.bg;
+  if (FONT_LEVELS.includes(saved.font)) overrides.font = saved.font;
+  for (const o of toggles) if (typeof saved[o.key] === "boolean") overrides[o.key] = saved[o.key];
 
   const defaults = () => ({
     text: "standard",
@@ -60,13 +55,6 @@
   const still = () => mqMotion.matches;
   let isOpen = false;
   let closeTimer = null;
-
-  function save() {
-    try {
-      if (Object.keys(overrides).length) localStorage.setItem(STORAGE_KEY, JSON.stringify(overrides));
-      else localStorage.removeItem(STORAGE_KEY);
-    } catch (e) {}
-  }
 
   function updateScrollPadding() {
     root.style.scrollPaddingBottom = isOpen ? panel.offsetHeight + 20 + "px" : "";
@@ -173,7 +161,7 @@
         root.classList.add("interactive");
         overrides[key] = input.value;
         apply();
-        save();
+        displayPreferences.write(overrides);
         statusEl.textContent = "「" + heading + "」を「" + labels[input.value] + "」にしました";
       });
     }
@@ -226,7 +214,7 @@
       root.classList.add("interactive");
       overrides[o.key] = !current()[o.key];
       apply();
-      save();
+      displayPreferences.write(overrides);
       statusEl.textContent = "「" + o.label + "」を" + (current()[o.key] ? "オン" : "オフ") + "にしました";
     });
   }
@@ -263,7 +251,7 @@
     root.classList.add("interactive");
     overrides = {};
     apply();
-    save();
+    displayPreferences.write(overrides);
     showResetFeedback();
   });
   mqMotion.addEventListener("change", apply);
@@ -278,5 +266,5 @@
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateNavOffset);
   apply();
-  if (migrated) save();
+  if (migrated) displayPreferences.write(overrides);
 })();

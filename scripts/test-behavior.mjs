@@ -78,6 +78,43 @@ async function testDate(page, archive) {
   }
 }
 
+async function testDisplay(page) {
+  const dev = "https://dev.denomoto.ai/";
+  const key = "denomoto-display-settings";
+  await page.addInitScript(key => {
+    if (!localStorage.getItem(key)) {
+      localStorage.setItem(key, JSON.stringify({ text: "xlarge", large: true, font: "mincho", ruby: true }));
+    }
+  }, key);
+  async function checkSize(tab, size) {
+    const actual = await tab.evaluate(() => {
+      const root = document.documentElement.classList;
+      return [document.querySelector('input[name="text-size"]:checked').value,
+        root.contains("mode-large"), root.contains("mode-xlarge"),
+        root.contains("font-mincho"), root.contains("mode-ruby")];
+    });
+    assert.deepEqual(actual, [size, size !== "standard", size === "xlarge", true, true]);
+  }
+  await page.goto(dev);
+  await checkSize(page, "standard");
+  await page.click("#settings-toggle");
+  await page.check('input[name="text-size"][value="xlarge"]');
+  await page.reload();
+  await checkSize(page, "xlarge");
+  await page.goto(dev + "archive/");
+  await checkSize(page, "xlarge");
+  const nextTab = await page.context().newPage();
+  await nextTab.goto(dev + "privacy/");
+  await checkSize(nextTab, "standard");
+  await nextTab.close();
+  await page.click("#settings-toggle");
+  await page.click("#btn-reset");
+  await page.reload();
+  assert.ok(await page.isChecked('input[name="text-size"][value="standard"]'));
+  await page.goto("https://denomoto.ai/");
+  await checkSize(page, "xlarge");
+}
+
 async function testContact(page) {
   let requests = 0, configs = 0;
   await page.route("**/api/contact-config", route => route.fulfill(++configs === 1
@@ -115,14 +152,16 @@ let browser;
 try {
   fixture(dir);
   browser = await chromium.launch();
-  for (const test of [p => testDate(p, false), p => testDate(p, true), testContact]) {
-    const page = await browser.newPage({ timezoneId: "America/New_York" });
+  for (const test of [p => testDate(p, false), p => testDate(p, true), testDisplay, testContact]) {
+    const context = await browser.newContext({ timezoneId: "America/New_York" });
+    const page = await context.newPage();
     page.setDefaultTimeout(5000);
     const errors = [];
     page.on("pageerror", error => errors.push(error));
-    await page.route("**/*", route => {
+    await context.route("**/*", route => {
       const url = new URL(route.request().url());
-      if (url.host !== "fixture.test" || !["/", "/archive/"].includes(url.pathname)) return route.abort();
+      if (!["fixture.test", "dev.denomoto.ai", "denomoto.ai"].includes(url.host)
+          || !["/", "/archive/", "/privacy/"].includes(url.pathname)) return route.abort();
       return route.fulfill({ path: path.join(dir, "dist", url.pathname, "index.html") });
     });
     try {
@@ -134,9 +173,9 @@ try {
       console.error(errors);
       throw error;
     }
-    await page.close();
+    await context.close();
   }
-  console.log("ルビ・製作・書籍・日本時間の日付変更・絞り込み・問い合わせのテストOK");
+  console.log("ルビ・製作・書籍・日本時間の日付変更・絞り込み・文字サイズ・問い合わせのテストOK");
 } finally {
   await browser?.close();
   fs.rmSync(dir, { recursive: true, force: true });

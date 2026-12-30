@@ -1,8 +1,48 @@
+const displayPreferences = (() => {
+  const key = "denomoto-display-settings";
+  const sizeKey = "denomoto-preview-text-size";
+  const preview = location.hostname === "dev.denomoto.ai";
+
+  function read() {
+    let saved = {};
+    try {
+      const data = JSON.parse(localStorage.getItem(key));
+      if (data && typeof data === "object") saved = data;
+    } catch {}
+    if (preview) {
+      // Each preview tab starts at standard size, including with legacy settings.
+      delete saved.large;
+      delete saved.text;
+      try {
+        saved.text = sessionStorage.getItem(sizeKey) || "standard";
+      } catch {}
+    }
+    return saved;
+  }
+
+  function write(settings) {
+    const persistent = { ...settings };
+    if (preview) {
+      delete persistent.text;
+      try {
+        if (settings.text) sessionStorage.setItem(sizeKey, settings.text);
+        else sessionStorage.removeItem(sizeKey);
+      } catch {}
+    }
+    try {
+      if (Object.keys(persistent).length) localStorage.setItem(key, JSON.stringify(persistent));
+      else localStorage.removeItem(key);
+    } catch {}
+  }
+
+  return { read, write };
+})();
+
 (function () {
   const root = document.documentElement;
   root.classList.add("js");
   try {
-    const saved = JSON.parse(localStorage.getItem("denomoto-display-settings") || "{}") || {};
+    const saved = displayPreferences.read();
     const get = (k, d) => typeof saved[k] === "boolean" ? saved[k] : d;
     const text = saved.text === "large" || saved.text === "xlarge" || saved.text === "standard" ? saved.text : (saved.large === true ? "large" : "standard");
     const leading = saved.leading === "wide" || saved.leading === "wider" || saved.leading === "standard" ? saved.leading : (saved.wide === true ? "wide" : "standard");
