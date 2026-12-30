@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Check ruby against parent text, neighboring ruby, and borders.
- * Combination: Chromium and WebKit × 3 fonts × 3 sizes × 3 backgrounds × contrast on/off × 320/390/1280.
+ * Combination: Chromium and WebKit × 3 fonts × 3 sizes × 3 backgrounds × contrast on/off × 320/390/1280 × ruby on/off.
  */
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -122,6 +122,7 @@ function collectLayout() {
       }
       let node = ruby.parentElement;
       while (node && node !== document.documentElement) {
+        if (ruby.closest("#settings-panel")) break;
         const borderTop = parseFloat(getComputedStyle(node).borderTopWidth) || 0;
         if (borderTop > 0) {
           const gap = currentRt.top - (node.getBoundingClientRect().top + borderTop);
@@ -129,6 +130,45 @@ function collectLayout() {
           if (!ruby.closest("legend")) break;
         }
         node = node.parentElement;
+      }
+    }
+  }
+  for (const fieldset of document.querySelectorAll(".opt-set")) {
+    if (fieldset.closest("[hidden]")) continue;
+    const legend = fieldset.querySelector("legend");
+    if (!legend) continue;
+    const border = fieldset.getBoundingClientRect().top + (parseFloat(getComputedStyle(fieldset).borderTopWidth) || 0);
+    const targets = [...legend.querySelectorAll("rb, rt")];
+    if (!targets.length) targets.push(legend);
+    for (const target of targets) {
+      if (getComputedStyle(target).display === "none") continue;
+      const rect = target.getBoundingClientRect();
+      if (rect.height < 1) continue;
+      if (rect.top < border - 0.5) {
+        issues.push({ type: "legend-border", text: legend.textContent, gap: rect.top - border });
+      }
+    }
+  }
+  const panel = document.getElementById("settings-panel");
+  if (panel && !panel.hidden) {
+    const panelRect = panel.getBoundingClientRect();
+    const borderTop = parseFloat(getComputedStyle(panel).borderTopWidth) || 0;
+    const borderBottom = parseFloat(getComputedStyle(panel).borderBottomWidth) || 0;
+    const innerTop = panelRect.top + borderTop;
+    const innerBottom = panelRect.bottom - borderBottom;
+    for (const ruby of panel.querySelectorAll("ruby")) {
+      const rt = ruby.querySelector("rt");
+      const rb = ruby.querySelector("rb");
+      if (!rt || !rb) continue;
+      const rtRect = rt.getBoundingClientRect();
+      const rbRect = rb.getBoundingClientRect();
+      if (rtRect.height < 1) continue;
+      const fullyVisible = rbRect.top >= innerTop - 0.5 && rbRect.bottom <= innerBottom + 0.5;
+      if (!fullyVisible) continue;
+      const clippedAtScrollTop = panel.scrollTop > 1 && rtRect.top < innerTop - 0.5 && rbRect.top < innerTop + 28;
+      if (clippedAtScrollTop) continue;
+      if (rtRect.top < innerTop - 0.5 || rtRect.bottom > innerBottom + 0.5) {
+        issues.push({ type: "panel-border", text: ruby.textContent });
       }
     }
   }
@@ -179,39 +219,76 @@ for (const engine of engines) {
     for (const width of widths) {
       const { page, context } = await newPage(browser, engine, width);
       await page.goto(`http://127.0.0.1:${port}${url}`, { waitUntil: "networkidle" });
-      for (const font of fonts) {
-        for (const size of sizes) {
-          for (const bg of bgs) {
-            for (const contrast of contrasts) {
-              await page.evaluate(({ font, size, bg, contrast }) => {
-                const root = document.documentElement;
-                root.classList.remove("font-gothic", "font-mincho", "mode-large", "mode-xlarge", "bg-cream", "bg-dark", "mode-contrast");
-                root.classList.toggle("font-gothic", font === "gothic");
-                root.classList.toggle("font-mincho", font === "mincho");
-                root.classList.toggle("mode-large", size === "large" || size === "xlarge");
-                root.classList.toggle("mode-xlarge", size === "xlarge");
-                root.classList.toggle("bg-cream", bg === "cream");
-                root.classList.toggle("bg-dark", bg === "dark");
-                root.classList.toggle("mode-contrast", contrast);
-                root.classList.add("mode-ruby");
-                const panel = document.getElementById("settings-panel");
-                if (panel) panel.hidden = false;
-                window.dispatchEvent(new Event("resize"));
-              }, { font, size, bg, contrast });
-              await page.evaluate(async () => {
-                await document.fonts.ready;
-                window.dispatchEvent(new Event("resize"));
-                await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-              });
-              combos++;
-              const layout = await page.evaluate(collectLayout);
-              const label = `${engine} ${url} ${width} ${font} ${size} ${bg} contrast=${contrast}`;
-              if (layout.overflow) failures.push(`${label}: 横スクロールがあります`);
-              if (layout.sticky && Math.abs(layout.navOffset - Math.ceil(layout.headerHeight)) > 1) {
-                failures.push(`${label}: 固定ナビの高さと scroll-padding-top が一致しません`);
-              }
-              if (layout.issues.length) {
-                failures.push(`${label}: ルビの配置が崩れています (${layout.issues[0].type})`);
+      for (const rubyOn of [true, false]) {
+        for (const font of fonts) {
+          for (const size of sizes) {
+            for (const bg of bgs) {
+              for (const contrast of contrasts) {
+                if (engine === "webkit") console.error(`webkit ${url} ${width} ${font} ${size} ${bg} ${contrast} ${rubyOn}`);
+                await page.evaluate(({ font, size, bg, contrast, rubyOn }) => {
+                  const root = document.documentElement;
+                  root.classList.remove("font-gothic", "font-mincho", "mode-large", "mode-xlarge", "bg-cream", "bg-dark", "mode-contrast", "mode-ruby");
+                  root.classList.toggle("font-gothic", font === "gothic");
+                  root.classList.toggle("font-mincho", font === "mincho");
+                  root.classList.toggle("mode-large", size === "large" || size === "xlarge");
+                  root.classList.toggle("mode-xlarge", size === "xlarge");
+                  root.classList.toggle("bg-cream", bg === "cream");
+                  root.classList.toggle("bg-dark", bg === "dark");
+                  root.classList.toggle("mode-contrast", contrast);
+                  root.classList.toggle("mode-ruby", rubyOn);
+                  const panel = document.getElementById("settings-panel");
+                  if (panel) {
+                    panel.hidden = false;
+                    panel.scrollTop = panel.scrollHeight;
+                  }
+                  window.dispatchEvent(new Event("resize"));
+                }, { font, size, bg, contrast, rubyOn });
+                await page.evaluate(async () => {
+                  await document.fonts.ready;
+                  window.dispatchEvent(new Event("resize"));
+                  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                });
+                combos++;
+                if (combos % 100 === 0) console.error(`progress ${combos} ${engine} ${url} ${width}`);
+                const layout = await page.evaluate(collectLayout);
+                const label = `${engine} ${url} ${width} ${font} ${size} ${bg} contrast=${contrast} ruby=${rubyOn}`;
+                if (layout.overflow) failures.push(`${label}: 横スクロールがあります`);
+                if (layout.sticky && Math.abs(layout.navOffset - Math.ceil(layout.headerHeight)) > 1) {
+                  failures.push(`${label}: 固定ナビの高さと scroll-padding-top が一致しません`);
+                }
+                if (rubyOn && layout.issues.length) {
+                  failures.push(`${label}: ルビの配置が崩れています (${layout.issues[0].type})`);
+                }
+                if (!rubyOn && layout.issues.some((issue) => issue.type === "legend-border" || issue.type === "panel-border")) {
+                  failures.push(`${label}: 枠線との重なりがあります (${layout.issues[0].type})`);
+                }
+                if (url === "/") {
+                  const slashAtStart = await page.evaluate(() => {
+                    const role = document.querySelector(".id-role");
+                    if (!role) return false;
+                    const walker = document.createTreeWalker(role, NodeFilter.SHOW_TEXT);
+                    const chars = [];
+                    let node;
+                    while ((node = walker.nextNode())) {
+                      if (node.parentElement?.closest("rt")) continue;
+                      for (let i = 0; i < node.textContent.length; i++) {
+                        const range = document.createRange();
+                        range.setStart(node, i);
+                        range.setEnd(node, i + 1);
+                        const rect = range.getBoundingClientRect();
+                        if (rect.width || rect.height) chars.push({ ch: node.textContent[i], top: rect.top, left: rect.left });
+                      }
+                    }
+                    const lines = [];
+                    for (const c of chars) {
+                      const line = lines.find((item) => Math.abs(item.top - c.top) < 4);
+                      if (line) line.chars.push(c);
+                      else lines.push({ top: c.top, chars: [c] });
+                    }
+                    return lines.some((line) => line.chars.sort((a, b) => a.left - b.left)[0]?.ch === "／");
+                  });
+                  if (slashAtStart) failures.push(`${label}: 肩書きの「／」が行頭に来ています`);
+                }
               }
             }
           }
@@ -219,16 +296,18 @@ for (const engine of engines) {
       }
 
       if (axeSource) {
-        await page.evaluate(() => {
-          const root = document.documentElement;
-          root.classList.remove("font-gothic", "font-mincho", "mode-large", "mode-xlarge", "bg-cream", "bg-dark", "mode-contrast");
-          root.classList.add("mode-ruby");
-          const panel = document.getElementById("settings-panel");
-          if (panel) panel.hidden = false;
-        });
-        await page.addScriptTag({ content: axeSource });
-        const axeIds = await page.evaluate(async () => (await axe.run(document)).violations.map((v) => v.id));
-        if (axeIds.length) failures.push(`${engine} ${url} ${width}: axe ${axeIds.join(", ")}`);
+        for (const rubyOn of [true, false]) {
+          await page.evaluate((rubyOn) => {
+            const root = document.documentElement;
+            root.classList.remove("font-gothic", "font-mincho", "mode-large", "mode-xlarge", "bg-cream", "bg-dark", "mode-contrast", "mode-ruby");
+            root.classList.toggle("mode-ruby", rubyOn);
+            const panel = document.getElementById("settings-panel");
+            if (panel) panel.hidden = false;
+          }, rubyOn);
+          await page.addScriptTag({ content: axeSource });
+          const axeIds = await page.evaluate(async () => (await axe.run(document)).violations.map((v) => v.id));
+          if (axeIds.length) failures.push(`${engine} ${url} ${width} ruby=${rubyOn}: axe ${axeIds.join(", ")}`);
+        }
       } else {
         failures.push("axe-core が見つかりません");
       }
@@ -262,6 +341,109 @@ for (const engine of engines) {
 
   await page.close();
   if (context) await context.close();
+
+  for (const width of [320, 390]) {
+    const opened = await newPage(browser, engine, width);
+    await opened.page.goto(`http://127.0.0.1:${port}/`, { waitUntil: "networkidle" });
+    const wrap = await opened.page.evaluate(async () => {
+      const visibleText = (el) => {
+        const clone = el.cloneNode(true);
+        clone.querySelectorAll("rt, rp").forEach((node) => node.remove());
+        return clone.textContent.replace(/[\u2060\u200b]/g, "");
+      };
+      const lineMetrics = (el) => {
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        const chars = [];
+        let node;
+        while ((node = walker.nextNode())) {
+          if (node.parentElement?.closest("rt, rp")) continue;
+          for (let i = 0; i < node.textContent.length; i++) {
+            const range = document.createRange();
+            range.setStart(node, i);
+            range.setEnd(node, i + 1);
+            const rect = range.getBoundingClientRect();
+            if (rect.width || rect.height) chars.push({ top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, adjacent: !!node.parentElement?.closest("ruby.ruby-adjacent") || !!node.parentElement?.closest("ruby")?.nextElementSibling?.matches("ruby") });
+          }
+        }
+        const lines = [];
+        for (const ch of chars) {
+          const line = lines.find((item) => Math.abs(item.bottom - ch.bottom) < 10);
+          if (line) {
+            line.top = Math.min(line.top, ch.top);
+            line.bottom = Math.max(line.bottom, ch.bottom);
+            line.chars.push(ch);
+          } else {
+            lines.push({ top: ch.top, bottom: ch.bottom, chars: [ch] });
+          }
+        }
+        lines.sort((a, b) => a.bottom - b.bottom);
+        const advances = [];
+        for (let i = 1; i < lines.length; i++) advances.push(lines[i].bottom - lines[i - 1].bottom);
+        const typical = advances.length ? advances.slice().sort((a, b) => a - b)[Math.floor(advances.length / 2)] : 0;
+        const empty = advances.some((advance) => typical > 0 && advance > typical * 1.7);
+        let maxGap = 0;
+        for (const line of lines) {
+          const sorted = line.chars.slice().sort((a, b) => a.left - b.left);
+          for (let i = 1; i < sorted.length; i++) {
+            if (sorted[i].adjacent || sorted[i - 1].adjacent) continue;
+            maxGap = Math.max(maxGap, sorted[i].left - sorted[i - 1].right);
+          }
+        }
+        return { lines: lines.length, empty, maxGap };
+      };
+      const sample = () => {
+        const titles = [...document.querySelectorAll(".rec-title")].filter((el) => visibleText(el).length >= 12);
+        const lead = document.querySelector(".career-lead");
+        const statement = document.querySelector(".def");
+        return {
+          titles: titles.map((el) => ({ text: visibleText(el), ...lineMetrics(el) })),
+          lead: lead ? { text: visibleText(lead), ...lineMetrics(lead) } : null,
+          statement: statement ? { text: visibleText(statement), ...lineMetrics(statement) } : null,
+        };
+      };
+      const root = document.documentElement;
+      root.classList.remove("font-gothic", "font-mincho", "mode-large", "mode-xlarge", "mode-ruby");
+      await document.fonts.ready;
+      const off = sample();
+      root.classList.add("mode-ruby");
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const on = sample();
+      return { off, on };
+    });
+    const label = `${engine} ${width}`;
+    const targetOff = wrap.off.titles.find((item) => item.text.includes("測ること"));
+    const targetOn = wrap.on.titles.find((item) => item.text.includes("測ること"));
+    if (!targetOff || !targetOn) failures.push(`${label}: 活動タイトル「測ること・評価することが、支援と人を変える」が見つかりません`);
+    else {
+      if (targetOn.lines !== targetOff.lines) {
+        failures.push(`${label}: 活動タイトルの行数がルビのオンとオフで違います (${targetOff.lines} / ${targetOn.lines})`);
+      }
+      if (targetOn.empty) failures.push(`${label}: 活動タイトルにルビ由来の空行があります`);
+      if (targetOn.maxGap > targetOff.maxGap + 2) failures.push(`${label}: 活動タイトルのルビのあいだに余分なすき間があります (${targetOn.maxGap.toFixed(1)}px)`);
+    }
+    wrap.on.titles.forEach((item, index) => {
+      const before = wrap.off.titles[index];
+      if (!before) return;
+      if (Math.abs(item.lines - before.lines) > 1) {
+        failures.push(`${label}: 活動一覧の行数差が大きすぎます (${before.text.slice(0, 18)} ${before.lines} / ${item.lines})`);
+      }
+      if (item.empty) failures.push(`${label}: 活動一覧にルビ由来の空行があります`);
+      if (item.maxGap > before.maxGap + 2) failures.push(`${label}: 活動一覧の語間に余分なすき間があります`);
+    });
+    for (const key of ["lead", "statement"]) {
+      const before = wrap.off[key];
+      const after = wrap.on[key];
+      if (!before || !after) continue;
+      if (Math.abs(after.lines - before.lines) > 1) {
+        failures.push(`${label}: 本文の行数がルビのオンとオフで大きく違います (${before.lines} / ${after.lines})`);
+      }
+      if (after.empty) failures.push(`${label}: 本文にルビ由来の空行があります`);
+      if (after.maxGap > before.maxGap + 2) failures.push(`${label}: 本文の語間に余分なすき間があります`);
+    }
+    await opened.page.close();
+    if (opened.context) await opened.context.close();
+  }
+
   await browser.close();
 }
 
@@ -269,7 +451,7 @@ server.close();
 
 if (failures.length) {
   console.log("テスト失敗:");
-  for (const failure of failures.slice(0, 20)) console.log("- " + failure);
+  for (const failure of failures.slice(0, 40)) console.log("- " + failure);
   process.exit(1);
 }
 console.log(`ルビ配置OK (${combos}通り)`);

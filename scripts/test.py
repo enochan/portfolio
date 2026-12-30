@@ -101,24 +101,49 @@ def check_ruby_layout_css(html: str, page: str) -> list[str]:
         "html.mode-ruby .close-btn",
         "padding-top: max(0.5em, 7px)",
         "html.mode-ruby .opt-set legend",
-        "html.mode-ruby ruby + ruby",
-        "margin-inline-start: 0.18em",
+        "html.mode-ruby ruby.ruby-adjacent",
+        "margin-inline-start: 0.12em",
+        "ruby:has(+ ruby)",
         "function updateNavOffset()",
         "html:not(.mode-ruby) rt",
         "html:not(.mode-ruby) rp",
         "-webkit-ruby-position: before",
         "ruby-position: over",
-        "html.mode-ruby body { word-break: normal; }",
+        "body { word-break: normal; }",
+        "ruby-align: start",
+        "html.mode-ruby .settings-panel ruby",
+        "display: inline-grid",
+        ".opt-set legend",
+        "float: left",
     )
     for snippet in required:
         if snippet not in html:
             errors.append(f"{page}: ルビと固定ナビの指定がありません: {snippet}")
     if "display: ruby-text" in html or "display:ruby-text" in html:
         errors.append(f"{page}: ルビ表示に display: ruby-text を使ってはいけません。")
-    if page == "index.html" and ("<ruby><rb>関係</rb>" not in html or "<ruby><rb>性</rb>" not in html):
+    if page == "index.html" and ("<ruby><rb>関係</rb>" not in html or "<rb>性</rb>" not in html):
         errors.append("index.html: 関係性のルビがありません。")
-    if page == "index.html" and "／<wbr>" not in html:
-        errors.append("index.html: 肩書きは「／」のあとで改行できるようにしてください。")
+    if page == "index.html" and "\u2060／<wbr>" not in html:
+        errors.append("index.html: 肩書きの「／」は行末に残し、そのあとで改行できるようにしてください。")
+    if "ruby + ruby" in html:
+        errors.append(f"{page}: テキストを挟んだルビ同士に ruby + ruby の余白を付けないでください。")
+    return errors
+
+
+KANJI_RB_RE = re.compile(r"^[\u3400-\u9fff\u3005\u3006\u30f6]+$")
+
+
+def check_kanji_only_ruby(html: str, page: str) -> list[str]:
+    errors: list[str] = []
+    for base in re.findall(r"<rb>(.*?)</rb>", html):
+        if not KANJI_RB_RE.fullmatch(base):
+            errors.append(f"{page}: ルビの親文字は漢字だけにしてください: {base}")
+            break
+    if page == "index.html":
+        if "<ruby><rb>測</rb><rt" not in html or "<ruby><rb>変</rb><rt" not in html:
+            errors.append("index.html: 測る・変えるのルビは漢字だけにしてください。")
+        if "<ruby><rb>考</rb><rt" not in html:
+            errors.append("index.html: 考えていることのルビは漢字だけにしてください。")
     return errors
 
 
@@ -272,6 +297,9 @@ def main() -> int:
     errors.extend(check_ruby_layout_css(archive_raw, "archive/index.html"))
     privacy_raw = (DIST / "privacy" / "index.html").read_text(encoding="utf-8")
     errors.extend(check_ruby_layout_css(privacy_raw, "privacy/index.html"))
+    errors.extend(check_kanji_only_ruby(index_raw, "index.html"))
+    errors.extend(check_kanji_only_ruby(archive_raw, "archive/index.html"))
+    errors.extend(check_kanji_only_ruby(privacy_raw, "privacy/index.html"))
     errors.extend(check_filter_count_labels(archive_raw))
 
     fixture_errors = check_make_fixture()

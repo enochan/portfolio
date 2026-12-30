@@ -117,16 +117,36 @@ html.mode-ruby ruby {
   -webkit-ruby-position: before;
 }
 html.mode-ruby rt {
-  font-size: 0.55em;
+  font-size: 0.5em;
   font-weight: 500;
   letter-spacing: 0;
   color: inherit;
   position: relative;
   top: -0.22em;
+  white-space: normal;
 }
 html.mode-ruby:not(.mode-wide):not(.mode-wider) { --leading: 2; }
-ruby { ruby-align: center; max-width: 100%; }
-html.mode-ruby rt { white-space: normal; }
+ruby { ruby-align: start; }
+html.mode-ruby ruby.ruby-adjacent,
+html.mode-ruby ruby:has(+ ruby) { ruby-align: center; }
+html.mode-ruby .settings-panel ruby {
+  display: inline-grid;
+  justify-items: center;
+  align-items: end;
+  vertical-align: text-bottom;
+  line-height: 1.15;
+}
+html.mode-ruby .settings-panel rt {
+  display: block;
+  position: static;
+  top: auto;
+  grid-row: 1;
+  line-height: 1.1;
+}
+html.mode-ruby .settings-panel rb {
+  display: block;
+  grid-row: 2;
+}
 .practice-box summary { max-width: 100%; overflow-wrap: anywhere; }
 .facts p, .facts li, .id-role, .rec-title, .rec-sub { overflow-wrap: anywhere; }
 * { box-sizing: border-box; }
@@ -146,8 +166,7 @@ body {
   body { word-break: auto-phrase; }
 }
 @supports not (word-break: auto-phrase) {
-  body { word-break: keep-all; }
-  html.mode-ruby body { word-break: normal; }
+  body { word-break: normal; }
 }
 .ph { display: inline-block; max-width: 100%; }
 .grp { display: inline-block; max-width: 100%; }
@@ -362,7 +381,8 @@ html.mode-wider .rec-title { line-height: 2.25; }
 .plus > * { min-width: 0; }
 .more { margin: 16px 0 0; }
 .more a, .note a, .archive-main a, .privacy-main a, .practice-box a, .f-privacy a, footer a {
-  display: inline-flex; align-items: center; min-height: 24px; min-width: 24px;
+  display: inline; min-height: 24px; min-width: 24px;
+  padding-block: 2px; overflow-wrap: anywhere; word-break: normal;
 }
 .archive-main .rec-title a { display: inline; min-height: 0; padding-block: 2px; }
 .cta-link {
@@ -565,7 +585,11 @@ html.reduce-motion .reset-status.is-fading { transform: none; box-shadow: none; 
   margin: 0; padding: 6px 8px 8px;
   border: 1.5px solid var(--ink); min-width: 0;
 }
-.opt-set legend { font-size: 1rem; font-weight: 800; padding: 0 4px; }
+.opt-set legend {
+  float: left; width: 100%;
+  font-size: 1rem; font-weight: 800; padding: 0 4px 4px;
+}
+.opt-set .opt-levels { clear: both; }
 .opt-levels { display: flex; flex-wrap: wrap; gap: 6px; }
 .opt-level {
   position: relative;
@@ -766,13 +790,14 @@ html.mode-contrast.mode-ruby .tags li {
   padding-top: max(0.5em, 7px);
 }
 html.mode-ruby .opt-set {
-  padding-top: 1.2em;
+  padding-top: 0.45em;
 }
 html.mode-ruby .opt-set legend {
-  padding-top: 0.55em;
+  padding-top: 0.15em;
+  padding-bottom: 0.4em;
 }
-html.mode-ruby ruby + ruby {
-  margin-inline-start: 0.18em;
+html.mode-ruby ruby.ruby-adjacent {
+  margin-inline-start: 0.12em;
 }
 
 html.reduce-motion, html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {

@@ -124,6 +124,10 @@ function phraseDocument(html) {
   ));
 }
 
+function markAdjacentRuby(html) {
+  return html.replace(/<\/ruby>(\s*)<ruby(?:\s[^>]*)?>/g, '</ruby>$1<ruby class="ruby-adjacent">');
+}
+
 function keepHtmlText(text) {
   return esc(text).replace(/（[^）]*）/g, (part) => `<span class="nowrap">${part}</span>`);
 }
@@ -429,7 +433,7 @@ function roleHtml(lines) {
     for (const phrase of phrases) {
       html = html.replaceAll(phrase, `<span class="nowrap">${phrase}</span>`);
     }
-    html = html.replaceAll("／", "／<wbr>");
+    html = html.replaceAll("／", "\u2060／<wbr>");
     return `<span class="grp">${html}</span>`;
   }).join("<br>");
 }
@@ -710,9 +714,9 @@ const rubyEngine = await createRubyEngine(root);
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(path.join(dist, "archive"), { recursive: true });
 fs.mkdirSync(path.join(dist, "privacy"), { recursive: true });
-fs.writeFileSync(path.join(dist, "index.html"), phraseDocument(rubyDocument(html, rubyEngine)));
-fs.writeFileSync(path.join(dist, "archive", "index.html"), phraseDocument(rubyDocument(archive, rubyEngine)));
-fs.writeFileSync(path.join(dist, "privacy", "index.html"), phraseDocument(rubyDocument(privacy, rubyEngine)));
+fs.writeFileSync(path.join(dist, "index.html"), markAdjacentRuby(phraseDocument(rubyDocument(html, rubyEngine))));
+fs.writeFileSync(path.join(dist, "archive", "index.html"), markAdjacentRuby(phraseDocument(rubyDocument(archive, rubyEngine))));
+fs.writeFileSync(path.join(dist, "privacy", "index.html"), markAdjacentRuby(phraseDocument(rubyDocument(privacy, rubyEngine))));
 fs.writeFileSync(path.join(dist, "llms.txt"), llmsText(site));
 fs.writeFileSync(path.join(dist, "llms-full.txt"), llmsFullText(site, events, works));
 for (const name of ["favicon.ico", "apple-touch-icon.png", "events.json", "works.json"]) {
