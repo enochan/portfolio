@@ -445,8 +445,6 @@ html.mode-wider .career-list li { padding: 26px 0; }
   border-radius: 50%; background: #4A4A4A;
   text-decoration: none; gap: 0;
 }
-.link-logo-only .external-icon { position: absolute; left: calc(100% + 4px); }
-.f-links-logos li { padding-right: calc(1.05em + 4px); }
 .link-logo { display: block; flex: 0 0 auto; }
 .link-logo-x { width: 23px; height: 24px; }
 .link-logo-note { width: 24px; height: 24px; }

@@ -477,13 +477,14 @@ function markExternalLinks(html, siteUrl) {
   const doc = parseDocument(html, { withEndIndices: true });
   const links = DomUtils.findAll(node => node.name === "a" && node.attribs.href, doc.children);
   const icon = '<svg class="external-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 5H4v15h15v-6M14 3h7v7M21 3 10 14"/></svg>';
-  const marker = `${icon}<span class="visually-hidden no-ruby">（外部サイト）</span>`;
+  const hint = `<span class="visually-hidden no-ruby">（外部サイト）</span>`;
   // 後ろから挿入して、元の HTML の位置と表記を保つ。
   for (const link of links.reverse()) {
     const url = new URL(link.attribs.href, base);
     if (!["http:", "https:"].includes(url.protocol) || url.origin === base.origin) continue;
     const end = html.lastIndexOf("</a", link.endIndex);
-    html = html.slice(0, end) + marker + html.slice(end);
+    const logoOnly = link.attribs.class?.split(/\s+/).includes("link-logo-only");
+    html = html.slice(0, end) + (logoOnly ? "" : icon) + hint + html.slice(end);
   }
   return html;
 }

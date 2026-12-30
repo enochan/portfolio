@@ -57,10 +57,11 @@ async function testDate(page, archive) {
   for (const link of await page.locator("a[href]").all()) {
     const url = new URL(await link.getAttribute("href"), "https://denomoto.ai/");
     const external = ["http:", "https:"].includes(url.protocol) && url.origin !== "https://denomoto.ai";
-    assert.equal(await link.locator(".external-icon").count(), Number(external), url.href);
+    const showIcon = external && !(await link.locator("img.link-logo").count());
+    assert.equal(await link.locator(".external-icon").count(), Number(showIcon), url.href);
     assert.equal(await link.getByText("（外部サイト）", { exact: true }).count(), Number(external), url.href);
     if (!external) continue;
-    assert.ok(await link.locator('svg.external-icon[aria-hidden="true"]').isVisible());
+    if (showIcon) assert.ok(await link.locator('svg.external-icon[aria-hidden="true"]').isVisible());
     assert.equal(await link.getAttribute("target"), null);
   }
   const list = archive ? "#timeline" : "#recent";

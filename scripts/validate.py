@@ -717,7 +717,7 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
             ("LinkedIn", "logos/linkedin-glyph-white.png"),
         ):
             logo_link = re.search(
-                rf'<a class="link-logo-only" href="[^"]+"><img class="link-logo[^"]*" src="{re.escape(src)}" alt="{re.escape(label)}"[^>]*><span class="link-name" aria-hidden="true">{re.escape(label)}</span><svg class="external-icon"',
+                rf'<a class="link-logo-only" href="[^"]+"><img class="link-logo[^"]*" src="{re.escape(src)}" alt="{re.escape(label)}"[^>]*><span class="link-name" aria-hidden="true">{re.escape(label)}</span><span class="visually-hidden no-ruby">（外部サイト）</span></a>',
                 html,
             )
             if not logo_link:
