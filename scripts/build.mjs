@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
-import { parseDocument } from "htmlparser2";
+import { DomUtils, parseDocument } from "htmlparser2";
 import { RECENT_LIMIT, tokyoToday, isUpcoming } from "../src/activity.js";
 import { LIMITS } from "../src/contact-validation.js";
 import fs from "node:fs";
@@ -163,8 +163,8 @@ function wrapTail(inner, count = 3) {
 function keepLineTails(html) {
   return html.replace(/(<h[34] class="rec-title"[^>]*>)([\s\S]*?)(<\/h[34]>)|(<p class="rec-sub">)([\s\S]*?)(<\/p>)|(<p class="career-lead">)([\s\S]*?)(<\/p>)|(<p class="def">)([\s\S]*?)(<\/p>)/g, (all, hOpen, hInner, hClose, pOpen, pInner, pClose, leadOpen, leadInner, leadClose, defOpen, defInner, defClose) => {
     if (hOpen) {
-      const linked = hInner.match(/^(<a\b[^>]*>)([\s\S]*)(<\/a>)$/);
-      if (linked) return hOpen + linked[1] + wrapTail(linked[2]) + linked[3] + hClose;
+      // リンクの中に複数行の inline-block があると、下線が最終行にしか付かない。
+      if (hInner.startsWith("<a ")) return all;
       return hOpen + wrapTail(hInner) + hClose;
     }
     if (pOpen) return pOpen + wrapTail(pInner) + pClose;
@@ -472,9 +472,30 @@ const LINK_LOGOS = {
   Zenn: { file: "zenn-glyph-white.png", width: 24, height: 24, kind: "zenn" },
 };
 
+function markExternalLinks(html, siteUrl) {
+  const base = new URL(siteUrl);
+  const doc = parseDocument(html, { withEndIndices: true });
+  const links = DomUtils.findAll(node => node.name === "a" && node.attribs.href, doc.children);
+  const icon = '<svg class="external-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 5H4v15h15v-6M14 3h7v7M21 3 10 14"/></svg>';
+  const hint = `<span class="visually-hidden no-ruby">（外部サイト）</span>`;
+  // 後ろから挿入して、元の HTML の位置と表記を保つ。
+  for (const link of links.reverse()) {
+    const url = new URL(link.attribs.href, base);
+    if (!["http:", "https:"].includes(url.protocol) || url.origin === base.origin) continue;
+    const end = html.lastIndexOf("</a", link.endIndex);
+    const logoOnly = link.attribs.class?.split(/\s+/).includes("link-logo-only");
+    html = html.slice(0, end) + (logoOnly ? "" : icon) + hint + html.slice(end);
+  }
+  return html;
+}
+
+function textLink(url, label) {
+  return `<a class="external-link" href="${esc(url)}"><span class="link-text">${esc(label)}</span></a>`;
+}
+
 function linkHtml(link) {
   const logo = LINK_LOGOS[link.label];
-  if (!logo) return `    <li><a href="${esc(link.url)}">${esc(link.label)}</a></li>`;
+  if (!logo) return `    <li>${textLink(link.url, link.label)}</li>`;
   const name = esc(link.label);
   return `    <li><a class="link-logo-only" href="${esc(link.url)}"><img class="link-logo link-logo-${logo.kind}" src="logos/${logo.file}" alt="${name}" width="${logo.width}" height="${logo.height}"><span class="link-name" aria-hidden="true">${name}</span></a></li>`;
 }
@@ -688,6 +709,7 @@ const upcomingBlock = `<h3 class="sec-title">今後の予定</h3>\n   <ol class=
 
 resolveHeroLinks(site);
 const groupedLinks = splitLinks(site.links);
+const researchmap = textLink(site.researchmapUrl, "researchmapを見る");
 
 const html = fill(template, {
   SHARED_CSS: sharedCss,
@@ -719,7 +741,7 @@ const html = fill(template, {
     ? `<section class="band-white" id="books" aria-labelledby="h-books"><div class="band-inner"><h2 class="sec-title" id="h-books">紹介したい本</h2><ol class="rec-list">${site.recommendedBooks.map((item) => `<li><p class="rec-title">${phraseHtml(item.title)}</p><p class="rec-sub">${phraseHtml(item.note || "")}</p></li>`).join("")}</ol></div></section>`
     : "",
   WORKS_COUNT: `論文${counts.paper}・特許${counts.patent}・受賞${counts.award}・書籍${counts.book}`,
-  RESEARCHMAP: esc(site.researchmapUrl),
+  ACTIVITY_LINKS: fill(source("activity-links.html"), { RESEARCHMAP_LINK: researchmap }),
   CAREER_ITEMS: careerItems.map((item) => "    " + careerCard(item)).join("\n"),
   EDUCATION: site.education.map((line) => `     <li>${phraseHtml(line)}</li>`).join("\n"),
   SOCIETIES: phraseHtml(site.societies),
@@ -738,12 +760,12 @@ const archive = fill(archiveTemplate, {
   NAME: esc(site.name),
   SITE_URL: esc(site.siteUrl),
   WORKS_GUIDE: esc(site.worksGuide),
-  RESEARCHMAP: esc(site.researchmapUrl),
+  RESEARCHMAP_LINK: researchmap,
   EVENT_COUNT: String(events.length + works.length),
   FILTERS: filterChoicesHtml(events, works),
   ACTIVITY_JS: inline(source("activity.js"), source("filters.js"), "watchActivity(refreshFilters);"),
   TIMELINE: timelineHtml(events, works),
-  PRESENTATIONS: esc(site.presentationsUrl),
+  PRESENTATIONS_LINK: textLink(site.presentationsUrl, "researchmap"),
   COPYRIGHT: esc(COPYRIGHT),
 });
 
@@ -769,7 +791,8 @@ function bodyText(node) {
   return (node.children || []).map(bodyText).join("");
 }
 
-for (const [dir, original] of [["", html], ["archive", archive], ["privacy", privacy]]) {
+for (const [dir, page] of [["", html], ["archive", archive], ["privacy", privacy]]) {
+  const original = markExternalLinks(page, site.siteUrl);
   const formatted = keepLineTails(phraseDocument(rubyDocument(original, rubyEngine)));
   const before = bodyText(parseDocument(original));
   const after = bodyText(parseDocument(formatted));

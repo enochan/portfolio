@@ -292,6 +292,14 @@ for (const engine of engines) {
                   failures.push(`${label}: 枠線との重なりがあります (${JSON.stringify(layout.issues[0])})`);
                 }
                 if (bg === "white" && !contrast) {
+                  const missingLines = await page.evaluate(() => {
+                    const links = document.querySelectorAll("a:not(.link-logo-only, .skip-link, .cta-link)");
+                    return [...links].filter(link => {
+                      const style = getComputedStyle(link.querySelector(".link-text") || link);
+                      return style.borderBottomStyle !== "solid" || parseFloat(style.borderBottomWidth) < 2;
+                    }).map(link => link.getAttribute("href"));
+                  });
+                  if (missingLines.length) failures.push(`${label}: 下線がないリンク ${missingLines.join(", ")}`);
                   if (size === "standard") {
                     const previews = await page.evaluate(() => {
                       const labels = document.querySelectorAll('input[name="font"] + span');

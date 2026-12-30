@@ -76,7 +76,7 @@ def strip_ruby(html: str) -> str:
     html = re.sub(r"<rt\b[^>]*>.*?</rt>", "", html, flags=re.I | re.S)
     html = re.sub(r"<rp\b[^>]*>.*?</rp>", "", html, flags=re.I | re.S)
     html = re.sub(r"</?(?:ruby|rb)\b[^>]*>", "", html, flags=re.I)
-    pattern = re.compile(r'<span class="(?:kana-keep|keep-tail|phrase-keep)">(.*?)</span>', flags=re.I | re.S)
+    pattern = re.compile(r'<span class="(?:kana-keep|keep-tail|phrase-keep|link-text)">(.*?)</span>', flags=re.I | re.S)
     previous = None
     while previous != html:
         previous = html
@@ -717,7 +717,7 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
             ("LinkedIn", "logos/linkedin-glyph-white.png"),
         ):
             logo_link = re.search(
-                rf'<a class="link-logo-only" href="[^"]+"><img class="link-logo[^"]*" src="{re.escape(src)}" alt="{re.escape(label)}"[^>]*><span class="link-name" aria-hidden="true">{re.escape(label)}</span></a>',
+                rf'<a class="link-logo-only" href="[^"]+"><img class="link-logo[^"]*" src="{re.escape(src)}" alt="{re.escape(label)}"[^>]*><span class="link-name" aria-hidden="true">{re.escape(label)}</span><span class="visually-hidden no-ruby">（外部サイト）</span></a>',
                 html,
             )
             if not logo_link:
@@ -725,7 +725,7 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
             if f">{label}</a>" in html:
                 errors.append(f"dist/index.html: {label} の文字リンク名が残っています。")
         for label in ("researchmap", "Speaker Deck", "LITALICO研究所"):
-            if f">{label}</a>" not in html:
+            if not re.search(rf'>{re.escape(label)}(?:</a>|<svg class="external-icon")', html):
                 errors.append(f"dist/index.html: {label} は文字リンクにしてください。")
             if f'alt="{label}"' in html:
                 errors.append(f"dist/index.html: {label} にロゴを付けないでください。")

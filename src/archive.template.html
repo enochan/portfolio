@@ -26,7 +26,7 @@
  <div class="band-white">
   <div class="band-inner">
    <h1>活動と研究の全件</h1>
-   <p>{{WORKS_GUIDE}} <a href="{{RESEARCHMAP}}">researchmapを見る</a></p>
+   <p>{{WORKS_GUIDE}} {{RESEARCHMAP_LINK}}</p>
   </div>
  </div>
 
@@ -42,7 +42,7 @@
 {{FILTERS}}
      </div>
     </fieldset>
-    <p class="live" id="count-text" aria-live="polite">すべて：{{EVENT_COUNT}}件を表示しています</p>
+    <p class="live" id="count-text" tabindex="-1" aria-live="polite">すべて：{{EVENT_COUNT}}件を表示しています</p>
     <p id="tl-empty" hidden>該当する活動はありません</p>
     <div class="year" id="upcoming" hidden>
      <h3>これから</h3>
@@ -51,8 +51,12 @@
     <div id="timeline">
 {{TIMELINE}}
     </div>
-    <p>学会発表の一覧は <a href="{{PRESENTATIONS}}">researchmap</a> にあります。</p>
-    <p class="more"><a href="{{RESEARCHMAP}}">researchmapを見る</a></p>
+    <div class="filters-end" id="filters-end" hidden>
+     <p class="live" id="count-text-bottom"></p>
+     <p class="more"><a href="#count-text">一覧の上へ</a></p>
+    </div>
+    <p>学会発表の一覧は {{PRESENTATIONS_LINK}} にあります。</p>
+    <p class="more">{{RESEARCHMAP_LINK}}</p>
    </section>
   </div>
  </div>
