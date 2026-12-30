@@ -725,7 +725,7 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
             if f">{label}</a>" in html:
                 errors.append(f"dist/index.html: {label} の文字リンク名が残っています。")
         for label in ("researchmap", "Speaker Deck", "LITALICO研究所"):
-            if f">{label}</a>" not in html:
+            if not re.search(rf'>{re.escape(label)}(?:</a>|<svg class="external-icon")', html):
                 errors.append(f"dist/index.html: {label} は文字リンクにしてください。")
             if f'alt="{label}"' in html:
                 errors.append(f"dist/index.html: {label} にロゴを付けないでください。")

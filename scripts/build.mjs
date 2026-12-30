@@ -472,7 +472,14 @@ const LINK_LOGOS = {
   Zenn: { file: "zenn-glyph-white.png", width: 24, height: 24, kind: "zenn" },
 };
 
+function researchmapLink(url, label) {
+  const text = esc(label);
+  const icon = '<svg class="external-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 5H4v15h15v-6M14 3h7v7M21 3 10 14"/></svg>';
+  return `<a class="external-link" href="${esc(url)}"><span class="link-text">${text}</span>${icon}<span class="visually-hidden no-ruby">（外部サイト）</span></a>`;
+}
+
 function linkHtml(link) {
+  if (link.label === "researchmap") return `    <li>${researchmapLink(link.url, link.label)}</li>`;
   const logo = LINK_LOGOS[link.label];
   if (!logo) return `    <li><a href="${esc(link.url)}"><span class="link-text">${esc(link.label)}</span></a></li>`;
   const name = esc(link.label);
@@ -688,6 +695,7 @@ const upcomingBlock = `<h3 class="sec-title">今後の予定</h3>\n   <ol class=
 
 resolveHeroLinks(site);
 const groupedLinks = splitLinks(site.links);
+const researchmap = researchmapLink(site.researchmapUrl, "researchmapを見る");
 
 const html = fill(template, {
   SHARED_CSS: sharedCss,
@@ -719,7 +727,7 @@ const html = fill(template, {
     ? `<section class="band-white" id="books" aria-labelledby="h-books"><div class="band-inner"><h2 class="sec-title" id="h-books">紹介したい本</h2><ol class="rec-list">${site.recommendedBooks.map((item) => `<li><p class="rec-title">${phraseHtml(item.title)}</p><p class="rec-sub">${phraseHtml(item.note || "")}</p></li>`).join("")}</ol></div></section>`
     : "",
   WORKS_COUNT: `論文${counts.paper}・特許${counts.patent}・受賞${counts.award}・書籍${counts.book}`,
-  ACTIVITY_LINKS: fill(source("activity-links.html"), { RESEARCHMAP: esc(site.researchmapUrl) }),
+  ACTIVITY_LINKS: fill(source("activity-links.html"), { RESEARCHMAP_LINK: researchmap }),
   CAREER_ITEMS: careerItems.map((item) => "    " + careerCard(item)).join("\n"),
   EDUCATION: site.education.map((line) => `     <li>${phraseHtml(line)}</li>`).join("\n"),
   SOCIETIES: phraseHtml(site.societies),
@@ -738,12 +746,12 @@ const archive = fill(archiveTemplate, {
   NAME: esc(site.name),
   SITE_URL: esc(site.siteUrl),
   WORKS_GUIDE: esc(site.worksGuide),
-  RESEARCHMAP: esc(site.researchmapUrl),
+  RESEARCHMAP_LINK: researchmap,
   EVENT_COUNT: String(events.length + works.length),
   FILTERS: filterChoicesHtml(events, works),
   ACTIVITY_JS: inline(source("activity.js"), source("filters.js"), "watchActivity(refreshFilters);"),
   TIMELINE: timelineHtml(events, works),
-  PRESENTATIONS: esc(site.presentationsUrl),
+  PRESENTATIONS_LINK: researchmapLink(site.presentationsUrl, "researchmap"),
   COPYRIGHT: esc(COPYRIGHT),
 });
 

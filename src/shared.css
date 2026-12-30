@@ -173,7 +173,7 @@ body {
 .nowrap { white-space: nowrap; }
 /* ルビの inline-grid をまたいで、折り返した行ごとに下線を引く。 */
 a { color: var(--accent); text-decoration: none; }
-main a:not(.link-logo-only, .cta-link, .activity-links a, .f-links a),
+main a:not(.link-logo-only, .cta-link, .external-link, .activity-links a, .f-links a),
 footer a,
 .link-text {
   border-bottom: max(2px, .1em) solid currentColor;
@@ -405,6 +405,14 @@ html.mode-wider .rec-title { line-height: 2.25; }
   display: inline; min-height: 24px; min-width: 24px;
   padding-block: 2px; overflow-wrap: anywhere; word-break: normal;
 }
+.external-link, .archive-main a.external-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .25em;
+  max-width: 100%;
+}
+.external-icon { flex: none; width: 1.05em; height: 1.05em; }
+html.mode-ruby .external-icon { margin-top: .45em; }
 .archive-main .rec-title a { display: inline; min-height: 0; padding-block: 2px; }
 .cta-link {
   display: flex; justify-content: space-between; align-items: center; gap: 10px;
@@ -669,7 +677,7 @@ html.mode-contrast .opt-level:has(:checked) { border-width: 3px; }
 .opt-state { font-size: 1rem; font-weight: 700; margin-inline-start: auto; }
 .opt-btn[aria-pressed="true"] { background: var(--cobalt); color: #fff; border-color: var(--cobalt); }
 html.mode-contrast .opt-btn { border-width: 2px; border-color: #000; }
-.settings-status {
+.visually-hidden, .settings-status {
   position: fixed; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
 }
