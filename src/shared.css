@@ -689,7 +689,7 @@ html.mode-contrast .opt-btn { border-width: 2px; border-color: #000; }
 .filters { min-inline-size: 0; border: 0; padding: 0; margin: 0 0 1rem; }
 .choices { display: flex; flex-wrap: wrap; gap: .5rem; }
 .choice {
-  position: relative; display: inline-flex; flex-wrap: wrap; align-items: center; gap: .45rem; cursor: pointer;
+  position: relative; display: inline-flex; align-items: center; gap: .45rem; cursor: pointer;
   min-height: 44px; min-width: 44px; max-width: 100%; padding-inline: 1rem;
   border: 2px solid var(--ink); background: var(--white); font-size: 1rem; font-weight: 700;
   white-space: normal; overflow-wrap: break-word;
@@ -698,7 +698,7 @@ html.mode-contrast .opt-btn { border-width: 2px; border-color: #000; }
 .choice input { position: absolute; width: 24px; height: 24px; margin: 0; opacity: 0; }
 .choice:has(:checked) { background: var(--ink); color: var(--white); border-color: var(--ink); }
 .choice:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
-.sw { width: .75rem; height: .75rem; display: inline-block; border: 1px solid currentColor; }
+.sw { flex-shrink: 0; width: .75rem; height: .75rem; display: inline-block; border: 1px solid currentColor; }
 .live { font-size: 1rem; color: var(--ink-sub); }
 .year h3 { font-size: 1.25rem; margin: 1.25rem 0 .5rem; }
 .archive-main h1 { font-size: 1.75rem; line-height: 1.4; margin: 0 0 .75rem; }
