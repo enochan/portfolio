@@ -110,9 +110,13 @@ html.bg-dark.mode-contrast {
 }
 html.font-gothic { --font-sans: "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic", sans-serif; }
 html.font-mincho { --font-sans: "BIZ UDPMincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
-rt { display: none; }
+html:not(.mode-ruby) rt,
+html:not(.mode-ruby) rp { display: none; }
+html.mode-ruby ruby {
+  ruby-position: over;
+  -webkit-ruby-position: before;
+}
 html.mode-ruby rt {
-  display: ruby-text;
   font-size: 0.55em;
   font-weight: 500;
   letter-spacing: 0;
@@ -143,6 +147,7 @@ body {
 }
 @supports not (word-break: auto-phrase) {
   body { word-break: keep-all; }
+  html.mode-ruby body { word-break: normal; }
 }
 .ph { display: inline-block; max-width: 100%; }
 .grp { display: inline-block; max-width: 100%; }
@@ -285,7 +290,8 @@ html.mode-wider .poster-headline { line-height: 1.8; }
   .id-strip picture, .photo, .photo-box { width: 10rem; height: 10rem; flex-basis: 10rem; }
 }
 .id-name { font-size: 1.25rem; font-weight: 800; margin: 0 0 2px; line-height: 1.4; }
-.id-role { font-size: 1rem; color: var(--cobalt-sub); margin: 0; line-height: 1.55; overflow-wrap: break-word; }
+.id-role { font-size: 1rem; color: var(--cobalt-sub); margin: 0; line-height: 1.55; overflow-wrap: anywhere; word-break: normal; }
+.id-role .grp { display: inline; max-width: 100%; }
 @media (max-width: 899px) {
   html:not(.mode-large) .id-role { font-size: max(0.875rem, 14px); line-height: 1.5; letter-spacing: -.01em; }
 }

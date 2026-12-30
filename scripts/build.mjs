@@ -417,11 +417,11 @@ function definitionHtml(definition) {
 
 function roleHtml(lines) {
   const phrases = [
-    "LITALICO研究所 所長／",
+    "LITALICO研究所 所長",
     "「みんなのアクセス」代表",
     "株式会社LITALICO",
     "AI統括部長",
-    "執行役員／",
+    "執行役員",
     "任意団体",
   ];
   return lines.map((line) => {
@@ -429,6 +429,7 @@ function roleHtml(lines) {
     for (const phrase of phrases) {
       html = html.replaceAll(phrase, `<span class="nowrap">${phrase}</span>`);
     }
+    html = html.replaceAll("／", "／<wbr>");
     return `<span class="grp">${html}</span>`;
   }).join("<br>");
 }

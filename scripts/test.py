@@ -104,12 +104,21 @@ def check_ruby_layout_css(html: str, page: str) -> list[str]:
         "html.mode-ruby ruby + ruby",
         "margin-inline-start: 0.18em",
         "function updateNavOffset()",
+        "html:not(.mode-ruby) rt",
+        "html:not(.mode-ruby) rp",
+        "-webkit-ruby-position: before",
+        "ruby-position: over",
+        "html.mode-ruby body { word-break: normal; }",
     )
     for snippet in required:
         if snippet not in html:
             errors.append(f"{page}: ルビと固定ナビの指定がありません: {snippet}")
+    if "display: ruby-text" in html or "display:ruby-text" in html:
+        errors.append(f"{page}: ルビ表示に display: ruby-text を使ってはいけません。")
     if page == "index.html" and ("<ruby><rb>関係</rb>" not in html or "<ruby><rb>性</rb>" not in html):
         errors.append("index.html: 関係性のルビがありません。")
+    if page == "index.html" and "／<wbr>" not in html:
+        errors.append("index.html: 肩書きは「／」のあとで改行できるようにしてください。")
     return errors
 
 
