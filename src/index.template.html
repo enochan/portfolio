@@ -13,7 +13,6 @@
 <link rel="alternate" type="text/markdown" href="llms-full.txt" title="llms-full.txt">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <meta property="og:title" content="{{TITLE}}">
 <meta property="og:description" content="{{DESCRIPTION}}">
 <meta property="og:type" content="website">
@@ -22,47 +21,14 @@
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary">
 <script>
-(function () {
-  const root = document.documentElement;
-  root.classList.add("js");
-  try {
-    const saved = JSON.parse(localStorage.getItem("denomoto-display-settings") || "{}") || {};
-    const get = (k, d) => typeof saved[k] === "boolean" ? saved[k] : d;
-    const text = saved.text === "large" || saved.text === "xlarge" || saved.text === "standard" ? saved.text : (saved.large === true ? "large" : "standard");
-    const leading = saved.leading === "wide" || saved.leading === "wider" || saved.leading === "standard" ? saved.leading : (saved.wide === true ? "wide" : "standard");
-    root.classList.toggle("mode-large", text === "large" || text === "xlarge");
-    root.classList.toggle("mode-xlarge", text === "xlarge");
-    root.classList.toggle("mode-wide", leading === "wide" || leading === "wider");
-    root.classList.toggle("mode-wider", leading === "wider");
-    root.classList.toggle("mode-contrast", get("contrast", matchMedia("(prefers-contrast: more)").matches));
-    const bg = saved.bg === "white" || saved.bg === "cream" || saved.bg === "dark" ? saved.bg : "white";
-    root.classList.toggle("bg-cream", bg === "cream");
-    root.classList.toggle("bg-dark", bg === "dark");
-    root.classList.toggle("font-gothic", saved.font === "gothic");
-    root.classList.toggle("font-mincho", saved.font === "mincho");
-    root.classList.toggle("mode-ruby", saved.ruby === true);
-    root.classList.toggle("reduce-motion", matchMedia("(prefers-reduced-motion: reduce)").matches);
-  } catch (e) {}
-})();
+{{DISPLAY_INIT}}
 </script>
 <style>
 {{SHARED_CSS}}
 </style>
 </head>
 <body id="top">
-<a class="skip-link" href="#main">本文へスキップ</a>
-<header class="band-cobalt">
- <div class="band-inner">
-  <nav class="top-nav" aria-label="サイト内リンク">
-   <a class="site-home" href="#top">{{NAME}}</a>
-   <div class="nav-end">
-    <a class="nav-section" href="#activity">活動</a>
-    <a class="nav-section" href="#career">略歴</a>
-    <button class="settings-btn" id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings-panel">表示設定</button>
-   </div>
-  </nav>
- </div>
-</header>
+{{HEADER}}
 <section class="band-cobalt hero-band" aria-labelledby="hero-title">
  <div class="band-inner">
   <div class="hero-grid">
@@ -103,7 +69,7 @@
    <section id="activity" aria-labelledby="h-activity">
     <span id="research"></span>
     <h2 class="sec-title" id="h-activity">活動</h2>
-    <div id="upcoming">{{UPCOMING}}</div>
+    <div id="upcoming"{{UPCOMING_HIDDEN}}>{{UPCOMING}}</div>
     <ol class="rec-list" id="recent">
 {{RECENT}}
     </ol>
@@ -163,25 +129,27 @@
      </div>
      <div class="field">
       <label for="f-name">お名前<span class="tag req">必須</span></label>
-      <input id="f-name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="f-name-err">
+      <input id="f-name" name="name" type="text" autocomplete="name" maxlength="{{LIMIT_NAME}}" required aria-describedby="f-name-err">
       <p class="err" id="f-name-err"></p>
      </div>
      <div class="field">
       <label for="f-org">ご所属<span class="tag opt">任意</span></label>
-      <input id="f-org" name="affiliation" type="text" autocomplete="organization" maxlength="200" aria-describedby="f-org-err">
+      <input id="f-org" name="affiliation" type="text" autocomplete="organization" maxlength="{{LIMIT_AFFILIATION}}" aria-describedby="f-org-err">
       <p class="err" id="f-org-err"></p>
      </div>
      <div class="field">
       <label for="f-email">メール<span class="tag req">必須</span></label>
-      <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="f-email-err">
+      <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="{{LIMIT_EMAIL}}" required aria-describedby="f-email-err">
       <p class="err" id="f-email-err"></p>
      </div>
      <div class="field">
       <label for="f-message">内容<span class="tag req">必須</span></label>
-      <textarea id="f-message" name="message" maxlength="4000" required aria-describedby="f-message-err"></textarea>
+      <textarea id="f-message" name="message" maxlength="{{LIMIT_MESSAGE}}" required aria-describedby="f-message-err"></textarea>
       <p class="err" id="f-message-err"></p>
      </div>
      <div class="cf-turnstile" id="contact-turnstile"></div>
+     <p id="verification-status" role="status"></p>
+     <button class="submit" type="button" id="retry-verification" hidden>認証をやり直す</button>
      <noscript>
       <p class="note">送信には JavaScript が必要です。JavaScript を有効にしてください。</p>
      </noscript>
@@ -192,184 +160,17 @@
   </div>
  </section>
 </main>
-<footer class="band-yellow">
- <div class="band-inner">
-  <details class="practice-box">
-   <summary><span>このサイトで守っていること</span></summary>
-   <ul class="practice">
-{{PRACTICE}}
-   </ul>
-   <p>{{PRACTICE_OUTSIDE}}</p>
-   <p>使いにくい点は、<a href="#contact">お問い合わせ</a>から送ってください。</p>
-  </details>
-  <p class="f-privacy"><a href="privacy/">プライバシーポリシー</a></p>
-  <p class="f-copy">{{COPYRIGHT}}</p>
- </div>
-</footer>
+{{FOOTER}}
 
-<div class="settings-panel" id="settings-panel" role="region" aria-labelledby="settings-title" tabindex="-1" hidden>
- <div class="settings-head">
-  <h2 class="settings-title" id="settings-title">表示設定</h2>
-  <div class="settings-actions">
-   <button class="reset-btn" id="btn-reset" type="button">元に戻す</button>
-   <button class="close-btn" id="btn-close" type="button">閉じる</button>
-  </div>
- </div>
- <p class="reset-status" id="reset-status" role="status" aria-live="polite"></p>
- <div class="settings-grid">
-  <fieldset class="opt-set">
-   <legend>文字の大きさ</legend>
-   <div class="opt-levels">
-    <label class="opt-level"><input type="radio" name="text-size" value="standard" checked><span>標準</span></label>
-    <label class="opt-level"><input type="radio" name="text-size" value="large"><span>大</span></label>
-    <label class="opt-level"><input type="radio" name="text-size" value="xlarge"><span>特大</span></label>
-   </div>
-  </fieldset>
-  <fieldset class="opt-set">
-   <legend>行間</legend>
-   <div class="opt-levels">
-    <label class="opt-level"><input type="radio" name="leading" value="standard" checked><span>標準</span></label>
-    <label class="opt-level"><input type="radio" name="leading" value="wide"><span>広い</span></label>
-    <label class="opt-level"><input type="radio" name="leading" value="wider"><span>もっと広い</span></label>
-   </div>
-  </fieldset>
-  <fieldset class="opt-set">
-   <legend>背景色</legend>
-   <div class="opt-levels">
-    <label class="opt-level"><input type="radio" name="bg" value="white" checked><span>白（標準）</span></label>
-    <label class="opt-level"><input type="radio" name="bg" value="cream"><span>クリーム</span></label>
-    <label class="opt-level"><input type="radio" name="bg" value="dark"><span>黒（ダーク）</span></label>
-   </div>
-  </fieldset>
-  <fieldset class="opt-set">
-   <legend>フォント</legend>
-   <div class="opt-levels">
-    <label class="opt-level opt-level-stack"><input type="radio" name="font" value="standard" checked><span class="opt-level-text"><span>標準</span><span class="opt-note">端末のフォント：ヒラギノ角ゴ、游ゴシックなど</span></span></label>
-    <label class="opt-level"><input type="radio" name="font" value="gothic"><span>BIZ UDPゴシック</span></label>
-    <label class="opt-level"><input type="radio" name="font" value="mincho"><span>BIZ UDP明朝</span></label>
-   </div>
-  </fieldset>
-  <button class="opt-btn" id="btn-contrast" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">高コントラスト</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
-  <button class="opt-btn" id="btn-ruby" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">ルビ</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
- </div>
-</div>
-<p class="settings-status" id="settings-status" role="status" aria-live="polite"></p>
-<script>
-{{DISPLAY_JS}}
-</script>
+{{SETTINGS}}
 <script>
 {{LINK_NAMES_JS}}
 </script>
 <script>
-(function(){
- function todayTokyo(){
-  try{
-   var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
-   var o={};
-   parts.forEach(function(p){if(p.type!=='literal')o[p.type]=p.value});
-   if(!o.year||!o.month||!o.day)return '';
-   return o.year+'-'+o.month+'-'+o.day;
-  }catch(e){return ''}
- }
- var today=todayTokyo();
- var upcoming=document.getElementById('upcoming');
- var recent=document.getElementById('recent');
- if(today&&upcoming&&recent){
-  var upcomingList=upcoming.querySelector('#upcoming-list');
-  if(!upcomingList){
-   upcomingList=document.createElement('ol');
-   upcomingList.className='rec-list';
-   upcomingList.id='upcoming-list';
-  }
-  [].slice.call(recent.children).forEach(function(li){
-   var d=li.getAttribute('data-date')||'';
-   if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>today){
-    li.classList.add('plan');
-    var meta=li.querySelector('.rec-meta');
-    if(meta&&!meta.querySelector('.plan')){
-     meta.insertBefore(document.createTextNode('予定 ｜ '), meta.firstChild);
-    }
-    upcomingList.appendChild(li);
-   }
-  });
-  if(upcomingList.children.length){
-   if(!upcoming.querySelector('h3')){
-    var heading=document.createElement('h3');
-    heading.className='sec-title';
-    heading.textContent='今後の予定';
-    upcoming.appendChild(heading);
-   }
-   if(!upcoming.contains(upcomingList)) upcoming.appendChild(upcomingList);
-  }
- }
-
- var form=document.getElementById('contact-form'),status=document.getElementById('form-status'),submit=form.querySelector('.submit'),sending=false,tried=false;
- var client=document.getElementById('f-client');
- if(client) client.value='js';
- var turnstileWidgetId;
- function renderTurnstile(){
-  var host=document.getElementById('contact-turnstile');
-  if(!host||!window.turnstile)return;
-  fetch('/api/contact-config',{headers:{'Accept':'application/json'}})
-   .then(function(r){return r.json()})
-   .then(function(cfg){
-    if(!cfg||!cfg.siteKey)return;
-    turnstileWidgetId=window.turnstile.render(host,{sitekey:cfg.siteKey,action:'contact',language:'ja',theme:'light'});
-   })
-   .catch(function(){});
- }
- if(window.turnstile) renderTurnstile();
- else window.addEventListener('load',function(){if(window.turnstile)renderTurnstile()});
- form.noValidate=true;
- var checks=[
-  {el:form.elements.namedItem('name'),err:'f-name-err',msg:function(v){return !v?'お名前を入力してください。':v.length>100?'お名前は100文字以内で入力してください。':''}},
-  {el:form.elements.namedItem('affiliation'),err:'f-org-err',msg:function(v){return v.length>200?'ご所属は200文字以内で入力してください。':''}},
-  {el:form.elements.namedItem('email'),err:'f-email-err',msg:function(v,e){return !v?'メールアドレスを入力してください。':e.validity.typeMismatch?'メールアドレスの形式で入力してください（例：name@example.com）。':''}},
-  {el:form.elements.namedItem('message'),err:'f-message-err',msg:function(v){return v?'':'内容を入力してください。'}}
- ];
- function setFieldError(el, errId, message){
-  var err=document.getElementById(errId);
-  if(err) err.textContent=message;
-  if(!el) return;
-  if(message) el.setAttribute('aria-invalid','true'); else el.removeAttribute('aria-invalid');
- }
- function validate(){
-  var bad=[];
-  checks.forEach(function(c){
-   var m=c.msg(c.el.value.trim(),c.el);
-   setFieldError(c.el,c.err,m);
-   if(m) bad.push(c.el);
-  });
-  return bad;
- }
- function setStatus(cls,text){status.className='status'+(cls?' '+cls:'');status.textContent=text}
- checks.forEach(function(c){c.el.addEventListener('input',function(){if(tried)validate()})});
- form.addEventListener('submit',function(e){
-  e.preventDefault();
-  if(sending)return;
-  tried=true;
-  var bad=validate();
-  if(bad.length){setStatus('error','入力内容に'+bad.length+'件の問題があります。各項目のメッセージを確認してください。');bad[0].focus();return}
-  sending=true;
-  submit.setAttribute('aria-disabled','true');
-  setStatus('sending','送信しています…');
-  fetch('/api/contact',{method:'POST',headers:{'Accept':'application/json'},body:new FormData(form)})
-   .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||j.ok!==true)throw j})})
-   .then(function(){form.reset();if(client)client.value='js';tried=false;setStatus('done','お問い合わせを受け付けました。ありがとうございました。');status.focus();if(window.turnstile&&turnstileWidgetId!==undefined)try{window.turnstile.reset(turnstileWidgetId)}catch(err){}})
-   .catch(function(j){
-    if(j&&j.errors){
-     Object.keys(j.errors).forEach(function(key){
-      var map={name:'f-name-err',affiliation:'f-org-err',email:'f-email-err',message:'f-message-err'};
-      var err=document.getElementById(map[key]);
-      if(err) err.textContent=j.errors[key];
-     });
-    }
-    setStatus('error',(j&&j.message)||'送信できませんでした。通信状況を確認して、もう一度お試しください。');
-    if(window.turnstile&&turnstileWidgetId!==undefined)try{window.turnstile.reset(turnstileWidgetId)}catch(err){}
-   })
-   .then(function(){sending=false;submit.removeAttribute('aria-disabled')});
- });
-})();
+{{ACTIVITY_JS}}
+</script>
+<script>
+{{CONTACT_JS}}
 </script>
 </body>
 </html>

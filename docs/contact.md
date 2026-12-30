@@ -82,6 +82,6 @@ npx wrangler secret put TURNSTILE_SECRET --env dev
 2. `wrangler.jsonc` の database_id とサイトキーを入れる
 3. マイグレーションを適用する
 4. `TURNSTILE_SECRET` を入れる
-5. `npm run check` と `npm test` のあと、本人が `npx wrangler deploy` する
+5. `npm run check` と `npm test` のあと、`npm run deploy:dev` で確認し、本番反映の承認後に最新の `main` で `npm run deploy:prod` を実行する
 
 プレビュー用 Worker を `--env dev` で出す場合は、同じ準備を `dev` 側でも行います。

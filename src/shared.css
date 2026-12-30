@@ -356,10 +356,8 @@ html.mode-wider .rec-list li { padding: 26px 0; }
 .rec-item .kind-tag { margin: 0; flex: 0 1 auto; max-width: 100%; }
 .rec-item .rec-title,
 .rec-item .rec-sub { overflow-wrap: anywhere; }
-.rec-item .nowrap,
-.kana-keep { display: inline; }
-.keep-tail,
-.phrase-keep { display: inline-block; word-break: keep-all; }
+.rec-item .nowrap { display: inline; }
+.keep-tail { display: inline-block; word-break: keep-all; }
 html.mode-contrast .kind-tag { border-width: 2px; border-color: #000; color: #000; }
 html.bg-dark .kind-tag { background: var(--white); color: var(--ink); border-color: var(--ink); }
 html.bg-dark.mode-contrast .kind-tag { border-color: #fff; color: #fff; background: #000; }
@@ -479,6 +477,7 @@ html.mode-wider .career-list li { padding: 26px 0; }
   font: inherit; font-size: 1rem; font-weight: 700; min-height: 44px; min-width: 44px;
   padding-inline: 2rem; border: 0; background: var(--ink); color: var(--white); cursor: pointer;
 }
+.submit:disabled { cursor: not-allowed; }
 .status.error { background: var(--invalid-bg); color: var(--invalid); border: 2px solid var(--invalid); padding: .8rem 1rem; font-weight: 700; }
 .status.done { font-weight: 700; border: 2px solid var(--ink); padding: .8rem 1rem; }
 .practice-box { margin-top: 22px; border-top: 1px solid var(--ink); padding-top: 14px; }

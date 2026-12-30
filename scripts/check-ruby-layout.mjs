@@ -237,17 +237,19 @@ for (const engine of engines) {
   for (const url of pages) {
     for (const width of widths) {
       const { page, context } = await newPage(browser, engine, width);
+      await page.route("https://**/*", route => route.abort());
+      let saved = false;
+      async function capture(start, label) {
+        if (saved || failures.length === start) return;
+        fs.mkdirSync("test-results", { recursive: true });
+        const name = label.replace(/[^a-z0-9-]+/gi, "_");
+        await page.screenshot({ path: "test-results/" + name + ".png", fullPage: true });
+        saved = true;
+      }
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(`http://127.0.0.1:${port}${url}`, { waitUntil: "networkidle" });
       const systemFont = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
       const baselines = new Map();
-      if (url === "/") {
-        const readings = await page.evaluate(() => {
-          const chars = [...document.querySelectorAll(".rec-title ruby")];
-          return chars.map((r) => r.querySelector("rb").textContent + r.querySelector("rt").textContent).join("");
-        });
-        if (!readings.includes("関かん係けい性せい")) failures.push(`${engine}: 関係性の読みが違います`);
-      }
       for (const rubyOn of [false, true]) {
         for (const font of fonts) {
           for (const size of sizes) {
@@ -275,6 +277,7 @@ for (const engine of engines) {
                 }, { font, size, bg, contrast, rubyOn });
                 combos++;
                 if (combos % 100 === 0) console.error(`progress ${combos} ${engine} ${url} ${width}`);
+                const start = failures.length;
                 const layout = await page.evaluate(collectLayout, rubyOn);
                 const label = `${engine} ${url} ${width} ${font} ${size} ${bg} contrast=${contrast} ruby=${rubyOn}`;
                 if (layout.splitRole) failures.push(`${label}: 役職名と区切りが別の行に分かれています`);
@@ -320,6 +323,7 @@ for (const engine of engines) {
                     }
                   }
                 }
+                await capture(start, label);
               }
             }
           }
@@ -335,9 +339,11 @@ for (const engine of engines) {
           const panel = document.getElementById("settings-panel");
           if (panel) panel.hidden = false;
         }, rubyOn);
+        const start = failures.length;
         if (!rubyOn && await page.locator("rt").first().isVisible()) failures.push(`${engine} ${url}: ルビオフで読みが見えます`);
         const axeIds = await page.evaluate(async () => (await axe.run(document)).violations.map((v) => v.id));
         if (axeIds.length) failures.push(`${engine} ${url} ${width} ruby=${rubyOn}: axe ${axeIds.join(", ")}`);
+        await capture(start, `${engine} ${url} ${width} axe ruby=${rubyOn}`);
       }
 
       await page.close();

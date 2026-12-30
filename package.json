@@ -6,13 +6,16 @@
     "build": "node scripts/build.mjs",
     "validate": "python3 scripts/validate.py",
     "check": "npm run build && npm run validate",
-    "test": "npm run build && vitest run && python3 scripts/test.py && node scripts/check-ruby-layout.mjs",
-    "preview": "npm run build && python3 -m http.server 8000 --directory dist"
+    "test": "npm run check && vitest run && python3 scripts/test.py && node scripts/test-behavior.mjs && node scripts/check-ruby-layout.mjs",
+    "preview": "npm run build && python3 -m http.server 8000 --directory dist",
+    "deploy:dev": "npm run check && node scripts/deploy.mjs dev",
+    "deploy:prod": "npm run check && node scripts/deploy.mjs prod"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.13.2",
     "axe-core": "^4.14.1",
     "budoux": "^0.11.0",
+    "htmlparser2": "^10.1.0",
     "kuromoji": "^0.1.2",
     "playwright": "^1.66.1",
     "vitest": "^5.1.2",
