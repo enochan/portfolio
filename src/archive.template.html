@@ -14,47 +14,14 @@
 <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <script>
-(function () {
-  const root = document.documentElement;
-  root.classList.add("js");
-  try {
-    const saved = JSON.parse(localStorage.getItem("denomoto-display-settings") || "{}") || {};
-    const get = (k, d) => typeof saved[k] === "boolean" ? saved[k] : d;
-    const text = saved.text === "large" || saved.text === "xlarge" || saved.text === "standard" ? saved.text : (saved.large === true ? "large" : "standard");
-    const leading = saved.leading === "wide" || saved.leading === "wider" || saved.leading === "standard" ? saved.leading : (saved.wide === true ? "wide" : "standard");
-    root.classList.toggle("mode-large", text === "large" || text === "xlarge");
-    root.classList.toggle("mode-xlarge", text === "xlarge");
-    root.classList.toggle("mode-wide", leading === "wide" || leading === "wider");
-    root.classList.toggle("mode-wider", leading === "wider");
-    root.classList.toggle("mode-contrast", get("contrast", matchMedia("(prefers-contrast: more)").matches));
-    const bg = saved.bg === "white" || saved.bg === "cream" || saved.bg === "dark" ? saved.bg : "white";
-    root.classList.toggle("bg-cream", bg === "cream");
-    root.classList.toggle("bg-dark", bg === "dark");
-    root.classList.toggle("font-gothic", saved.font === "gothic");
-    root.classList.toggle("font-mincho", saved.font === "mincho");
-    root.classList.toggle("mode-ruby", saved.ruby === true);
-    root.classList.toggle("reduce-motion", matchMedia("(prefers-reduced-motion: reduce)").matches);
-  } catch (e) {}
-})();
+{{DISPLAY_INIT}}
 </script>
 <style>
 {{SHARED_CSS}}
 </style>
 </head>
 <body id="top">
-<a class="skip-link" href="#main">本文へスキップ</a>
-<header class="band-cobalt">
- <div class="band-inner">
-  <nav class="top-nav" aria-label="サイト内リンク">
-   <a class="site-home" href="../">{{NAME}}</a>
-   <div class="nav-end">
-    <a class="nav-section" href="#h-tl">活動</a>
-    <a class="nav-section" href="../#career">略歴</a>
-    <button class="settings-btn" id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings-panel">表示設定</button>
-   </div>
-  </nav>
- </div>
-</header>
+{{HEADER}}
 <main id="main" class="archive-main" tabindex="-1">
  <div class="band-white">
   <div class="band-inner">
@@ -90,115 +57,11 @@
   </div>
  </div>
 </main>
-<footer class="band-yellow">
- <div class="band-inner">
-  <p class="f-privacy"><a href="../privacy/">プライバシーポリシー</a></p>
-  <p class="f-copy">{{COPYRIGHT}}</p>
- </div>
-</footer>
+{{FOOTER}}
 
-<div class="settings-panel" id="settings-panel" role="region" aria-labelledby="settings-title" tabindex="-1" hidden>
- <div class="settings-head">
-  <h2 class="settings-title" id="settings-title">表示設定</h2>
-  <div class="settings-actions">
-   <button class="reset-btn" id="btn-reset" type="button">元に戻す</button>
-   <button class="close-btn" id="btn-close" type="button">閉じる</button>
-  </div>
- </div>
- <p class="reset-status" id="reset-status" role="status" aria-live="polite"></p>
- <div class="settings-grid">
-  <fieldset class="opt-set">
-   <legend>文字の大きさ</legend>
-   <div class="opt-levels">
-    <label class="opt-level"><input type="radio" name="text-size" value="standard" checked><span>標準</span></label>
-    <label class="opt-level"><input type="radio" name="text-size" value="large"><span>大</span></label>
-    <label class="opt-level"><input type="radio" name="text-size" value="xlarge"><span>特大</span></label>
-   </div>
-  </fieldset>
-  <fieldset class="opt-set">
-   <legend>行間</legend>
-   <div class="opt-levels">
-    <label class="opt-level"><input type="radio" name="leading" value="standard" checked><span>標準</span></label>
-    <label class="opt-level"><input type="radio" name="leading" value="wide"><span>広い</span></label>
-    <label class="opt-level"><input type="radio" name="leading" value="wider"><span>もっと広い</span></label>
-   </div>
-  </fieldset>
-  <fieldset class="opt-set">
-   <legend>背景色</legend>
-   <div class="opt-levels">
-    <label class="opt-level"><input type="radio" name="bg" value="white" checked><span>白（標準）</span></label>
-    <label class="opt-level"><input type="radio" name="bg" value="cream"><span>クリーム</span></label>
-    <label class="opt-level"><input type="radio" name="bg" value="dark"><span>黒（ダーク）</span></label>
-   </div>
-  </fieldset>
-  <fieldset class="opt-set">
-   <legend>フォント</legend>
-   <div class="opt-levels">
-    <label class="opt-level opt-level-stack"><input type="radio" name="font" value="standard" checked><span class="opt-level-text"><span>標準</span><span class="opt-note">端末のフォント：ヒラギノ角ゴ、游ゴシックなど</span></span></label>
-    <label class="opt-level"><input type="radio" name="font" value="gothic"><span>BIZ UDPゴシック</span></label>
-    <label class="opt-level"><input type="radio" name="font" value="mincho"><span>BIZ UDP明朝</span></label>
-   </div>
-  </fieldset>
-  <button class="opt-btn" id="btn-contrast" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">高コントラスト</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
-  <button class="opt-btn" id="btn-ruby" type="button" aria-pressed="false"><span class="opt-row"><span class="opt-label">ルビ</span><span class="opt-state" aria-hidden="true">オフ</span></span></button>
- </div>
-</div>
-<p class="settings-status" id="settings-status" role="status" aria-live="polite"></p>
+{{SETTINGS}}
 <script>
-{{DISPLAY_JS}}
-</script>
-<script>
-(function(){
- function todayTokyo(){
-  try{
-   var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
-   var o={};
-   parts.forEach(function(p){if(p.type!=='literal')o[p.type]=p.value});
-   if(!o.year||!o.month||!o.day)return '';
-   return o.year+'-'+o.month+'-'+o.day;
-  }catch(e){return ''}
- }
- var today=todayTokyo();
- var upcoming=document.getElementById('upcoming'), upList=upcoming.querySelector('ol');
- if(today){
-  document.querySelectorAll('#timeline .year li').forEach(function(li){
-   var time=li.querySelector('time');
-   var d=time?time.getAttribute('datetime'):'';
-   if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>today){
-    var ol=li.parentNode;
-    li.classList.add('plan');
-    var meta=li.querySelector('.rec-meta');
-    if(meta) meta.insertBefore(document.createTextNode('予定 ｜ '), meta.firstChild);
-    upList.appendChild(li);
-    if(!ol.children.length) ol.parentNode.remove();
-   }
-  });
- }
- upcoming.hidden=!upList.children.length;
- function plainText(el){
-  var copy=el.cloneNode(true);
-  copy.querySelectorAll('rt, rp').forEach(function(node){ node.remove(); });
-  return copy.textContent.replace(/[\u200b\u2060]/g,'').replace(/\s+/g,' ').trim();
- }
- function choiceOf(root){
-  var input=root.querySelector('input:checked');
-  return {value:input.value,label:plainText(input.closest('label'))};
- }
- function apply(listSel, filterId, countId, emptyId){
-  var picked=choiceOf(document.getElementById(filterId)), n=0, plans=0;
-  document.querySelectorAll(listSel).forEach(function(li){
-   var show=picked.value==='all'||li.dataset.type===picked.value;
-   li.hidden=!show; if(show){n++; if(li.classList.contains('plan')) plans++}
-  });
-  document.querySelectorAll('.year').forEach(function(y){
-   if(y.querySelector('li')||y.id==='upcoming') y.hidden=!y.querySelector('li:not([hidden])');
-  });
-  document.getElementById(countId).textContent=picked.label+'：'+n+'件を表示しています'+(plans?'（うち予定'+plans+'件）':'');
-  document.getElementById(emptyId).hidden=n!==0;
- }
- document.getElementById('tl-filters').addEventListener('change',function(){apply('#timeline li, #upcoming li','tl-filters','count-text','tl-empty')});
- apply('#timeline li, #upcoming li','tl-filters','count-text','tl-empty');
-})();
+{{ACTIVITY_JS}}
 </script>
 </body>
 </html>

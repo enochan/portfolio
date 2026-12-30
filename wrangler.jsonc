@@ -26,13 +26,18 @@
     }
   ],
   "vars": {
-    // 本番の Turnstile サイトキー。公開してよい値
     "TURNSTILE_SITE_KEY": "0x4AAAAAAHH3Q2FWAtl0qPr_",
     "TURNSTILE_HOSTNAMES": "denomoto.ai"
   },
   "env": {
     "dev": {
       "name": "denomoto-portfolio-dev",
+      "routes": [
+        {
+          "pattern": "dev.denomoto.ai",
+          "custom_domain": true
+        }
+      ],
       "assets": {
         "directory": "./dist",
         "binding": "ASSETS",

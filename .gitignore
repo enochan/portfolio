@@ -4,3 +4,4 @@ dist/
 .dev.vars
 fonts/src/
 fonts/subset-chars.txt
+test-results/

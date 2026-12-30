@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+import { execFileSync } from "node:child_process";
+import { parseDocument } from "htmlparser2";
+import { RECENT_LIMIT, tokyoToday, isUpcoming } from "../src/activity.js";
+import { LIMITS } from "../src/contact-validation.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -66,10 +70,6 @@ function splitLongPhrase(part) {
   return glued.length ? glued : [part];
 }
 
-function lockPhrase(part) {
-  return part;
-}
-
 function phraseBreaks(text) {
   if (!/[\u3040-\u30ff\u3400-\u9fff]/.test(text)) return text;
   const phrases = mergeHiragana(jaParser.parse(text)).flatMap(splitLongPhrase);
@@ -83,7 +83,7 @@ function phraseBreaks(text) {
       continue;
     }
     if (prev && /研究所$/.test(prev) && /^所長/.test(phrases[i])) {
-      kept[kept.length - 1] = prev + "\u00a0" + phrases[i];
+      kept[kept.length - 1] = prev + phrases[i];
       continue;
     }
     if (prev && /管理$/.test(prev) && /^責任者/.test(phrases[i])) {
@@ -115,20 +115,12 @@ function phraseBreaks(text) {
     }
     kept.push(phrases[i]);
   }
-  return kept.map(lockPhrase).join("\u200b");
+  return kept.join("\u200b");
 }
 
 function phraseDocument(html) {
   return html.replace(/<title\b[\s\S]*?<\/title>|<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<ruby\b[\s\S]*?<\/ruby>|<[^>]+>|[^<]+/gi, (chunk) => (
     chunk.startsWith("<") ? chunk : phraseBreaks(chunk)
-  ));
-}
-
-function keepKatakana(html) {
-  return html.replace(/(<(?:h[34] class="rec-title"|p class="rec-sub")[^>]*>)([\s\S]*?)(<\/(?:h[34]|p)>)/g, (all, open, inner, close) => (
-    open + inner.replace(/<[^>]+>|[^<]+/g, (chunk) => (
-      chunk.startsWith("<") ? chunk : chunk.replace(/[\u3040-\u30ff\u30fc]{4,}/g, (run) => `<span class="kana-keep">${run}</span>`)
-    )) + close
   ));
 }
 
@@ -166,13 +158,6 @@ function wrapTail(inner, count = 3) {
   const tail = tokens.slice(startToken).join("");
   if (!before || !tail || /<span class="keep-tail">/.test(tail) && !tail.includes("</span>")) return inner;
   return `${before}<span class="keep-tail">${tail}</span>`;
-}
-
-function keepShortClauses(html) {
-  return html
-    .replaceAll('<span class="kana-keep">わるのか</span>。', '<span class="phrase-keep"><span class="kana-keep">わるのか</span>。</span>')
-    .replaceAll("さがみはら", '<span class="phrase-keep">さがみはら</span>')
-    .replaceAll("をもつ", '<span class="phrase-keep">をもつ</span>');
 }
 
 function keepLineTails(html) {
@@ -216,21 +201,6 @@ function sortByDateDesc(items) {
       return a.item.date < b.item.date ? 1 : -1;
     })
     .map((entry) => entry.item);
-}
-
-function tokyoToday() {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Tokyo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.filter((part) => part.type !== "literal").map((part) => [part.type, part.value]));
-  return `${values.year}-${values.month}-${values.day}`;
-}
-
-function isUpcoming(item, today) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(item.date) && item.date > today;
 }
 
 const WORK_TAGS = { paper: "論文", patent: "特許", award: "受賞", book: "書籍" };
@@ -323,7 +293,7 @@ function workLine2Html(item) {
 }
 
 function dateSlotHtml(datetime, visible, plan) {
-  const planHtml = plan ? `<span class="plan">予定</span> ｜ ` : "";
+  const planHtml = plan ? `<span class="plan">予定 ｜ </span>` : "";
   if (datetime && visible) {
     return `<p class="rec-meta">${planHtml}<time datetime="${esc(datetime)}">${esc(visible)}</time></p>`;
   }
@@ -465,8 +435,8 @@ function keepHtml(text, parts) {
 }
 
 function visionHtml(site) {
-  const lead = keepHtml(site.visionLead, ["誰もが", "アクセシビリティを", "身近に感じ、"]);
-  const rest = keepHtml(site.visionRest, ["実践したくなる", "社会を目指す"]);
+  const lead = keepHtml(site.visionLead, lineBreaks.visionLead);
+  const rest = keepHtml(site.visionRest, lineBreaks.visionRest);
   return `<span class="line">${lead}</span><span class="line"><span class="keep">${rest}</span></span>`;
 }
 
@@ -480,14 +450,7 @@ function definitionHtml(definition) {
 }
 
 function roleHtml(lines) {
-  const phrases = [
-    "LITALICO研究所 所長",
-    "「みんなのアクセス」代表",
-    "株式会社LITALICO",
-    "AI統括部長",
-    "執行役員",
-    "任意団体",
-  ];
+  const phrases = lineBreaks.roles.map(value => esc(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const rolePhrase = new RegExp(`(?:${phrases.join("|")})／?`, "gu");
   return lines.map((line) => {
     const html = esc(line).replace(rolePhrase, (text) => {
@@ -681,9 +644,28 @@ ${(site.practice || []).map((line) => `- ${line}`).join("\n")}
 const site = readJson("data/site.json");
 const events = readJson("events.json");
 const works = readJson("works.json");
-const template = fs.readFileSync(path.join(root, "src/index.template.html"), "utf8");
-const archiveTemplate = fs.readFileSync(path.join(root, "src/archive.template.html"), "utf8");
-const privacyTemplate = fs.readFileSync(path.join(root, "src/privacy.template.html"), "utf8");
+const lineBreaks = readJson("data/line-breaks.json");
+
+function source(name) {
+  return fs.readFileSync(path.join(root, "src", name), "utf8").trim();
+}
+
+function inline(...scripts) {
+  return "(function(){\n" + scripts.join("\n").replace(/^export /gm, "") + "\n})();";
+}
+
+function pageTemplate(page, home, activity, career) {
+  const header = fill(source("header.html"), { NAME: esc(site.name), HOME: home, ACTIVITY: activity, CAREER_LINK: career });
+  const footer = source("footer.html").replace("{{FOOTER_LINKS}}", () => source(page + "-footer.html"));
+  return source(page + ".template.html")
+    .replace("{{HEADER}}", () => header)
+    .replace("{{FOOTER}}", () => footer)
+    .replace("{{SETTINGS}}", () => source("settings.html")) + "\n";
+}
+
+const template = pageTemplate("index", "#top", "#activity", "#career");
+const archiveTemplate = pageTemplate("archive", "../", "#h-tl", "../#career");
+const privacyTemplate = pageTemplate("privacy", "../", "../archive/", "../#career");
 const sharedCss = fs.readFileSync(path.join(root, "src/shared.css"), "utf8");
 const displayJs = fs.readFileSync(path.join(root, "src/display-settings.js"), "utf8");
 const linkNamesJs = fs.readFileSync(path.join(root, "src/link-names.js"), "utf8");
@@ -693,7 +675,7 @@ const activities = sortByDateDesc(events.filter((item) => item.type !== "career"
 const upcomingItems = activities.filter((item) => isUpcoming(item, today)).map((item) => ({ ...item, plan: true }));
 const pastActivities = activities.filter((item) => !isUpcoming(item, today));
 const careerItems = sortByDateDesc(events.filter((item) => item.type === "career"));
-const featured = works.filter((item) => item.featured === true);
+const featured = works.filter((item) => item.type !== "book" && item.featured === true);
 const featuredWorks = (
   featured.length
     ? featured
@@ -702,9 +684,7 @@ const featuredWorks = (
 const authoredBooks = works.filter((item) => item.type === "book");
 const counts = { paper: 0, patent: 0, award: 0, book: 0 };
 for (const work of works) counts[work.type] = (counts[work.type] || 0) + 1;
-const upcomingBlock = upcomingItems.length
-  ? `<h3 class="sec-title">今後の予定</h3>\n   <ol class="rec-list" id="upcoming-list">\n${upcomingItems.map((item) => "    " + eventCard(item)).join("\n")}\n   </ol>`
-  : `<div id="upcoming-empty" hidden></div>`;
+const upcomingBlock = `<h3 class="sec-title">今後の予定</h3>\n   <ol class="rec-list" id="upcoming-list">\n${upcomingItems.map((item) => "    " + eventCard(item)).join("\n")}\n   </ol>`;
 
 resolveHeroLinks(site);
 const groupedLinks = splitLinks(site.links);
@@ -712,7 +692,12 @@ const groupedLinks = splitLinks(site.links);
 const html = fill(template, {
   SHARED_CSS: sharedCss,
   DISPLAY_JS: displayJs,
+  DISPLAY_INIT: source("display-init.js"),
   LINK_NAMES_JS: linkNamesJs,
+  ACTIVITY_JS: inline(source("activity.js"), "watchActivity();"),
+  CONTACT_JS: inline(source("contact-validation.js"), source("contact-form.js")),
+  ...Object.fromEntries(Object.entries(LIMITS).map(([key, value]) => ["LIMIT_" + key.toUpperCase(), value])),
+  UPCOMING_HIDDEN: upcomingItems.length ? "" : " hidden",
   TITLE: esc(site.title),
   DESCRIPTION: esc(site.description),
   SITE_URL: esc(site.siteUrl),
@@ -726,7 +711,7 @@ const html = fill(template, {
   CAREER: phraseHtml(site.career),
   UPCOMING: upcomingBlock,
   RECENT: sortMixedDesc([
-    ...pastActivities.slice(0, 5).map((item, index) => ({ kind: "event", item, index })),
+    ...pastActivities.slice(0, RECENT_LIMIT).map((item, index) => ({ kind: "event", item, index })),
     ...featuredWorks.map((item, index) => ({ kind: "work", item, index: 100 + index })),
     ...authoredBooks.map((item, index) => ({ kind: "work", item, index: 200 + index })),
   ]).map((entry) => "    " + mixedCard(entry)).join("\n"),
@@ -749,12 +734,14 @@ const html = fill(template, {
 const archive = fill(archiveTemplate, {
   SHARED_CSS: sharedCss,
   DISPLAY_JS: displayJs,
+  DISPLAY_INIT: source("display-init.js"),
   NAME: esc(site.name),
   SITE_URL: esc(site.siteUrl),
   WORKS_GUIDE: esc(site.worksGuide),
   RESEARCHMAP: esc(site.researchmapUrl),
   EVENT_COUNT: String(events.length + works.length),
   FILTERS: filterChoicesHtml(events, works),
+  ACTIVITY_JS: inline(source("activity.js"), source("filters.js"), "watchActivity(refreshFilters);"),
   TIMELINE: timelineHtml(events, works),
   PRESENTATIONS: esc(site.presentationsUrl),
   COPYRIGHT: esc(COPYRIGHT),
@@ -763,6 +750,7 @@ const archive = fill(archiveTemplate, {
 const privacy = fill(privacyTemplate, {
   SHARED_CSS: sharedCss,
   DISPLAY_JS: displayJs,
+  DISPLAY_INIT: source("display-init.js"),
   NAME: esc(site.name),
   SITE_URL: esc(site.siteUrl),
   COPYRIGHT: esc(COPYRIGHT),
@@ -775,9 +763,24 @@ const rubyEngine = await createRubyEngine(root);
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(path.join(dist, "archive"), { recursive: true });
 fs.mkdirSync(path.join(dist, "privacy"), { recursive: true });
-fs.writeFileSync(path.join(dist, "index.html"), keepShortClauses(keepLineTails(keepKatakana(phraseDocument(rubyDocument(html, rubyEngine))))));
-fs.writeFileSync(path.join(dist, "archive", "index.html"), keepShortClauses(keepLineTails(keepKatakana(phraseDocument(rubyDocument(archive, rubyEngine))))));
-fs.writeFileSync(path.join(dist, "privacy", "index.html"), keepKatakana(phraseDocument(rubyDocument(privacy, rubyEngine))));
+function bodyText(node) {
+  if (["head", "script", "style", "rt", "rp"].includes(node.name)) return "";
+  if (node.type === "text") return node.data.replace(/[\u200b\u2060]/g, "").replaceAll("\u00a0", " ");
+  return (node.children || []).map(bodyText).join("");
+}
+
+for (const [dir, original] of [["", html], ["archive", archive], ["privacy", privacy]]) {
+  const formatted = keepLineTails(phraseDocument(rubyDocument(original, rubyEngine)));
+  const before = bodyText(parseDocument(original));
+  const after = bodyText(parseDocument(formatted));
+  if (before !== after) {
+    let i = 0;
+    while (before[i] === after[i]) ++i;
+    throw new Error(dir + "/index.html: ルビ・改行の処理で本文が変化 " + before.slice(i, i + 30) + " → " + after.slice(i, i + 30));
+  }
+  fs.writeFileSync(path.join(dist, dir, "index.html"), formatted);
+}
+if (rubyEngine.unresolved.size) console.warn("読みを要確認:", [...rubyEngine.unresolved].sort().join("、"));
 fs.writeFileSync(path.join(dist, "llms.txt"), llmsText(site));
 fs.writeFileSync(path.join(dist, "llms-full.txt"), llmsFullText(site, events, works));
 for (const name of ["favicon.ico", "apple-touch-icon.png", "events.json", "works.json"]) {
@@ -789,11 +792,7 @@ fs.mkdirSync(path.join(dist, "logos"), { recursive: true });
 for (const name of fs.readdirSync(logoDir)) {
   fs.copyFileSync(path.join(logoDir, name), path.join(dist, "logos", name));
 }
-const fontDir = path.join(root, "public", "fonts");
-fs.mkdirSync(path.join(dist, "fonts"), { recursive: true });
-for (const name of fs.readdirSync(fontDir)) {
-  fs.copyFileSync(path.join(fontDir, name), path.join(dist, "fonts", name));
-}
+execFileSync("python3", [path.join(root, "scripts/subset-fonts.py")], { stdio: "inherit" });
 const photoSrc = site.photo && typeof site.photo.src === "string" ? site.photo.src.trim() : "";
 if (photoSrc) {
   fs.copyFileSync(path.join(root, "public", photoSrc), path.join(dist, photoSrc));

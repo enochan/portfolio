@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
+from html import unescape
 import json
 import re
 import sys
@@ -383,7 +385,21 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
             errors.append("dist/logos/: 公開しないディレクトリがあります。")
     font_dir = DIST / "fonts"
     if font_dir.is_dir():
-        font_names = {path.name for path in font_dir.iterdir() if path.is_file()}
+        font_names = set()
+        for path in font_dir.iterdir():
+            if not path.is_file():
+                continue
+            if path.suffix == ".woff2":
+                digest = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+                name = path.name.removesuffix(f".{digest}.woff2") + ".woff2"
+                if name in font_names:
+                    errors.append(f"dist/fonts/: 重複 {name}")
+                for page in DIST.rglob("*.html"):
+                    if "/fonts/" + path.name not in page.read_text(encoding="utf-8"):
+                        errors.append(f"{page}: フォント参照がありません: {path.name}")
+                font_names.add(name)
+            else:
+                font_names.add(path.name)
         font_extra = sorted(font_names - FONT_FILES)
         font_missing = sorted(FONT_FILES - font_names)
         if font_extra:
@@ -403,7 +419,7 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
             errors.append("dist/llms-full.txt: ファイルがありません。")
         return
     html = strip_ruby(html_path.read_text(encoding="utf-8")).replace("\u200b", "").replace("\u2060", "").replace("\u00a0", " ")
-    html_text = re.sub(r"<[^>]+>", "", html)
+    html_text = unescape(re.sub(r"<[^>]+>", "", html))
     llms = llms_path.read_text(encoding="utf-8")
     llms_full = llms_full_path.read_text(encoding="utf-8")
     if "{{" in html:
@@ -461,7 +477,7 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
     if "README" in html or "wrangler" in html:
         errors.append("dist/index.html: 公開用ではない文言が含まれています。")
     archive = strip_ruby(archive_path.read_text(encoding="utf-8")).replace("\u200b", "").replace("\u2060", "").replace("\u00a0", " ") if archive_path.exists() else ""
-    archive_text = re.sub(r"<[^>]+>", "", archive)
+    archive_text = unescape(re.sub(r"<[^>]+>", "", archive))
     if "{{" in archive:
         errors.append("dist/archive/index.html: 未置換のテンプレート記号が残っています。")
     if "<title>活動と研究の全件｜榎本大貴</title>" not in archive:

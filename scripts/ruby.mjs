@@ -47,20 +47,7 @@ function isKanaChar(ch) {
 }
 
 // 訓読みや固有名詞など、音読みの規則で区切れないもの。読み自体は辞書を優先する。
-const READING_BOUNDARIES = {
-  一人: "ひと り",
-  一橋大学: "ひと つばし だい がく",
-  名前: "な まえ",
-  埼玉: "さい たま",
-  方向: "かた む", // 「〜の方向け」
-  明石: "あか し",
-  株式会社: "かぶ しき がい しゃ",
-  榎本: "えの もと",
-  榎本大貴: "えの もと だい き",
-  母親: "はは おや",
-  神奈川: "か な がわ",
-  身近: "み ぢか",
-};
+const READING_BOUNDARIES = JSON.parse(fs.readFileSync(new URL("../data/ruby-boundaries.json", import.meta.url)));
 
 function splitReading(base, reading) {
   if (base.length === 1) return [reading];
@@ -167,7 +154,7 @@ function wrapRuby(surface, reading) {
   return alignKanjiRuby(surface, hira) ?? fallbackKanjiRuby(surface, hira);
 }
 
-function rubyOwnerNameOnly(text) {
+function rubyOwnerNameOnly(text, dict) {
   let html = "";
   let rest = text;
   while (rest) {
@@ -179,7 +166,7 @@ function rubyOwnerNameOnly(text) {
       }
     }
     if (matched) {
-      const reading = matched === "榎本大貴" ? "えのもとだいき" : matched === "榎本" ? "えのもと" : "だいき";
+      const reading = dict.find(([key]) => key === matched)?.[1] || "";
       html += wrapRuby(matched, reading);
       rest = rest.slice(matched.length);
       continue;
@@ -228,30 +215,11 @@ function applyDict(text, dict) {
   return parts;
 }
 
-function tokenizePlain(text, tokenizer, dict = []) {
-  if (!text) return "";
+function tokenizePlain(text, tokenizer) {
   if (!KANJI_RE.test(text)) return text;
-  const tokens = tokenizer.tokenize(text);
-  let html = "";
-  let i = 0;
-  while (i < tokens.length) {
-    const rest = tokens.slice(i).map((token) => token.surface_form || "").join("");
-    const override = dict.find(([key]) => rest.startsWith(key));
-    if (override) {
-      html += wrapRuby(override[0], override[1]);
-      let consumed = 0;
-      while (i < tokens.length && consumed < override[0].length) {
-        consumed += (tokens[i].surface_form || "").length;
-        i += 1;
-      }
-      continue;
-    }
-    const surface = tokens[i].surface_form || "";
-    const reading = tokens[i].reading && tokens[i].reading !== "*" ? tokens[i].reading : "";
-    html += wrapRuby(surface, reading);
-    i += 1;
-  }
-  return html;
+  return tokenizer.tokenize(text).map(token =>
+    wrapRuby(token.surface_form, token.reading === "*" ? "" : token.reading || "")
+  ).join("");
 }
 
 function rubyPlain(text, tokenizer, dict) {
@@ -271,7 +239,7 @@ function rubyJapanese(text, tokenizer, dict) {
   let html = "";
   for (const part of applyDict(text, dict)) {
     if (part.type === "dict") html += wrapRuby(part.surface, part.reading);
-    else html += tokenizePlain(part.surface, tokenizer, dict);
+    else html += tokenizePlain(part.surface, tokenizer);
   }
   return html;
 }
@@ -301,7 +269,7 @@ export async function createRubyEngine(root) {
     kuromoji.builder({ dicPath }).build((err, built) => (err ? reject(err) : resolve(built)));
   });
   const dict = loadDict(path.join(root, "data/ruby-dict.json"));
-  return { tokenizer, dict };
+  return { tokenizer, dict, unresolved: new Set() };
 }
 
 export function rubyDocument(html, engine) {
@@ -319,9 +287,14 @@ export function rubyDocument(html, engine) {
       return chunk;
     }
     if (skip.length) {
-      if (skip[skip.length - 1] === "span" || skip.includes("span")) return rubyOwnerNameOnly(chunk);
+      if (skip[skip.length - 1] === "span" || skip.includes("span")) return rubyOwnerNameOnly(chunk, dict);
       return chunk;
     }
-    return rubyPlain(chunk, tokenizer, dict);
+    const result = rubyPlain(chunk, tokenizer, dict);
+    const plain = result.replace(/<ruby>.*?<\/ruby>/g, " ");
+    for (const word of plain.match(/[\u3400-\u9fff]+/gu) || []) {
+      if (!NO_RUBY_SURFACES.has(word)) engine.unresolved.add(word);
+    }
+    return result;
   });
 }
