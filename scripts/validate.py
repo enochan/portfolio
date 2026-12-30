@@ -72,6 +72,11 @@ def strip_ruby(html: str) -> str:
     html = re.sub(r"<rt\b[^>]*>.*?</rt>", "", html, flags=re.I | re.S)
     html = re.sub(r"<rp\b[^>]*>.*?</rp>", "", html, flags=re.I | re.S)
     html = re.sub(r"</?(?:ruby|rb)\b[^>]*>", "", html, flags=re.I)
+    pattern = re.compile(r'<span class="(?:kana-keep|keep-tail|phrase-keep)">(.*?)</span>', flags=re.I | re.S)
+    previous = None
+    while previous != html:
+        previous = html
+        html = pattern.sub(r"\1", html)
     return html
 
 

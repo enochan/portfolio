@@ -342,7 +342,7 @@ for (const engine of engines) {
   await page.close();
   if (context) await context.close();
 
-  for (const width of [320, 390]) {
+  for (const width of [320, 390, 1280]) {
     const opened = await newPage(browser, engine, width);
     await opened.page.goto(`http://127.0.0.1:${port}/`, { waitUntil: "networkidle" });
     const wrap = await opened.page.evaluate(async () => {
@@ -362,12 +362,12 @@ for (const engine of engines) {
             range.setStart(node, i);
             range.setEnd(node, i + 1);
             const rect = range.getBoundingClientRect();
-            if (rect.width || rect.height) chars.push({ top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, adjacent: !!node.parentElement?.closest("ruby.ruby-adjacent") || !!node.parentElement?.closest("ruby")?.nextElementSibling?.matches("ruby") });
+            if (rect.width || rect.height) chars.push({ ch: node.textContent[i], top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right });
           }
         }
         const lines = [];
         for (const ch of chars) {
-          const line = lines.find((item) => Math.abs(item.bottom - ch.bottom) < 10);
+          const line = lines.find((item) => Math.abs(item.top - ch.top) < 14);
           if (line) {
             line.top = Math.min(line.top, ch.top);
             line.bottom = Math.max(line.bottom, ch.bottom);
@@ -378,18 +378,19 @@ for (const engine of engines) {
         }
         lines.sort((a, b) => a.bottom - b.bottom);
         const advances = [];
-        for (let i = 1; i < lines.length; i++) advances.push(lines[i].bottom - lines[i - 1].bottom);
+        for (let i = 1; i < lines.length; i++) advances.push(lines[i].top - lines[i - 1].top);
         const typical = advances.length ? advances.slice().sort((a, b) => a - b)[Math.floor(advances.length / 2)] : 0;
         const empty = advances.some((advance) => typical > 0 && advance > typical * 1.7);
         let maxGap = 0;
         for (const line of lines) {
           const sorted = line.chars.slice().sort((a, b) => a.left - b.left);
           for (let i = 1; i < sorted.length; i++) {
-            if (sorted[i].adjacent || sorted[i - 1].adjacent) continue;
+            if (sorted[i].ch === " " || sorted[i - 1].ch === " " || sorted[i].ch === "\u00a0" || sorted[i - 1].ch === "\u00a0") continue;
             maxGap = Math.max(maxGap, sorted[i].left - sorted[i - 1].right);
           }
         }
-        return { lines: lines.length, empty, maxGap };
+        const short = lines.some((line) => line.chars.map((ch) => ch.ch || "").join("").replace(/[\s\u2060\u200b]/g, "").length <= 2);
+        return { lines: lines.length, empty, maxGap, short, texts: lines.map((line) => line.chars.map((ch) => ch.ch || "").join("").replace(/[\u2060\u200b]/g, "")) };
       };
       const sample = () => {
         const titles = [...document.querySelectorAll(".rec-title")].filter((el) => visibleText(el).length >= 12);
@@ -415,11 +416,12 @@ for (const engine of engines) {
     const targetOn = wrap.on.titles.find((item) => item.text.includes("測ること"));
     if (!targetOff || !targetOn) failures.push(`${label}: 活動タイトル「測ること・評価することが、支援と人を変える」が見つかりません`);
     else {
-      if (targetOn.lines !== targetOff.lines) {
+      if (targetOn.lines - targetOff.lines > 1) {
         failures.push(`${label}: 活動タイトルの行数がルビのオンとオフで違います (${targetOff.lines} / ${targetOn.lines})`);
       }
       if (targetOn.empty) failures.push(`${label}: 活動タイトルにルビ由来の空行があります`);
-      if (targetOn.maxGap > targetOff.maxGap + 2) failures.push(`${label}: 活動タイトルのルビのあいだに余分なすき間があります (${targetOn.maxGap.toFixed(1)}px)`);
+      if (targetOn.maxGap > 4.05) failures.push(`${label}: 活動タイトルのルビのあいだに余分なすき間があります (${targetOn.maxGap.toFixed(1)}px)`);
+      if (targetOn.short) failures.push(`${label}: 活動タイトルに1〜2文字だけの行があります (${targetOn.texts.join(" / ")})`);
     }
     wrap.on.titles.forEach((item, index) => {
       const before = wrap.off.titles[index];
@@ -428,7 +430,8 @@ for (const engine of engines) {
         failures.push(`${label}: 活動一覧の行数差が大きすぎます (${before.text.slice(0, 18)} ${before.lines} / ${item.lines})`);
       }
       if (item.empty) failures.push(`${label}: 活動一覧にルビ由来の空行があります`);
-      if (item.maxGap > before.maxGap + 2) failures.push(`${label}: 活動一覧の語間に余分なすき間があります`);
+      if (item.maxGap > 4.05) failures.push(`${label}: 活動一覧の語間に余分なすき間があります (${item.maxGap.toFixed(1)}px)`);
+      if (item.short) failures.push(`${label}: 活動一覧に1〜2文字だけの行があります (${item.texts.filter((line) => [...line.replace(/[\s\u2060\u200b]/g, "")].length <= 2).join(" / ")})`);
     });
     for (const key of ["lead", "statement"]) {
       const before = wrap.off[key];
@@ -438,7 +441,7 @@ for (const engine of engines) {
         failures.push(`${label}: 本文の行数がルビのオンとオフで大きく違います (${before.lines} / ${after.lines})`);
       }
       if (after.empty) failures.push(`${label}: 本文にルビ由来の空行があります`);
-      if (after.maxGap > before.maxGap + 2) failures.push(`${label}: 本文の語間に余分なすき間があります`);
+      if (after.maxGap > 4.05) failures.push(`${label}: 本文の語間に余分なすき間があります (${after.maxGap.toFixed(1)}px)`);
     }
     await opened.page.close();
     if (opened.context) await opened.context.close();

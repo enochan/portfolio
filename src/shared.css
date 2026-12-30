@@ -117,18 +117,16 @@ html.mode-ruby ruby {
   -webkit-ruby-position: before;
 }
 html.mode-ruby rt {
-  font-size: 0.5em;
+  font-size: 0.36em;
   font-weight: 500;
   letter-spacing: 0;
   color: inherit;
   position: relative;
-  top: -0.22em;
+  top: -0.55em;
   white-space: normal;
 }
 html.mode-ruby:not(.mode-wide):not(.mode-wider) { --leading: 2; }
 ruby { ruby-align: start; }
-html.mode-ruby ruby.ruby-adjacent,
-html.mode-ruby ruby:has(+ ruby) { ruby-align: center; }
 html.mode-ruby .settings-panel ruby {
   display: inline-grid;
   justify-items: center;
@@ -355,7 +353,10 @@ html.mode-wider .rec-list li { padding: 26px 0; }
 .rec-item .kind-tag { margin: 0; flex: 0 1 auto; max-width: 100%; }
 .rec-item .rec-title,
 .rec-item .rec-sub { overflow-wrap: anywhere; }
-.rec-item .nowrap { white-space: normal; }
+.rec-item .nowrap,
+.kana-keep { display: inline; }
+.keep-tail,
+.phrase-keep { display: inline-block; word-break: keep-all; }
 html.mode-contrast .kind-tag { border-width: 2px; border-color: #000; color: #000; }
 html.bg-dark .kind-tag { background: var(--white); color: var(--ink); border-color: var(--ink); }
 html.bg-dark.mode-contrast .kind-tag { border-color: #fff; color: #fff; background: #000; }
@@ -375,7 +376,7 @@ html.bg-dark.mode-contrast .kind-tag { border-color: #fff; color: #fff; backgrou
 html.mode-wide .rec-title { line-height: 1.95; }
 html.mode-wider .rec-title { line-height: 2.25; }
 .rec-title a { display: inline; padding-block: 2px; }
-.rec-sub { font-size: 1rem; color: var(--ink-sub); margin: 5px 0 0; overflow-wrap: break-word; }
+.rec-sub { font-size: 1rem; color: var(--ink-sub); margin: 5px 0 0; overflow-wrap: break-word; text-wrap: pretty; }
 .rec-item .rec-sub { margin: 0.2em 0 0; min-width: 0; }
 .plus { display: grid; gap: 32px; }
 .plus > * { min-width: 0; }
@@ -797,7 +798,7 @@ html.mode-ruby .opt-set legend {
   padding-bottom: 0.4em;
 }
 html.mode-ruby ruby.ruby-adjacent {
-  margin-inline-start: 0.12em;
+  margin-inline-start: 4px;
 }
 
 html.reduce-motion, html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {

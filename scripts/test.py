@@ -19,7 +19,7 @@ def visible(html: str) -> str:
     import re
     html = re.sub(r"<rt\b[^>]*>.*?</rt>", "", html, flags=re.I | re.S)
     html = re.sub(r"<rp\b[^>]*>.*?</rp>", "", html, flags=re.I | re.S)
-    html = re.sub(r"</?(?:ruby|rb)\b[^>]*>", "", html, flags=re.I)
+    html = re.sub(r"</?(?:ruby|rb|span)\b[^>]*>", "", html, flags=re.I)
     return html.replace("\u200b", "").replace("\u2060", "").replace("\u00a0", " ")
 
 
@@ -102,8 +102,7 @@ def check_ruby_layout_css(html: str, page: str) -> list[str]:
         "padding-top: max(0.5em, 7px)",
         "html.mode-ruby .opt-set legend",
         "html.mode-ruby ruby.ruby-adjacent",
-        "margin-inline-start: 0.12em",
-        "ruby:has(+ ruby)",
+        "margin-inline-start: 4px;",
         "function updateNavOffset()",
         "html:not(.mode-ruby) rt",
         "html:not(.mode-ruby) rp",
@@ -144,6 +143,14 @@ def check_kanji_only_ruby(html: str, page: str) -> list[str]:
             errors.append("index.html: 測る・変えるのルビは漢字だけにしてください。")
         if "<ruby><rb>考</rb><rt" not in html:
             errors.append("index.html: 考えていることのルビは漢字だけにしてください。")
+        if "<rb>日本自閉症</rb>" in html or "<rb>日本行動分析学会</rb>" in html:
+            errors.append("index.html: 複数の語を1つのルビにまとめないでください。")
+    for base in re.findall(r"<rb>(.*?)</rb>", html):
+        if len(base) > 2:
+            errors.append(f"{page}: ルビの親文字は熟語の最小単位まで分けてください: {base}")
+            break
+    if "\u2060" in html.replace("\u2060／", ""):
+        errors.append(f"{page}: 本文の改行を word joiner で止めないでください。")
     return errors
 
 
