@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
-import { parseDocument } from "htmlparser2";
+import { DomUtils, parseDocument } from "htmlparser2";
 import { RECENT_LIMIT, tokyoToday, isUpcoming } from "../src/activity.js";
 import { LIMITS } from "../src/contact-validation.js";
 import fs from "node:fs";
@@ -472,16 +472,29 @@ const LINK_LOGOS = {
   Zenn: { file: "zenn-glyph-white.png", width: 24, height: 24, kind: "zenn" },
 };
 
-function researchmapLink(url, label) {
-  const text = esc(label);
+function markExternalLinks(html, siteUrl) {
+  const base = new URL(siteUrl);
+  const doc = parseDocument(html, { withEndIndices: true });
+  const links = DomUtils.findAll(node => node.name === "a" && node.attribs.href, doc.children);
   const icon = '<svg class="external-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 5H4v15h15v-6M14 3h7v7M21 3 10 14"/></svg>';
-  return `<a class="external-link" href="${esc(url)}"><span class="link-text">${text}</span>${icon}<span class="visually-hidden no-ruby">（外部サイト）</span></a>`;
+  const marker = `${icon}<span class="visually-hidden no-ruby">（外部サイト）</span>`;
+  // 後ろから挿入して、元の HTML の位置と表記を保つ。
+  for (const link of links.reverse()) {
+    const url = new URL(link.attribs.href, base);
+    if (!["http:", "https:"].includes(url.protocol) || url.origin === base.origin) continue;
+    const end = html.lastIndexOf("</a", link.endIndex);
+    html = html.slice(0, end) + marker + html.slice(end);
+  }
+  return html;
+}
+
+function textLink(url, label) {
+  return `<a class="external-link" href="${esc(url)}"><span class="link-text">${esc(label)}</span></a>`;
 }
 
 function linkHtml(link) {
-  if (link.label === "researchmap") return `    <li>${researchmapLink(link.url, link.label)}</li>`;
   const logo = LINK_LOGOS[link.label];
-  if (!logo) return `    <li><a href="${esc(link.url)}"><span class="link-text">${esc(link.label)}</span></a></li>`;
+  if (!logo) return `    <li>${textLink(link.url, link.label)}</li>`;
   const name = esc(link.label);
   return `    <li><a class="link-logo-only" href="${esc(link.url)}"><img class="link-logo link-logo-${logo.kind}" src="logos/${logo.file}" alt="${name}" width="${logo.width}" height="${logo.height}"><span class="link-name" aria-hidden="true">${name}</span></a></li>`;
 }
@@ -695,7 +708,7 @@ const upcomingBlock = `<h3 class="sec-title">今後の予定</h3>\n   <ol class=
 
 resolveHeroLinks(site);
 const groupedLinks = splitLinks(site.links);
-const researchmap = researchmapLink(site.researchmapUrl, "researchmapを見る");
+const researchmap = textLink(site.researchmapUrl, "researchmapを見る");
 
 const html = fill(template, {
   SHARED_CSS: sharedCss,
@@ -751,7 +764,7 @@ const archive = fill(archiveTemplate, {
   FILTERS: filterChoicesHtml(events, works),
   ACTIVITY_JS: inline(source("activity.js"), source("filters.js"), "watchActivity(refreshFilters);"),
   TIMELINE: timelineHtml(events, works),
-  PRESENTATIONS_LINK: researchmapLink(site.presentationsUrl, "researchmap"),
+  PRESENTATIONS_LINK: textLink(site.presentationsUrl, "researchmap"),
   COPYRIGHT: esc(COPYRIGHT),
 });
 
@@ -777,7 +790,8 @@ function bodyText(node) {
   return (node.children || []).map(bodyText).join("");
 }
 
-for (const [dir, original] of [["", html], ["archive", archive], ["privacy", privacy]]) {
+for (const [dir, page] of [["", html], ["archive", archive], ["privacy", privacy]]) {
+  const original = markExternalLinks(page, site.siteUrl);
   const formatted = keepLineTails(phraseDocument(rubyDocument(original, rubyEngine)));
   const before = bodyText(parseDocument(original));
   const after = bodyText(parseDocument(formatted));

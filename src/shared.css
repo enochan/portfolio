@@ -411,8 +411,9 @@ html.mode-wider .rec-title { line-height: 2.25; }
   gap: .25em;
   max-width: 100%;
 }
-.external-icon { flex: none; width: 1.05em; height: 1.05em; }
-html.mode-ruby .external-icon { margin-top: .45em; }
+.external-icon { flex: none; width: 1.05em; height: 1.05em; vertical-align: -.15em; }
+.rec-title .external-icon, .privacy-main .external-icon { margin-left: .2em; }
+html.mode-ruby .external-link .external-icon { margin-top: .45em; }
 .archive-main .rec-title a { display: inline; min-height: 0; padding-block: 2px; }
 .cta-link {
   display: flex; justify-content: space-between; align-items: center; gap: 10px;
@@ -444,6 +445,8 @@ html.mode-wider .career-list li { padding: 26px 0; }
   border-radius: 50%; background: #4A4A4A;
   text-decoration: none; gap: 0;
 }
+.link-logo-only .external-icon { position: absolute; left: calc(100% + 4px); }
+.f-links-logos li { padding-right: calc(1.05em + 4px); }
 .link-logo { display: block; flex: 0 0 auto; }
 .link-logo-x { width: 23px; height: 24px; }
 .link-logo-note { width: 24px; height: 24px; }

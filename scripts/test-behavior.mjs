@@ -54,11 +54,15 @@ async function testDate(page, archive) {
   const researchmap = page.locator('a[href^="https://researchmap.jp/"]');
   assert.equal(await researchmap.count(), 3);
   assert.equal(await page.getByRole("link", { name: /^researchmap(?:\s*を\s*見\s*る)?\s*（外部サイト）$/ }).count(), 3);
-  for (const link of await researchmap.all()) {
+  for (const link of await page.locator("a[href]").all()) {
+    const url = new URL(await link.getAttribute("href"), "https://denomoto.ai/");
+    const external = ["http:", "https:"].includes(url.protocol) && url.origin !== "https://denomoto.ai";
+    assert.equal(await link.locator(".external-icon").count(), Number(external), url.href);
+    assert.equal(await link.getByText("（外部サイト）", { exact: true }).count(), Number(external), url.href);
+    if (!external) continue;
     assert.ok(await link.locator('svg.external-icon[aria-hidden="true"]').isVisible());
     assert.equal(await link.getAttribute("target"), null);
   }
-  assert.equal(await page.locator('a:not([href^="https://researchmap.jp/"]) .external-icon').count(), 0);
   const list = archive ? "#timeline" : "#recent";
   assert.equal(await page.locator("#upcoming li").count(), 2);
   assert.equal(await page.locator(list + ' [data-type="book"]').count(), 1);

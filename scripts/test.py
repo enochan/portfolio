@@ -16,7 +16,7 @@ SITE_URL = "https://denomoto.ai/"
 
 
 def visible(html: str) -> str:
-    import re
+    html = re.sub(r'<svg class="external-icon"[^>]*>.*?</svg><span class="visually-hidden no-ruby">（外部サイト）</span>', "", html, flags=re.S)
     html = re.sub(r"<rt\b[^>]*>.*?</rt>", "", html, flags=re.I | re.S)
     html = re.sub(r"<rp\b[^>]*>.*?</rp>", "", html, flags=re.I | re.S)
     html = re.sub(r"</?(?:ruby|rb|span)\b[^>]*>", "", html, flags=re.I)
