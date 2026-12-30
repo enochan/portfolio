@@ -67,7 +67,7 @@ function splitLongPhrase(part) {
 }
 
 function lockPhrase(part) {
-  return part.split(/( )/g).map((bit) => (bit === " " ? bit : [...bit].join("\u2060"))).join("");
+  return part;
 }
 
 function phraseBreaks(text) {
@@ -122,6 +122,70 @@ function phraseDocument(html) {
   return html.replace(/<title\b[\s\S]*?<\/title>|<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<ruby\b[\s\S]*?<\/ruby>|<[^>]+>|[^<]+/gi, (chunk) => (
     chunk.startsWith("<") ? chunk : phraseBreaks(chunk)
   ));
+}
+
+function keepKatakana(html) {
+  return html.replace(/(<(?:h[34] class="rec-title"|p class="rec-sub")[^>]*>)([\s\S]*?)(<\/(?:h[34]|p)>)/g, (all, open, inner, close) => (
+    open + inner.replace(/<[^>]+>|[^<]+/g, (chunk) => (
+      chunk.startsWith("<") ? chunk : chunk.replace(/[\u3040-\u30ff\u30fc]{4,}/g, (run) => `<span class="kana-keep">${run}</span>`)
+    )) + close
+  ));
+}
+
+function wrapTail(inner, count = 3) {
+  const tokens = inner.match(/<[^>]+>|[^<]+/g) || [];
+  let seen = 0;
+  let startToken = tokens.length;
+  let inRt = false;
+  for (let i = tokens.length - 1; i >= 0 && seen < count; i--) {
+    const token = tokens[i];
+    if (token.startsWith("<")) {
+      if (/^<\/(rt|rp)\b/i.test(token)) inRt = true;
+      if (/^<(rt|rp)\b/i.test(token)) inRt = false;
+      continue;
+    }
+    if (inRt) continue;
+    for (let j = token.length - 1; j >= 0 && seen < count; j--) {
+      if (token[j] === "\u200b" || token[j] === "\u2060") continue;
+      seen += 1;
+      startToken = i;
+    }
+  }
+  if (seen < count || startToken <= 0) return inner;
+  let depth = 0;
+  for (let i = 0; i < startToken; i++) {
+    if (/^<(ruby|span)\b/i.test(tokens[i])) depth += 1;
+    if (/^<\/(ruby|span)>/i.test(tokens[i])) depth -= 1;
+  }
+  while (startToken > 0 && depth > 0) {
+    startToken -= 1;
+    if (/^<(ruby|span)\b/i.test(tokens[startToken])) depth -= 1;
+    if (/^<\/(ruby|span)>/i.test(tokens[startToken])) depth += 1;
+  }
+  const before = tokens.slice(0, startToken).join("");
+  const tail = tokens.slice(startToken).join("");
+  if (!before || !tail || /<span class="keep-tail">/.test(tail) && !tail.includes("</span>")) return inner;
+  return `${before}<span class="keep-tail">${tail}</span>`;
+}
+
+function keepShortClauses(html) {
+  return html
+    .replaceAll('<span class="kana-keep">わるのか</span>。', '<span class="phrase-keep"><span class="kana-keep">わるのか</span>。</span>')
+    .replaceAll("さがみはら", '<span class="phrase-keep">さがみはら</span>')
+    .replaceAll("をもつ", '<span class="phrase-keep">をもつ</span>');
+}
+
+function keepLineTails(html) {
+  return html.replace(/(<h[34] class="rec-title"[^>]*>)([\s\S]*?)(<\/h[34]>)|(<p class="rec-sub">)([\s\S]*?)(<\/p>)|(<p class="career-lead">)([\s\S]*?)(<\/p>)|(<p class="def">)([\s\S]*?)(<\/p>)/g, (all, hOpen, hInner, hClose, pOpen, pInner, pClose, leadOpen, leadInner, leadClose, defOpen, defInner, defClose) => {
+    if (hOpen) {
+      const linked = hInner.match(/^(<a\b[^>]*>)([\s\S]*)(<\/a>)$/);
+      if (linked) return hOpen + linked[1] + wrapTail(linked[2]) + linked[3] + hClose;
+      return hOpen + wrapTail(hInner) + hClose;
+    }
+    if (pOpen) return pOpen + wrapTail(pInner) + pClose;
+    if (leadOpen) return leadOpen + wrapTail(leadInner) + leadClose;
+    return defOpen + wrapTail(defInner) + defClose;
+  });
 }
 
 function keepHtmlText(text) {
@@ -219,7 +283,7 @@ function filterChoicesHtml(events, works) {
   );
   return FILTER_KINDS
     .filter((kind) => present.has(kind.type))
-    .map((kind) => `      <label class="choice"><input type="radio" name="tl-kind" value="${esc(kind.type)}"><span class="sw" style="background:${kind.swatch}" aria-hidden="true"></span>${kind.labelHtml || esc(kind.label)}</label>`)
+    .map((kind) => `      <label class="choice"><input type="radio" name="tl-kind" value="${esc(kind.type)}"><span class="sw" style="background:${kind.swatch}" aria-hidden="true"></span><span>${kind.labelHtml || esc(kind.label)}</span></label>`)
     .join("\n");
 }
 
@@ -417,18 +481,20 @@ function definitionHtml(definition) {
 
 function roleHtml(lines) {
   const phrases = [
-    "LITALICO研究所 所長／",
+    "LITALICO研究所 所長",
     "「みんなのアクセス」代表",
     "株式会社LITALICO",
     "AI統括部長",
-    "執行役員／",
+    "執行役員",
     "任意団体",
   ];
+  const rolePhrase = new RegExp(`(?:${phrases.join("|")})／?`, "gu");
   return lines.map((line) => {
-    let html = esc(line);
-    for (const phrase of phrases) {
-      html = html.replaceAll(phrase, `<span class="nowrap">${phrase}</span>`);
-    }
+    const html = esc(line).replace(rolePhrase, (text) => {
+      // 特大で肩書き全体を折り返すときも、役職名と直後の区切りは離さない。
+      const label = text.replace(/(役員|所長|部長|代表)／?$/u, '<span class="role-end">$&</span>');
+      return `<span class="nowrap">${label}</span>${text.endsWith("／") ? "<wbr>" : ""}`;
+    });
     return `<span class="grp">${html}</span>`;
   }).join("<br>");
 }
@@ -709,9 +775,9 @@ const rubyEngine = await createRubyEngine(root);
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(path.join(dist, "archive"), { recursive: true });
 fs.mkdirSync(path.join(dist, "privacy"), { recursive: true });
-fs.writeFileSync(path.join(dist, "index.html"), phraseDocument(rubyDocument(html, rubyEngine)));
-fs.writeFileSync(path.join(dist, "archive", "index.html"), phraseDocument(rubyDocument(archive, rubyEngine)));
-fs.writeFileSync(path.join(dist, "privacy", "index.html"), phraseDocument(rubyDocument(privacy, rubyEngine)));
+fs.writeFileSync(path.join(dist, "index.html"), keepShortClauses(keepLineTails(keepKatakana(phraseDocument(rubyDocument(html, rubyEngine))))));
+fs.writeFileSync(path.join(dist, "archive", "index.html"), keepShortClauses(keepLineTails(keepKatakana(phraseDocument(rubyDocument(archive, rubyEngine))))));
+fs.writeFileSync(path.join(dist, "privacy", "index.html"), keepKatakana(phraseDocument(rubyDocument(privacy, rubyEngine))));
 fs.writeFileSync(path.join(dist, "llms.txt"), llmsText(site));
 fs.writeFileSync(path.join(dist, "llms-full.txt"), llmsFullText(site, events, works));
 for (const name of ["favicon.ico", "apple-touch-icon.png", "events.json", "works.json"]) {

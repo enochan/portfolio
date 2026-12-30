@@ -20,7 +20,7 @@ const SKIP_TAGS = new Set([
   "rb",
 ]);
 
-const KANJI_RE = /[\u3400-\u9fff\u3005\u3006\u30f6]/u;
+const KANJI_RE = /[\u3400-\u9fff]/u;
 const LATIN_OR_URL_RE = /https?:\/\/[^\s]+|[A-Za-z][A-Za-z0-9+./:_-]*/g;
 const NO_RUBY_SURFACES = new Set(["年", "月", "日", "年度"]);
 const KEEP_RUBY_IN_NAMES = ["榎本大貴", "榎本", "大貴"];
@@ -38,12 +38,133 @@ function loadDict(file) {
     .sort((a, b) => b[0].length - a[0].length || a[0].localeCompare(b[0], "ja"));
 }
 
+function isKanjiChar(ch) {
+  return KANJI_RE.test(ch);
+}
+
+function isKanaChar(ch) {
+  return /[\u3040-\u30ff]/u.test(ch);
+}
+
+// 訓読みや固有名詞など、音読みの規則で区切れないもの。読み自体は辞書を優先する。
+const READING_BOUNDARIES = {
+  一人: "ひと り",
+  一橋大学: "ひと つばし だい がく",
+  名前: "な まえ",
+  埼玉: "さい たま",
+  方向: "かた む", // 「〜の方向け」
+  明石: "あか し",
+  株式会社: "かぶ しき がい しゃ",
+  榎本: "えの もと",
+  榎本大貴: "えの もと だい き",
+  母親: "はは おや",
+  神奈川: "か な がわ",
+  身近: "み ぢか",
+};
+
+function splitReading(base, reading) {
+  if (base.length === 1) return [reading];
+  const override = READING_BOUNDARIES[base]?.split(" ");
+  if (override?.join("") === reading) return override;
+  // 拗音は切らず、音読みの末尾に来る長音・撥音・促音などを前の音に含める。
+  return reading.match(/.[ゃゅょぁぃぅぇぉ]?(?:[いうんっくきちつ](?![ゃゅょぁぃぅぇぉ]))?/gu);
+}
+
+function rubyTag(base, reading) {
+  const parts = splitReading(base, reading);
+  // 未知の読みは誤った位置で切らずに残し、生成結果の検査で知らせる。
+  if (parts.length !== base.length) {
+    return `<ruby style="grid-template-columns:${base.length}ic"><rb>${base}</rb><rt aria-hidden="true">${reading}</rt></ruby>`;
+  }
+  return parts.map((part, i) => {
+    const scale = part.length > 2 ? ` style="--ruby-scale:${(1.88 / part.length).toFixed(3)}"` : "";
+    return `<ruby><rb>${base[i]}</rb><rt aria-hidden="true"${scale}>${part}</rt></ruby>`;
+  }).join("");
+}
+
+function splitSurface(surface) {
+  const segs = [];
+  for (const ch of surface) {
+    const kind = isKanjiChar(ch) ? "kanji" : isKanaChar(ch) ? "kana" : "other";
+    if (!segs.length || segs.at(-1).kind !== kind) segs.push({ kind, text: ch });
+    else segs.at(-1).text += ch;
+  }
+  return segs;
+}
+
+function alignKanjiRuby(surface, hira) {
+  const segs = splitSurface(surface);
+  if (!segs.some((seg) => seg.kind === "kanji")) return surface;
+  if (segs.every((seg) => seg.kind === "kanji")) return rubyTag(surface, hira);
+
+  let rest = hira;
+  let html = "";
+  for (let i = 0; i < segs.length; i++) {
+    const seg = segs[i];
+    if (seg.kind === "kana") {
+      const needle = kataToHira(seg.text);
+      if (!rest.startsWith(needle)) return null;
+      html += seg.text;
+      rest = rest.slice(needle.length);
+      continue;
+    }
+    if (seg.kind === "other") {
+      html += seg.text;
+      continue;
+    }
+    let nextKana = "";
+    for (let j = i + 1; j < segs.length; j++) {
+      if (segs[j].kind === "kana") {
+        nextKana = kataToHira(segs[j].text);
+        break;
+      }
+      if (segs[j].kind === "kanji") break;
+    }
+    let kanjiReading = "";
+    if (nextKana) {
+      const idx = rest.indexOf(nextKana);
+      if (idx <= 0) return null;
+      kanjiReading = rest.slice(0, idx);
+      rest = rest.slice(idx);
+    } else if (!segs.slice(i + 1).some((item) => item.kind === "kana")) {
+      kanjiReading = rest;
+      rest = "";
+    } else {
+      return null;
+    }
+    if (!kanjiReading) return null;
+    html += rubyTag(seg.text, kanjiReading);
+  }
+  return rest ? null : html;
+}
+
+function fallbackKanjiRuby(surface, hira) {
+  const segs = splitSurface(surface);
+  const kanjiSegs = segs.filter((seg) => seg.kind === "kanji");
+  if (kanjiSegs.length !== 1) {
+    return segs.map((seg) => seg.text).join("");
+  }
+  let reading = hira;
+  const first = segs[0];
+  const last = segs.at(-1);
+  if (first.kind === "kana") {
+    const lead = kataToHira(first.text);
+    if (reading.startsWith(lead)) reading = reading.slice(lead.length);
+  }
+  if (last.kind === "kana" && last !== first) {
+    const tail = kataToHira(last.text);
+    if (reading.endsWith(tail)) reading = reading.slice(0, -tail.length);
+  }
+  if (!reading) return surface;
+  return segs.map((seg) => (seg.kind === "kanji" ? rubyTag(seg.text, reading) : seg.text)).join("");
+}
+
 function wrapRuby(surface, reading) {
   const hira = kataToHira(reading).replace(/\s+/g, "");
   if (!surface || !hira || !KANJI_RE.test(surface)) return surface;
   if (NO_RUBY_SURFACES.has(surface)) return surface;
   if (kataToHira(surface) === hira) return surface;
-  return `<ruby><rb>${surface}</rb><rt aria-hidden="true">${hira}</rt></ruby>`;
+  return alignKanjiRuby(surface, hira) ?? fallbackKanjiRuby(surface, hira);
 }
 
 function rubyOwnerNameOnly(text) {
@@ -115,7 +236,7 @@ function tokenizePlain(text, tokenizer, dict = []) {
   let i = 0;
   while (i < tokens.length) {
     const rest = tokens.slice(i).map((token) => token.surface_form || "").join("");
-    const override = dict.find(([key]) => [...key].length <= 8 && rest.startsWith(key));
+    const override = dict.find(([key]) => rest.startsWith(key));
     if (override) {
       html += wrapRuby(override[0], override[1]);
       let consumed = 0;
@@ -148,17 +269,11 @@ function rubyPlain(text, tokenizer, dict) {
 
 function rubyJapanese(text, tokenizer, dict) {
   let html = "";
-  const shielded = [];
-  const masked = text.replace(/方向け/g, () => {
-    const key = `\uE000${shielded.length}\uE001`;
-    shielded.push(`<ruby><rb>方</rb><rt aria-hidden="true">かた</rt></ruby><ruby><rb>向け</rb><rt aria-hidden="true">むけ</rt></ruby>`);
-    return key;
-  });
-  for (const part of applyDict(masked, dict)) {
-    if (part.type === "dict" && [...part.surface].length <= 8) html += wrapRuby(part.surface, part.reading);
+  for (const part of applyDict(text, dict)) {
+    if (part.type === "dict") html += wrapRuby(part.surface, part.reading);
     else html += tokenizePlain(part.surface, tokenizer, dict);
   }
-  return html.replace(/\uE000(\d+)\uE001/g, (_, idx) => shielded[Number(idx)]);
+  return html;
 }
 
 function parseTag(chunk) {
