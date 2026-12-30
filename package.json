@@ -6,7 +6,7 @@
     "build": "node scripts/build.mjs",
     "validate": "python3 scripts/validate.py",
     "check": "npm run build && npm run validate",
-    "test": "npm run build && vitest run && python3 scripts/test.py",
+    "test": "npm run build && vitest run && python3 scripts/test.py && node scripts/check-ruby-layout.mjs",
     "preview": "npm run build && python3 -m http.server 8000 --directory dist"
   },
   "devDependencies": {

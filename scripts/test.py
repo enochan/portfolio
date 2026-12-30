@@ -91,6 +91,28 @@ def check_filter_count_labels(archive_raw: str, *, require_make: bool = False) -
     return errors
 
 
+def check_ruby_layout_css(html: str, page: str) -> list[str]:
+    errors: list[str] = []
+    required = (
+        "scroll-padding-top: var(--nav-offset)",
+        "position: sticky",
+        "html.mode-ruby .kind-tag",
+        "html.mode-ruby .reset-btn",
+        "html.mode-ruby .close-btn",
+        "padding-top: max(0.5em, 7px)",
+        "html.mode-ruby .opt-set legend",
+        "html.mode-ruby ruby + ruby",
+        "margin-inline-start: 0.18em",
+        "function updateNavOffset()",
+    )
+    for snippet in required:
+        if snippet not in html:
+            errors.append(f"{page}: ルビと固定ナビの指定がありません: {snippet}")
+    if page == "index.html" and ("<ruby><rb>関係</rb>" not in html or "<ruby><rb>性</rb>" not in html):
+        errors.append("index.html: 関係性のルビがありません。")
+    return errors
+
+
 def check_make_fixture() -> list[str]:
     fixture_path = ROOT / "test" / "fixtures" / "make-event.json"
     events_path = ROOT / "events.json"
@@ -235,7 +257,12 @@ def main() -> int:
     if "テスト用の製作物（例）" in index or "テスト用の製作物（例）" in archive or "テスト用の製作物（例）" in llms_full:
         errors.append("サイトデータにテスト用の製作項目が入っています。")
 
+    index_raw = (DIST / "index.html").read_text(encoding="utf-8")
+    errors.extend(check_ruby_layout_css(index_raw, "index.html"))
     archive_raw = (DIST / "archive" / "index.html").read_text(encoding="utf-8")
+    errors.extend(check_ruby_layout_css(archive_raw, "archive/index.html"))
+    privacy_raw = (DIST / "privacy" / "index.html").read_text(encoding="utf-8")
+    errors.extend(check_ruby_layout_css(privacy_raw, "privacy/index.html"))
     errors.extend(check_filter_count_labels(archive_raw))
 
     fixture_errors = check_make_fixture()

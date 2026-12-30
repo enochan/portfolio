@@ -754,6 +754,24 @@ html.mode-ruby .opt-level,
 html.mode-ruby .choice {
   padding-block: 8px;
 }
+html.mode-ruby .kind-tag,
+html.mode-ruby .tag,
+html.mode-ruby .reset-btn,
+html.mode-ruby .close-btn,
+html.mode-ruby .settings-btn,
+html.mode-ruby .opt-btn,
+html.mode-contrast.mode-ruby .tags li {
+  padding-top: max(0.5em, 7px);
+}
+html.mode-ruby .opt-set {
+  padding-top: 1.2em;
+}
+html.mode-ruby .opt-set legend {
+  padding-top: 0.55em;
+}
+html.mode-ruby ruby + ruby {
+  margin-inline-start: 0.18em;
+}
 
 html.reduce-motion, html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
   animation: none !important; transition: none !important; scroll-behavior: auto !important;
