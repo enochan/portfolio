@@ -26,6 +26,18 @@
   font-style: normal;
   font-display: swap;
 }
+@font-face {
+  font-family: "BIZ UDPGothic Preview";
+  src: url("/fonts/biz-udpgothic-preview.v1.051.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "BIZ UDPMincho Preview";
+  src: url("/fonts/biz-udpmincho-preview.v1.06.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
 :root {
   color-scheme: light;
   --cobalt: #294799;
@@ -44,7 +56,8 @@
   --leading: 1.65;
   --invalid: #8A1C12;
   --invalid-bg: #FFF4F1;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
+  --font-system: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
+  --font-sans: var(--font-system);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --page: 72rem;
   --read: 42rem;
@@ -592,6 +605,10 @@ html.reduce-motion .reset-status.is-fading { transform: none; box-shadow: none; 
   white-space: normal; overflow-wrap: anywhere;
 }
 .opt-level-stack { align-items: flex-start; }
+/* 選択中の書体にかかわらず、各ラベルをその書体の見本にする。 */
+.opt-level input[name="font"][value="standard"] + span { font-family: var(--font-system); }
+.opt-level input[name="font"][value="gothic"] + span { font-family: "BIZ UDPGothic Preview", sans-serif; }
+.opt-level input[name="font"][value="mincho"] + span { font-family: "BIZ UDPMincho Preview", serif; }
 .opt-level-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .opt-note { display: block; font-size: 1rem; font-weight: 700; line-height: 1.35; }
 .opt-level input[type="radio"] {

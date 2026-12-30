@@ -18,6 +18,22 @@ FONTS = [
     ("BIZUDPMincho-Bold.ttf", "biz-udpmincho-bold.v1.06.woff2"),
 ]
 
+# 表示設定の見本は、本文用の太字からラベルとルビだけを取り出す。
+PREVIEWS = {
+    "biz-udpgothic-bold.v1.051.woff2": "BIZ UDPゴシック",
+    "biz-udpmincho-bold.v1.06.woff2": "BIZ UDP明朝みんちょう",
+}
+
+
+def subset_previews(pyftsubset: str) -> None:
+    for filename, text in PREVIEWS.items():
+        dest = OUT / filename.replace("-bold.", "-preview.")
+        subprocess.run([
+            pyftsubset, str(OUT / filename), f"--output-file={dest}",
+            "--flavor=woff2", f"--text={text}", "--layout-features=*",
+        ], check=True)
+        print(f"{dest.name}: {dest.stat().st_size} bytes")
+
 
 def charset() -> str:
     chars = set()
@@ -44,19 +60,23 @@ def charset() -> str:
 
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
+    local = Path.home() / ".local" / "bin" / "pyftsubset"
+    pyftsubset = str(local) if local.exists() else "pyftsubset"
+    if sys.argv[1:] == ["--previews-only"]:
+        subset_previews(pyftsubset)
+        return 0
     text = charset()
     text_file = ROOT / "fonts" / "subset-chars.txt"
     text_file.parent.mkdir(parents=True, exist_ok=True)
     text_file.write_text(text, encoding="utf-8")
-    pyftsubset = Path.home() / ".local" / "bin" / "pyftsubset"
-    cmd_base = [str(pyftsubset if pyftsubset.exists() else "pyftsubset")]
     for src_name, out_name in FONTS:
         src = SRC / src_name
         dest = OUT / out_name
         if not src.is_file():
             print(f"missing {src}", file=sys.stderr)
             return 1
-        cmd = cmd_base + [
+        cmd = [
+            pyftsubset,
             str(src),
             f"--output-file={dest}",
             "--flavor=woff2",
@@ -74,6 +94,7 @@ def main() -> int:
         ]
         subprocess.run(cmd, check=True)
         print(f"{out_name}: {dest.stat().st_size} bytes")
+    subset_previews(pyftsubset)
     return 0
 
 

@@ -239,6 +239,7 @@ for (const engine of engines) {
       const { page, context } = await newPage(browser, engine, width);
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(`http://127.0.0.1:${port}${url}`, { waitUntil: "networkidle" });
+      const systemFont = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
       const baselines = new Map();
       if (url === "/") {
         const readings = await page.evaluate(() => {
@@ -288,6 +289,19 @@ for (const engine of engines) {
                   failures.push(`${label}: 枠線との重なりがあります (${JSON.stringify(layout.issues[0])})`);
                 }
                 if (bg === "white" && !contrast) {
+                  if (size === "standard") {
+                    const previews = await page.evaluate(() => {
+                      const labels = document.querySelectorAll('input[name="font"] + span');
+                      return [...labels].map((el) => {
+                        const family = getComputedStyle(el).fontFamily;
+                        return document.fonts.check(`700 16px ${family}`, el.textContent) ? family : "";
+                      });
+                    });
+                    if (previews[0] !== systemFont || !previews[1]?.includes("BIZ UDPGothic Preview")
+                        || !previews[2]?.includes("BIZ UDPMincho Preview")) {
+                      failures.push(`${label}: フォントの選択肢が各書体で表示されていません (${previews.join(" / ")})`);
+                    }
+                  }
                   const key = font + size;
                   const samples = await page.evaluate(measureLines);
                   if (url === "/" && samples.some((item) => item.role && /(^| \/ )／/.test(item.lines))) {

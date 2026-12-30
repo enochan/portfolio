@@ -22,5 +22,8 @@ Published names include the official version so a one-year immutable cache canno
 - biz-udpgothic-bold.v1.051.woff2
 - biz-udpmincho-regular.v1.06.woff2
 - biz-udpmincho-bold.v1.06.woff2
-They load only when the visitor chooses BIZ UDPゴシック or BIZ UDP明朝.
-The default system font path does not download these files.
+The four body fonts load only when the visitor chooses the corresponding BIZ UD family.
+Opening display settings loads two small samples derived from the bold files.
+They contain only the characters needed for the font options and their readings.
+- biz-udpgothic-preview.v1.051.woff2
+- biz-udpmincho-preview.v1.06.woff2
