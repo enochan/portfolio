@@ -49,7 +49,7 @@
   --page: 72rem;
   --read: 42rem;
 }
-html { font-size: 100%; scroll-padding-bottom: 12px; }
+html { font-size: 100%; --nav-offset: 0px; scroll-padding-top: var(--nav-offset); scroll-padding-bottom: 12px; }
 html.mode-large {
   font-size: 118.75%;
   --page: 1152px;
@@ -149,7 +149,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .band-cobalt :focus-visible { outline-color: var(--yellow); }
 .skip-link {
-  position: absolute; left: -9999px; top: 8px; z-index: 100;
+  position: fixed; left: -9999px; top: 8px; z-index: 100;
   background: var(--yellow); color: #111318; padding: 10px 14px;
   font-size: 1rem; font-weight: 700; border: 2px solid #111318;
   min-height: 44px;
@@ -166,11 +166,16 @@ main:focus { outline: none; }
   margin-inline: auto;
   padding: 30px 20px;
 }
-header.band-cobalt .band-inner { padding-top: 14px; padding-bottom: 30px; }
+header.band-cobalt {
+  background: var(--cobalt);
+  border-bottom: 2px solid var(--on-cobalt);
+}
+header.band-cobalt .band-inner { padding-top: 10px; padding-bottom: 10px; }
+.hero-band .band-inner { padding-top: 1.375rem; padding-bottom: 30px; }
 
 .top-nav {
   display: flex; justify-content: space-between; align-items: center; gap: 6px 10px;
-  padding-bottom: 14px; border-bottom: 1px solid var(--cobalt-line); flex-wrap: wrap;
+  padding-bottom: 0; flex-wrap: wrap;
 }
 .site-home {
   color: var(--on-cobalt); text-decoration: none; font-size: 1rem; font-weight: 700;
@@ -469,7 +474,7 @@ html.mode-contrast .band-cobalt { box-shadow: inset 0 -3px 0 #000; }
 html.bg-dark.mode-contrast .band-white,
 html.bg-dark.mode-contrast .band-yellow,
 html.bg-dark.mode-contrast .band-cobalt { box-shadow: inset 0 -3px 0 #fff; }
-html.mode-contrast .top-nav,
+html.mode-contrast header.band-cobalt { border-bottom-width: 3px; }
 html.mode-contrast .id-strip { border-width: 2px; }
 html.mode-contrast .settings-btn { background: var(--cobalt); border: 2px solid #fff; }
 html.mode-contrast .settings-btn[aria-expanded="true"] { background: var(--yellow); color: #000; border-color: var(--yellow); }
@@ -494,7 +499,7 @@ html.mode-large .f-links-logos { row-gap: 2.5rem; padding-bottom: 2.5rem; }
 .settings-panel {
   position: fixed; z-index: 50; left: 50%; bottom: 10px;
   width: min(28.5rem, calc(100vw - 20px));
-  max-height: calc(100dvh - 20px); overflow-y: auto;
+  max-height: calc(100dvh - var(--nav-offset) - 20px); overflow-y: auto;
   transform: translateX(-50%);
   background: var(--white); color: var(--ink);
   border: 2px solid var(--ink); box-shadow: 0 -3px 0 rgba(17,19,24,.08), 4px 4px 0 rgba(17,19,24,.25);
@@ -678,7 +683,8 @@ html.mode-xlarge .nowrap { white-space: normal; }
 
 @media (min-width: 900px) {
   .band-inner { padding: 48px 40px; }
-  header.band-cobalt .band-inner { padding-top: 20px; padding-bottom: 48px; }
+  header.band-cobalt .band-inner { padding-top: 12px; padding-bottom: 12px; }
+  .hero-band .band-inner { padding-top: 2.25rem; padding-bottom: 48px; }
   html:not(.mode-large) .poster-headline,
   .poster-headline { font-size: clamp(2.4rem, 4.2vw, 3.6rem); line-height: 1.28; max-width: none; }
   html:not(.mode-large) .poster-headline .keep { white-space: normal; }
@@ -719,5 +725,98 @@ html.reduce-motion, html.reduce-motion *, html.reduce-motion *::before, html.red
 @media (prefers-reduced-motion: reduce) {
   html, html *, html *::before, html *::after {
     animation: none !important; transition: none !important; scroll-behavior: auto !important;
+  }
+}
+
+@media (min-height: 501px) {
+  html { --nav-offset: 5.75rem; }
+  html.mode-large { --nav-offset: 8rem; }
+  html.mode-xlarge { --nav-offset: 7.5rem; }
+  html.mode-wider { --nav-offset: 6.5rem; }
+  html.mode-large.mode-wider { --nav-offset: 8.5rem; }
+  html.mode-xlarge.mode-wider { --nav-offset: 9rem; }
+  html.mode-ruby { --nav-offset: 7.5rem; }
+  html.mode-ruby.mode-large { --nav-offset: 9.5rem; }
+  html.mode-ruby.mode-xlarge { --nav-offset: 10rem; }
+  html.mode-ruby.mode-wider { --nav-offset: 8.5rem; }
+  html.mode-ruby.mode-large.mode-wider { --nav-offset: 10rem; }
+  html.mode-ruby.mode-xlarge.mode-wider { --nav-offset: 11.5rem; }
+  header.band-cobalt {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+}
+@media (min-height: 501px) and (max-width: 359px) and (max-height: 600px) {
+  html.mode-large,
+  html.mode-large.mode-wider,
+  html.mode-xlarge,
+  html.mode-xlarge.mode-wider,
+  html.mode-ruby.mode-large,
+  html.mode-ruby.mode-large.mode-wider,
+  html.mode-ruby.mode-xlarge,
+  html.mode-ruby.mode-xlarge.mode-wider {
+    --nav-offset: 0px;
+  }
+  html.mode-large header.band-cobalt,
+  html.mode-xlarge header.band-cobalt {
+    position: static;
+  }
+}
+@media (min-height: 501px) and (max-width: 520px) and (max-height: 640px) {
+  html.mode-xlarge,
+  html.mode-xlarge.mode-wider,
+  html.mode-ruby.mode-xlarge,
+  html.mode-ruby.mode-xlarge.mode-wider {
+    --nav-offset: 0px;
+  }
+  html.mode-xlarge header.band-cobalt {
+    position: static;
+  }
+}
+@media (min-height: 501px) and (max-width: 520px) and (max-height: 860px) {
+  html.mode-xlarge.mode-wider,
+  html.mode-ruby.mode-xlarge.mode-wider {
+    --nav-offset: 0px;
+  }
+  html.mode-xlarge.mode-wider header.band-cobalt {
+    position: static;
+  }
+}
+@media (max-height: 500px) {
+  html,
+  html.mode-large,
+  html.mode-xlarge,
+  html.mode-wider,
+  html.mode-large.mode-wider,
+  html.mode-xlarge.mode-wider,
+  html.mode-ruby,
+  html.mode-ruby.mode-large,
+  html.mode-ruby.mode-xlarge,
+  html.mode-ruby.mode-wider,
+  html.mode-ruby.mode-large.mode-wider,
+  html.mode-ruby.mode-xlarge.mode-wider {
+    --nav-offset: 0px;
+  }
+  header.band-cobalt { position: static; }
+}
+@media print {
+  html,
+  html.mode-large,
+  html.mode-xlarge,
+  html.mode-wider,
+  html.mode-large.mode-wider,
+  html.mode-xlarge.mode-wider,
+  html.mode-ruby,
+  html.mode-ruby.mode-large,
+  html.mode-ruby.mode-xlarge,
+  html.mode-ruby.mode-wider,
+  html.mode-ruby.mode-large.mode-wider,
+  html.mode-ruby.mode-xlarge.mode-wider {
+    --nav-offset: 0px;
+  }
+  header.band-cobalt {
+    position: static;
+    border-bottom-width: 1px;
   }
 }

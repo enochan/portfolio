@@ -72,6 +72,13 @@
     root.style.scrollPaddingBottom = isOpen ? panel.offsetHeight + 20 + "px" : "";
   }
 
+  function updateNavOffset() {
+    const header = document.querySelector("header.band-cobalt");
+    if (!header) return;
+    const sticky = getComputedStyle(header).position === "sticky";
+    root.style.setProperty("--nav-offset", sticky ? Math.ceil(header.getBoundingClientRect().height) + "px" : "0px");
+  }
+
   function setRadio(name, value) {
     const input = panel.querySelector('input[name="' + name + '"][value="' + value + '"]');
     if (input) input.checked = true;
@@ -110,6 +117,7 @@
       panel.classList.remove("is-opening", "is-closing");
     }
     updateScrollPadding();
+    updateNavOffset();
   }
 
   function finishClose() {
@@ -260,7 +268,15 @@
   });
   mqMotion.addEventListener("change", apply);
   mqContrast.addEventListener("change", apply);
-  window.addEventListener("resize", updateScrollPadding);
+  window.addEventListener("resize", () => {
+    updateScrollPadding();
+    updateNavOffset();
+  });
+  const headerEl = document.querySelector("header.band-cobalt");
+  if (headerEl && typeof ResizeObserver === "function") {
+    new ResizeObserver(updateNavOffset).observe(headerEl);
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateNavOffset);
   apply();
   if (migrated) save();
 })();
