@@ -239,7 +239,6 @@ def validate_site(data: object, works: object, errors: list[str]) -> None:
         "title",
         "description",
         "name",
-        "eyebrow",
         "visionLead",
         "visionRest",
         "definition",
