@@ -4,6 +4,7 @@
  * Combination: Chromium and WebKit × 3 fonts × 3 sizes × 3 backgrounds × contrast on/off × 320/390/1280 × ruby on/off.
  */
 import { createRequire } from "node:module";
+import * as playwright from "playwright";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -13,34 +14,7 @@ const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
 
-function loadPlaywright() {
-  try {
-    return require("playwright");
-  } catch {
-    try {
-      return require("/tmp/pw/node_modules/playwright");
-    } catch {
-      return null;
-    }
-  }
-}
-
-function loadAxeSource() {
-  const candidates = [
-    path.join(root, "node_modules/axe-core/axe.min.js"),
-    "/tmp/pw/node_modules/axe-core/axe.min.js",
-  ];
-  for (const file of candidates) {
-    if (fs.existsSync(file)) return fs.readFileSync(file, "utf8");
-  }
-  return null;
-}
-
-const playwright = loadPlaywright();
-if (!playwright) {
-  console.log("ルビ配置のブラウザ確認をスキップしました。");
-  process.exit(0);
-}
+const axeSource = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 
 const fonts = ["standard", "gothic", "mincho"];
 const sizes = ["standard", "large", "xlarge"];
@@ -77,13 +51,13 @@ function startServer() {
   });
 }
 
-function collectLayout() {
+function collectLayout(rubyOn) {
   const issues = [];
   const sameLine = (a, b) => {
     const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
     return overlapY > Math.min(a.height, b.height) * 0.4;
   };
-  for (const ruby of document.querySelectorAll("ruby")) {
+  for (const ruby of rubyOn ? document.querySelectorAll("ruby") : []) {
     const rt = ruby.querySelector("rt");
     const rb = ruby.querySelector("rb");
     if (!rt || !rb) continue;
@@ -97,6 +71,13 @@ function collectLayout() {
     }
     if (rtRect.top >= rbRect.top) {
       issues.push({ type: "below", text: ruby.textContent, gap: rbRect.top - rtRect.top });
+    }
+    if (Math.abs((rtRect.left + rtRect.right - rbRect.left - rbRect.right) / 2) > 0.5) {
+      issues.push({ type: "center", text: ruby.textContent });
+    }
+    const role = ruby.closest(".id-role");
+    if (role && rtRect.right > role.getBoundingClientRect().right + 0.5) {
+      issues.push({ type: "role-overflow", text: ruby.textContent });
     }
     const next = ruby.nextElementSibling;
     if (next?.matches("ruby")) {
@@ -172,14 +153,52 @@ function collectLayout() {
       }
     }
   }
+  const role = document.querySelector(".id-role");
+  const splitRole = role && [...role.querySelectorAll(".role-end")].some((end) => end.getClientRects().length !== 1);
   const header = document.querySelector("header.band-cobalt");
   return {
     issues,
+    splitRole,
     overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
     sticky: header ? getComputedStyle(header).position === "sticky" : false,
     navOffset: parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0,
     headerHeight: header ? header.getBoundingClientRect().height : 0,
   };
+}
+
+// ルビと親文字を分け、行ごとの本文と行頭からの各文字の位置を比較する。
+function measureLines() {
+  const selector = ".id-role, .rec-title, .rec-sub, .career-lead, .def, .privacy-main p, .choice, .settings-btn";
+  const range = document.createRange();
+  return [...document.querySelectorAll(selector)].map((el) => {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const lines = [];
+    const positions = [];
+    let first, previous, node;
+    let maxGap = 0;
+    while ((node = walker.nextNode())) {
+      if (node.parentElement.closest("rt, rp")) continue;
+      for (let i = 0; i < node.length; i++) {
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        const rect = range.getBoundingClientRect();
+        if (!rect.width) continue;
+        if (!first || Math.abs(rect.top - first.top) > 12) {
+          lines.push("");
+          first = rect;
+          previous = null;
+        }
+        const char = node.data[i];
+        if (previous && /[一-龥]$/u.test(lines.at(-1)) && /[一-龥]/u.test(char)) {
+          maxGap = Math.max(maxGap, rect.left - previous.right);
+        }
+        lines[lines.length - 1] += char;
+        positions.push(rect.left - first.left);
+        previous = rect;
+      }
+    }
+    return { lines: lines.join(" / "), positions, maxGap, role: el.matches(".id-role") };
+  });
 }
 
 async function launchEngine(name) {
@@ -209,7 +228,7 @@ async function newPage(browser, engine, width) {
 
 const server = await startServer();
 const { port } = server.address();
-const axeSource = loadAxeSource();
+
 const failures = [];
 let combos = 0;
 
@@ -218,14 +237,22 @@ for (const engine of engines) {
   for (const url of pages) {
     for (const width of widths) {
       const { page, context } = await newPage(browser, engine, width);
+      await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(`http://127.0.0.1:${port}${url}`, { waitUntil: "networkidle" });
-      for (const rubyOn of [true, false]) {
+      const baselines = new Map();
+      if (url === "/") {
+        const readings = await page.evaluate(() => {
+          const chars = [...document.querySelectorAll(".rec-title ruby")];
+          return chars.map((r) => r.querySelector("rb").textContent + r.querySelector("rt").textContent).join("");
+        });
+        if (!readings.includes("関かん係けい性せい")) failures.push(`${engine}: 関係性の読みが違います`);
+      }
+      for (const rubyOn of [false, true]) {
         for (const font of fonts) {
           for (const size of sizes) {
             for (const bg of bgs) {
               for (const contrast of contrasts) {
-                if (engine === "webkit") console.error(`webkit ${url} ${width} ${font} ${size} ${bg} ${contrast} ${rubyOn}`);
-                await page.evaluate(({ font, size, bg, contrast, rubyOn }) => {
+                await page.evaluate(async ({ font, size, bg, contrast, rubyOn }) => {
                   const root = document.documentElement;
                   root.classList.remove("font-gothic", "font-mincho", "mode-large", "mode-xlarge", "bg-cream", "bg-dark", "mode-contrast", "mode-ruby");
                   root.classList.toggle("font-gothic", font === "gothic");
@@ -241,53 +268,43 @@ for (const engine of engines) {
                     panel.hidden = false;
                     panel.scrollTop = panel.scrollHeight;
                   }
-                  window.dispatchEvent(new Event("resize"));
-                }, { font, size, bg, contrast, rubyOn });
-                await page.evaluate(async () => {
                   await document.fonts.ready;
                   window.dispatchEvent(new Event("resize"));
-                  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-                });
+                  await new Promise(requestAnimationFrame);
+                }, { font, size, bg, contrast, rubyOn });
                 combos++;
                 if (combos % 100 === 0) console.error(`progress ${combos} ${engine} ${url} ${width}`);
-                const layout = await page.evaluate(collectLayout);
+                const layout = await page.evaluate(collectLayout, rubyOn);
                 const label = `${engine} ${url} ${width} ${font} ${size} ${bg} contrast=${contrast} ruby=${rubyOn}`;
+                if (layout.splitRole) failures.push(`${label}: 役職名と区切りが別の行に分かれています`);
                 if (layout.overflow) failures.push(`${label}: 横スクロールがあります`);
                 if (layout.sticky && Math.abs(layout.navOffset - Math.ceil(layout.headerHeight)) > 1) {
                   failures.push(`${label}: 固定ナビの高さと scroll-padding-top が一致しません`);
                 }
                 if (rubyOn && layout.issues.length) {
-                  failures.push(`${label}: ルビの配置が崩れています (${layout.issues[0].type})`);
+                  failures.push(`${label}: ルビの配置が崩れています (${JSON.stringify(layout.issues[0])})`);
                 }
                 if (!rubyOn && layout.issues.some((issue) => issue.type === "legend-border" || issue.type === "panel-border")) {
-                  failures.push(`${label}: 枠線との重なりがあります (${layout.issues[0].type})`);
+                  failures.push(`${label}: 枠線との重なりがあります (${JSON.stringify(layout.issues[0])})`);
                 }
-                if (url === "/") {
-                  const slashAtStart = await page.evaluate(() => {
-                    const role = document.querySelector(".id-role");
-                    if (!role) return false;
-                    const walker = document.createTreeWalker(role, NodeFilter.SHOW_TEXT);
-                    const chars = [];
-                    let node;
-                    while ((node = walker.nextNode())) {
-                      if (node.parentElement?.closest("rt")) continue;
-                      for (let i = 0; i < node.textContent.length; i++) {
-                        const range = document.createRange();
-                        range.setStart(node, i);
-                        range.setEnd(node, i + 1);
-                        const rect = range.getBoundingClientRect();
-                        if (rect.width || rect.height) chars.push({ ch: node.textContent[i], top: rect.top, left: rect.left });
+                if (bg === "white" && !contrast) {
+                  const key = font + size;
+                  const samples = await page.evaluate(measureLines);
+                  if (url === "/" && samples.some((item) => item.role && /(^| \/ )／/.test(item.lines))) {
+                    failures.push(`${label}: 肩書きの「／」が行頭に来ています`);
+                  }
+                  if (!rubyOn) baselines.set(key, samples);
+                  else {
+                    const before = baselines.get(key);
+                    for (const [i, item] of samples.entries()) {
+                      if (item.lines !== before[i]?.lines) {
+                        failures.push(`${label}: 改行位置が違います (${before[i]?.lines} → ${item.lines})`);
+                      } else if (item.positions.some((x, j) => Math.abs(x - before[i].positions[j]) > 0.4)) {
+                        failures.push(`${label}: 字間が違います (${item.lines})`);
                       }
+                      if (item.maxGap > 0.4) failures.push(`${label}: 漢字の間に ${item.maxGap}px の余白 (${item.lines})`);
                     }
-                    const lines = [];
-                    for (const c of chars) {
-                      const line = lines.find((item) => Math.abs(item.top - c.top) < 4);
-                      if (line) line.chars.push(c);
-                      else lines.push({ top: c.top, chars: [c] });
-                    }
-                    return lines.some((line) => line.chars.sort((a, b) => a.left - b.left)[0]?.ch === "／");
-                  });
-                  if (slashAtStart) failures.push(`${label}: 肩書きの「／」が行頭に来ています`);
+                  }
                 }
               }
             }
@@ -295,156 +312,23 @@ for (const engine of engines) {
         }
       }
 
-      if (axeSource) {
-        for (const rubyOn of [true, false]) {
-          await page.evaluate((rubyOn) => {
-            const root = document.documentElement;
-            root.classList.remove("font-gothic", "font-mincho", "mode-large", "mode-xlarge", "bg-cream", "bg-dark", "mode-contrast", "mode-ruby");
-            root.classList.toggle("mode-ruby", rubyOn);
-            const panel = document.getElementById("settings-panel");
-            if (panel) panel.hidden = false;
-          }, rubyOn);
-          await page.addScriptTag({ content: axeSource });
-          const axeIds = await page.evaluate(async () => (await axe.run(document)).violations.map((v) => v.id));
-          if (axeIds.length) failures.push(`${engine} ${url} ${width} ruby=${rubyOn}: axe ${axeIds.join(", ")}`);
-        }
-      } else {
-        failures.push("axe-core が見つかりません");
+      await page.addScriptTag({ content: axeSource });
+      for (const rubyOn of [true, false]) {
+        await page.evaluate((rubyOn) => {
+          const root = document.documentElement;
+          root.classList.remove("font-gothic", "font-mincho", "mode-large", "mode-xlarge", "bg-cream", "bg-dark", "mode-contrast", "mode-ruby");
+          root.classList.toggle("mode-ruby", rubyOn);
+          const panel = document.getElementById("settings-panel");
+          if (panel) panel.hidden = false;
+        }, rubyOn);
+        if (!rubyOn && await page.locator("rt").first().isVisible()) failures.push(`${engine} ${url}: ルビオフで読みが見えます`);
+        const axeIds = await page.evaluate(async () => (await axe.run(document)).violations.map((v) => v.id));
+        if (axeIds.length) failures.push(`${engine} ${url} ${width} ruby=${rubyOn}: axe ${axeIds.join(", ")}`);
       }
 
       await page.close();
       if (context) await context.close();
     }
-  }
-
-  const { page, context } = await newPage(browser, engine, 390);
-  await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: "networkidle" });
-  await page.evaluate(() => {
-    document.documentElement.classList.add("font-mincho", "mode-ruby");
-  });
-  await page.evaluate(() => document.fonts.ready);
-  const relationGap = await page.evaluate(() => {
-    const title = [...document.querySelectorAll(".rec-title")].find((el) => el.textContent.includes("関係"));
-    const rubies = [...title.querySelectorAll("ruby")];
-    const rel = rubies.find((r) => r.querySelector("rb")?.textContent === "関係");
-    const sei = rubies.find((r) => r.querySelector("rb")?.textContent === "性");
-    return sei.querySelector("rt").getBoundingClientRect().left - rel.querySelector("rt").getBoundingClientRect().right;
-  });
-  if (relationGap < 0.4) failures.push(`${engine}: 明朝・標準で関係性の隣り合うルビが重なっています`);
-
-  const rubyOffHidden = await page.evaluate(() => {
-    document.documentElement.classList.remove("mode-ruby");
-    const rt = document.querySelector("rt");
-    return rt ? getComputedStyle(rt).display === "none" : false;
-  });
-  if (!rubyOffHidden) failures.push(`${engine}: ルビオフのとき rt が隠れていません`);
-
-  await page.close();
-  if (context) await context.close();
-
-  for (const width of [320, 390, 1280]) {
-    const opened = await newPage(browser, engine, width);
-    await opened.page.goto(`http://127.0.0.1:${port}/`, { waitUntil: "networkidle" });
-    const wrap = await opened.page.evaluate(async () => {
-      const visibleText = (el) => {
-        const clone = el.cloneNode(true);
-        clone.querySelectorAll("rt, rp").forEach((node) => node.remove());
-        return clone.textContent.replace(/[\u2060\u200b]/g, "");
-      };
-      const lineMetrics = (el) => {
-        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-        const chars = [];
-        let node;
-        while ((node = walker.nextNode())) {
-          if (node.parentElement?.closest("rt, rp")) continue;
-          for (let i = 0; i < node.textContent.length; i++) {
-            const range = document.createRange();
-            range.setStart(node, i);
-            range.setEnd(node, i + 1);
-            const rect = range.getBoundingClientRect();
-            if (rect.width || rect.height) chars.push({ ch: node.textContent[i], top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right });
-          }
-        }
-        const lines = [];
-        for (const ch of chars) {
-          const line = lines.find((item) => Math.abs(item.top - ch.top) < 14);
-          if (line) {
-            line.top = Math.min(line.top, ch.top);
-            line.bottom = Math.max(line.bottom, ch.bottom);
-            line.chars.push(ch);
-          } else {
-            lines.push({ top: ch.top, bottom: ch.bottom, chars: [ch] });
-          }
-        }
-        lines.sort((a, b) => a.bottom - b.bottom);
-        const advances = [];
-        for (let i = 1; i < lines.length; i++) advances.push(lines[i].top - lines[i - 1].top);
-        const typical = advances.length ? advances.slice().sort((a, b) => a - b)[Math.floor(advances.length / 2)] : 0;
-        const empty = advances.some((advance) => typical > 0 && advance > typical * 1.7);
-        let maxGap = 0;
-        for (const line of lines) {
-          const sorted = line.chars.slice().sort((a, b) => a.left - b.left);
-          for (let i = 1; i < sorted.length; i++) {
-            if (sorted[i].ch === " " || sorted[i - 1].ch === " " || sorted[i].ch === "\u00a0" || sorted[i - 1].ch === "\u00a0") continue;
-            maxGap = Math.max(maxGap, sorted[i].left - sorted[i - 1].right);
-          }
-        }
-        const short = lines.some((line) => line.chars.map((ch) => ch.ch || "").join("").replace(/[\s\u2060\u200b]/g, "").length <= 2);
-        return { lines: lines.length, empty, maxGap, short, texts: lines.map((line) => line.chars.map((ch) => ch.ch || "").join("").replace(/[\u2060\u200b]/g, "")) };
-      };
-      const sample = () => {
-        const titles = [...document.querySelectorAll(".rec-title")].filter((el) => visibleText(el).length >= 12);
-        const lead = document.querySelector(".career-lead");
-        const statement = document.querySelector(".def");
-        return {
-          titles: titles.map((el) => ({ text: visibleText(el), ...lineMetrics(el) })),
-          lead: lead ? { text: visibleText(lead), ...lineMetrics(lead) } : null,
-          statement: statement ? { text: visibleText(statement), ...lineMetrics(statement) } : null,
-        };
-      };
-      const root = document.documentElement;
-      root.classList.remove("font-gothic", "font-mincho", "mode-large", "mode-xlarge", "mode-ruby");
-      await document.fonts.ready;
-      const off = sample();
-      root.classList.add("mode-ruby");
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const on = sample();
-      return { off, on };
-    });
-    const label = `${engine} ${width}`;
-    const targetOff = wrap.off.titles.find((item) => item.text.includes("測ること"));
-    const targetOn = wrap.on.titles.find((item) => item.text.includes("測ること"));
-    if (!targetOff || !targetOn) failures.push(`${label}: 活動タイトル「測ること・評価することが、支援と人を変える」が見つかりません`);
-    else {
-      if (targetOn.lines - targetOff.lines > 1) {
-        failures.push(`${label}: 活動タイトルの行数がルビのオンとオフで違います (${targetOff.lines} / ${targetOn.lines})`);
-      }
-      if (targetOn.empty) failures.push(`${label}: 活動タイトルにルビ由来の空行があります`);
-      if (targetOn.maxGap > 4.05) failures.push(`${label}: 活動タイトルのルビのあいだに余分なすき間があります (${targetOn.maxGap.toFixed(1)}px)`);
-      if (targetOn.short) failures.push(`${label}: 活動タイトルに1〜2文字だけの行があります (${targetOn.texts.join(" / ")})`);
-    }
-    wrap.on.titles.forEach((item, index) => {
-      const before = wrap.off.titles[index];
-      if (!before) return;
-      if (Math.abs(item.lines - before.lines) > 1) {
-        failures.push(`${label}: 活動一覧の行数差が大きすぎます (${before.text.slice(0, 18)} ${before.lines} / ${item.lines})`);
-      }
-      if (item.empty) failures.push(`${label}: 活動一覧にルビ由来の空行があります`);
-      if (item.maxGap > 4.05) failures.push(`${label}: 活動一覧の語間に余分なすき間があります (${item.maxGap.toFixed(1)}px)`);
-      if (item.short) failures.push(`${label}: 活動一覧に1〜2文字だけの行があります (${item.texts.filter((line) => [...line.replace(/[\s\u2060\u200b]/g, "")].length <= 2).join(" / ")})`);
-    });
-    for (const key of ["lead", "statement"]) {
-      const before = wrap.off[key];
-      const after = wrap.on[key];
-      if (!before || !after) continue;
-      if (Math.abs(after.lines - before.lines) > 1) {
-        failures.push(`${label}: 本文の行数がルビのオンとオフで大きく違います (${before.lines} / ${after.lines})`);
-      }
-      if (after.empty) failures.push(`${label}: 本文にルビ由来の空行があります`);
-      if (after.maxGap > 4.05) failures.push(`${label}: 本文の語間に余分なすき間があります (${after.maxGap.toFixed(1)}px)`);
-    }
-    await opened.page.close();
-    if (opened.context) await opened.context.close();
   }
 
   await browser.close();
@@ -453,7 +337,7 @@ for (const engine of engines) {
 server.close();
 
 if (failures.length) {
-  console.log("テスト失敗:");
+  console.log(`テスト失敗 (${failures.length}件):`);
   for (const failure of failures.slice(0, 40)) console.log("- " + failure);
   process.exit(1);
 }

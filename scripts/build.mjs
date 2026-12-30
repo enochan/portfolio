@@ -124,10 +124,6 @@ function phraseDocument(html) {
   ));
 }
 
-function markAdjacentRuby(html) {
-  return html.replace(/<\/ruby>(\s*)<ruby(?:\s[^>]*)?>/g, '</ruby>$1<ruby class="ruby-adjacent">');
-}
-
 function keepKatakana(html) {
   return html.replace(/(<(?:h[34] class="rec-title"|p class="rec-sub")[^>]*>)([\s\S]*?)(<\/(?:h[34]|p)>)/g, (all, open, inner, close) => (
     open + inner.replace(/<[^>]+>|[^<]+/g, (chunk) => (
@@ -176,9 +172,7 @@ function keepShortClauses(html) {
   return html
     .replaceAll('<span class="kana-keep">わるのか</span>。', '<span class="phrase-keep"><span class="kana-keep">わるのか</span>。</span>')
     .replaceAll("さがみはら", '<span class="phrase-keep">さがみはら</span>')
-    .replaceAll("をもつ", '<span class="phrase-keep">をもつ</span>')
-    .replaceAll('</rb><rt aria-hidden="true">しゃ</rt></ruby>・<ruby><rb>児童</rb><rt aria-hidden="true">じどう</rt></ruby>', '</rb><rt aria-hidden="true">しゃ</rt></ruby><span class="phrase-keep">・<ruby><rb>児童</rb><rt aria-hidden="true">じどう</rt></ruby></span>')
-    .replaceAll('支援</rb><rt aria-hidden="true">しえん</rt></ruby> ｜ ', '支援</rb><rt aria-hidden="true">しえん</rt></ruby><span class="phrase-keep"> ｜ 松本</span>');
+    .replaceAll("をもつ", '<span class="phrase-keep">をもつ</span>');
 }
 
 function keepLineTails(html) {
@@ -289,7 +283,7 @@ function filterChoicesHtml(events, works) {
   );
   return FILTER_KINDS
     .filter((kind) => present.has(kind.type))
-    .map((kind) => `      <label class="choice"><input type="radio" name="tl-kind" value="${esc(kind.type)}"><span class="sw" style="background:${kind.swatch}" aria-hidden="true"></span>${kind.labelHtml || esc(kind.label)}</label>`)
+    .map((kind) => `      <label class="choice"><input type="radio" name="tl-kind" value="${esc(kind.type)}"><span class="sw" style="background:${kind.swatch}" aria-hidden="true"></span><span>${kind.labelHtml || esc(kind.label)}</span></label>`)
     .join("\n");
 }
 
@@ -494,12 +488,13 @@ function roleHtml(lines) {
     "執行役員",
     "任意団体",
   ];
+  const rolePhrase = new RegExp(`(?:${phrases.join("|")})／?`, "gu");
   return lines.map((line) => {
-    let html = esc(line);
-    for (const phrase of phrases) {
-      html = html.replaceAll(phrase, `<span class="nowrap">${phrase}</span>`);
-    }
-    html = html.replaceAll("／", "\u2060／<wbr>");
+    const html = esc(line).replace(rolePhrase, (text) => {
+      // 特大で肩書き全体を折り返すときも、役職名と直後の区切りは離さない。
+      const label = text.replace(/(役員|所長|部長|代表)／?$/u, '<span class="role-end">$&</span>');
+      return `<span class="nowrap">${label}</span>${text.endsWith("／") ? "<wbr>" : ""}`;
+    });
     return `<span class="grp">${html}</span>`;
   }).join("<br>");
 }
@@ -780,9 +775,9 @@ const rubyEngine = await createRubyEngine(root);
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(path.join(dist, "archive"), { recursive: true });
 fs.mkdirSync(path.join(dist, "privacy"), { recursive: true });
-fs.writeFileSync(path.join(dist, "index.html"), keepShortClauses(keepLineTails(keepKatakana(markAdjacentRuby(phraseDocument(rubyDocument(html, rubyEngine)))))));
-fs.writeFileSync(path.join(dist, "archive", "index.html"), keepShortClauses(keepLineTails(keepKatakana(markAdjacentRuby(phraseDocument(rubyDocument(archive, rubyEngine)))))));
-fs.writeFileSync(path.join(dist, "privacy", "index.html"), keepKatakana(markAdjacentRuby(phraseDocument(rubyDocument(privacy, rubyEngine)))));
+fs.writeFileSync(path.join(dist, "index.html"), keepShortClauses(keepLineTails(keepKatakana(phraseDocument(rubyDocument(html, rubyEngine))))));
+fs.writeFileSync(path.join(dist, "archive", "index.html"), keepShortClauses(keepLineTails(keepKatakana(phraseDocument(rubyDocument(archive, rubyEngine))))));
+fs.writeFileSync(path.join(dist, "privacy", "index.html"), keepKatakana(phraseDocument(rubyDocument(privacy, rubyEngine))));
 fs.writeFileSync(path.join(dist, "llms.txt"), llmsText(site));
 fs.writeFileSync(path.join(dist, "llms-full.txt"), llmsFullText(site, events, works));
 for (const name of ["favicon.ico", "apple-touch-icon.png", "events.json", "works.json"]) {

@@ -112,39 +112,28 @@ html.font-gothic { --font-sans: "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic", s
 html.font-mincho { --font-sans: "BIZ UDPMincho", "Hiragino Mincho ProN", "Yu Mincho", serif; }
 html:not(.mode-ruby) rt,
 html:not(.mode-ruby) rp { display: none; }
-html.mode-ruby ruby {
-  ruby-position: over;
-  -webkit-ruby-position: before;
+/* 親文字だけで幅を決め、ルビの有無で改行位置が変わらないようにする。 */
+ruby {
+  display: inline-grid;
+  grid-template: 1em / 1em;
+  grid-template-columns: 1ic;
+  place-items: center;
+  line-height: 1;
+  text-indent: 0;
 }
+ruby rb, ruby rt { grid-area: 1 / 1; }
 html.mode-ruby rt {
-  font-size: 0.36em;
+  display: block;
+  width: max-content;
+  transform: translateY(-155%) scaleX(var(--ruby-scale, .94));
+  font-size: 0.5em;
   font-weight: 500;
+  line-height: 1;
   letter-spacing: 0;
   color: inherit;
-  position: relative;
-  top: -0.55em;
-  white-space: normal;
+  white-space: nowrap;
 }
 html.mode-ruby:not(.mode-wide):not(.mode-wider) { --leading: 2; }
-ruby { ruby-align: start; }
-html.mode-ruby .settings-panel ruby {
-  display: inline-grid;
-  justify-items: center;
-  align-items: end;
-  vertical-align: text-bottom;
-  line-height: 1.15;
-}
-html.mode-ruby .settings-panel rt {
-  display: block;
-  position: static;
-  top: auto;
-  grid-row: 1;
-  line-height: 1.1;
-}
-html.mode-ruby .settings-panel rb {
-  display: block;
-  grid-row: 2;
-}
 .practice-box summary { max-width: 100%; overflow-wrap: anywhere; }
 .facts p, .facts li, .id-role, .rec-title, .rec-sub { overflow-wrap: anywhere; }
 * { box-sizing: border-box; }
@@ -222,7 +211,7 @@ header.band-cobalt .band-inner { padding-top: 10px; padding-bottom: 10px; }
   background: rgba(255,255,255,.12); color: var(--on-cobalt);
   border: 1.5px solid var(--cobalt-sub); border-radius: 0;
   font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer;
-  display: inline-flex; align-items: center; gap: 7px;
+  display: inline-flex; align-items: center;
   flex: 0 0 auto;
 }
 html:not(.js) .settings-btn { display: none; }
@@ -308,6 +297,7 @@ html.mode-wider .poster-headline { line-height: 1.8; }
 }
 .id-name { font-size: 1.25rem; font-weight: 800; margin: 0 0 2px; line-height: 1.4; }
 .id-role { font-size: 1rem; color: var(--cobalt-sub); margin: 0; line-height: 1.55; overflow-wrap: anywhere; word-break: normal; }
+.id-role .role-end { white-space: nowrap; }
 .id-role .grp { display: inline; max-width: 100%; }
 @media (max-width: 899px) {
   html:not(.mode-large) .id-role { font-size: max(0.875rem, 14px); line-height: 1.5; letter-spacing: -.01em; }
@@ -409,7 +399,7 @@ html.mode-wider .career-list li { padding: 26px 0; }
 .f-links { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 20px; margin: 0; padding: 0; list-style: none; }
 .f-links-logos { align-items: center; column-gap: 20px; row-gap: 2.25rem; padding-bottom: 2.25rem; }
 .f-links li { display: flex; align-items: center; min-height: 44px; }
-.f-links a { color: var(--ink); min-height: 44px; min-width: 28px; max-width: 100%; display: inline-flex; align-items: center; flex-wrap: nowrap; gap: 0.45em; font-weight: 700; text-decoration: underline; }
+.f-links a { color: var(--ink); min-height: 44px; min-width: 28px; max-width: 100%; display: inline-flex; align-items: center; flex-wrap: nowrap; font-weight: 700; text-decoration: underline; }
 .f-links a.link-logo-only {
   position: relative; justify-content: center; align-items: center;
   width: 44px; height: 44px; min-width: 44px; min-height: 44px;
@@ -453,7 +443,8 @@ html.mode-wider .career-list li { padding: 26px 0; }
 .contact { max-width: var(--read); }
 .contact .note, .reply { font-size: 1rem; color: var(--ink-sub); }
 .field { margin: 0 0 1.1rem; }
-.field label { display: flex; align-items: center; gap: .6em; font-weight: 700; margin-block-end: .35rem; }
+.field label { display: flex; align-items: center; font-weight: 700; margin-block-end: .35rem; }
+.field label .tag { margin-inline-start: .6em; }
 .tag {
   display: inline-block; font-size: 1rem; font-weight: 700; line-height: 1.4;
   padding: .1em .5em; border: 2px solid transparent;
@@ -779,26 +770,23 @@ html.mode-ruby .choice {
 }
 html.mode-ruby .opt-level,
 html.mode-ruby .choice {
-  padding-block: 8px;
+  padding-block: max(8px, .4em);
 }
 html.mode-ruby .kind-tag,
 html.mode-ruby .tag,
 html.mode-ruby .reset-btn,
 html.mode-ruby .close-btn,
-html.mode-ruby .settings-btn,
 html.mode-ruby .opt-btn,
 html.mode-contrast.mode-ruby .tags li {
   padding-top: max(0.5em, 7px);
 }
+html.mode-ruby .settings-btn { padding-top: .65em; }
 html.mode-ruby .opt-set {
   padding-top: 0.45em;
 }
 html.mode-ruby .opt-set legend {
   padding-top: 0.15em;
   padding-bottom: 0.4em;
-}
-html.mode-ruby ruby.ruby-adjacent {
-  margin-inline-start: 4px;
 }
 
 html.reduce-motion, html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {

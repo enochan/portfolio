@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from html import unescape
 import json
 import re
 import subprocess
@@ -82,10 +83,8 @@ def check_filter_count_labels(archive_raw: str, *, require_make: bool = False) -
         if "<rt" in match.group(1) and raw_label == visible_label:
             errors.append(f"archive/index.html: 絞り込み {value} の textContent からルビの読みが消えていません。")
         if value == "talk":
-            if "とうだん" not in match.group(1):
-                errors.append("archive/index.html: 登壇のルビがありません。")
-            if "とうだん" not in raw_label:
-                errors.append("archive/index.html: ルビ付きラベルの textContent には読みが含まれます。")
+            if raw_label != "登とう壇だん・講こう座ざ":
+                errors.append("archive/index.html: 登壇・講座の読みが違います。")
             if visible_label != "登壇・講座":
                 errors.append("archive/index.html: 件数表示用の登壇ラベルは 登壇・講座 にしてください。")
     return errors
@@ -101,17 +100,12 @@ def check_ruby_layout_css(html: str, page: str) -> list[str]:
         "html.mode-ruby .close-btn",
         "padding-top: max(0.5em, 7px)",
         "html.mode-ruby .opt-set legend",
-        "html.mode-ruby ruby.ruby-adjacent",
-        "margin-inline-start: 4px;",
         "function updateNavOffset()",
         "html:not(.mode-ruby) rt",
         "html:not(.mode-ruby) rp",
-        "-webkit-ruby-position: before",
-        "ruby-position: over",
         "body { word-break: normal; }",
-        "ruby-align: start",
-        "html.mode-ruby .settings-panel ruby",
-        "display: inline-grid",
+        "html.mode-ruby rt",
+        "font-size: 0.5em;",
         ".opt-set legend",
         "float: left",
     )
@@ -120,37 +114,56 @@ def check_ruby_layout_css(html: str, page: str) -> list[str]:
             errors.append(f"{page}: ルビと固定ナビの指定がありません: {snippet}")
     if "display: ruby-text" in html or "display:ruby-text" in html:
         errors.append(f"{page}: ルビ表示に display: ruby-text を使ってはいけません。")
-    if page == "index.html" and ("<ruby><rb>関係</rb>" not in html or "<rb>性</rb>" not in html):
-        errors.append("index.html: 関係性のルビがありません。")
-    if page == "index.html" and "\u2060／<wbr>" not in html:
-        errors.append("index.html: 肩書きの「／」は行末に残し、そのあとで改行できるようにしてください。")
-    if "ruby + ruby" in html:
-        errors.append(f"{page}: テキストを挟んだルビ同士に ruby + ruby の余白を付けないでください。")
+    if "ruby-adjacent" in html or "ruby + ruby" in html:
+        errors.append(f"{page}: ルビ同士の間に余白を付けないでください。")
+    if "\u2060" in html:
+        errors.append(f"{page}: 改行を word joiner で止めないでください。")
     return errors
-
-
-KANJI_RB_RE = re.compile(r"^[\u3400-\u9fff\u3005\u3006\u30f6]+$")
 
 
 def check_kanji_only_ruby(html: str, page: str) -> list[str]:
     errors: list[str] = []
     for base in re.findall(r"<rb>(.*?)</rb>", html):
-        if not KANJI_RB_RE.fullmatch(base):
-            errors.append(f"{page}: ルビの親文字は漢字だけにしてください: {base}")
+        if not re.fullmatch(r"[\u3400-\u9fff]", base):
+            errors.append(f"{page}: ルビの親文字は漢字1字にしてください: {base}")
             break
     if page == "index.html":
-        if "<ruby><rb>測</rb><rt" not in html or "<ruby><rb>変</rb><rt" not in html:
-            errors.append("index.html: 測る・変えるのルビは漢字だけにしてください。")
-        if "<ruby><rb>考</rb><rt" not in html:
-            errors.append("index.html: 考えていることのルビは漢字だけにしてください。")
-        if "<rb>日本自閉症</rb>" in html or "<rb>日本行動分析学会</rb>" in html:
-            errors.append("index.html: 複数の語を1つのルビにまとめないでください。")
-    for base in re.findall(r"<rb>(.*?)</rb>", html):
-        if len(base) > 2:
-            errors.append(f"{page}: ルビの親文字は熟語の最小単位まで分けてください: {base}")
-            break
-    if "\u2060" in html.replace("\u2060／", ""):
-        errors.append(f"{page}: 本文の改行を word joiner で止めないでください。")
+        annotated = compact_text(html)
+        for text in ("測はかる", "変かえる", "考かんがえ", "方かた向むけ", "事じ業ぎょう所しょ",
+                     "関かん係けい性せい", "所しょ長ちょう", "榎えの本もと大だい貴き"):
+            if text not in annotated:
+                errors.append(f"{page}: 漢字ごとの読みを確認してください: {text}")
+    return errors
+
+
+def check_card_text(html: str, page: str) -> list[str]:
+    """ルビなどの装飾を除いたタイトルと補足を、元のデータに照らす。"""
+    records = []
+    for filename in ("events.json", "works.json"):
+        for item in json.loads((ROOT / filename).read_text(encoding="utf-8")):
+            fields = {
+                "paper": ("venue", "people"),
+                "book": ("venue", "people", "note"),
+                "award": ("work", "people"),
+                "patent": ("number", "people"),
+                "write": ("media",),
+            }.get(item["type"], ("detail",))
+            pieces = [item[key].strip() for key in fields if item.get(key)]
+            if item["type"] == "paper" and item.get("reviewed"):
+                pieces.append("査読あり")
+            records.append((item["title"], " ｜ ".join(pieces)))
+
+    cards = re.findall(r'<div class="rec-body"><h[34] class="rec-title"[^>]*>(.*?)</h[34]>'
+                       r'(?:<p class="rec-sub">(.*?)</p>)?</div>', visible(html), re.S)
+    errors = []
+    if not cards or (page == "archive/index.html" and len(cards) != len(records)):
+        errors.append(f"{page}: 表示件数を確認してください。")
+    for title, detail in cards:
+        pair = (unescape(re.sub(r"<[^>]+>", "", title)), unescape(detail))
+        if pair not in records:
+            errors.append(f"{page}: 元データと表示が一致しません: {pair}")
+        else:
+            records.remove(pair)
     return errors
 
 
@@ -307,6 +320,8 @@ def main() -> int:
     errors.extend(check_kanji_only_ruby(index_raw, "index.html"))
     errors.extend(check_kanji_only_ruby(archive_raw, "archive/index.html"))
     errors.extend(check_kanji_only_ruby(privacy_raw, "privacy/index.html"))
+    errors.extend(check_card_text(index_raw, "index.html"))
+    errors.extend(check_card_text(archive_raw, "archive/index.html"))
     errors.extend(check_filter_count_labels(archive_raw))
 
     fixture_errors = check_make_fixture()

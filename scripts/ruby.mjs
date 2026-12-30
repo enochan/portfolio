@@ -20,7 +20,7 @@ const SKIP_TAGS = new Set([
   "rb",
 ]);
 
-const KANJI_RE = /[\u3400-\u9fff\u3005\u3006\u30f6]/u;
+const KANJI_RE = /[\u3400-\u9fff]/u;
 const LATIN_OR_URL_RE = /https?:\/\/[^\s]+|[A-Za-z][A-Za-z0-9+./:_-]*/g;
 const NO_RUBY_SURFACES = new Set(["年", "月", "日", "年度"]);
 const KEEP_RUBY_IN_NAMES = ["榎本大貴", "榎本", "大貴"];
@@ -39,15 +39,47 @@ function loadDict(file) {
 }
 
 function isKanjiChar(ch) {
-  return /[\u3400-\u9fff\u3005\u3006\u30f6]/u.test(ch);
+  return KANJI_RE.test(ch);
 }
 
 function isKanaChar(ch) {
   return /[\u3040-\u30ff]/u.test(ch);
 }
 
+// 訓読みや固有名詞など、音読みの規則で区切れないもの。読み自体は辞書を優先する。
+const READING_BOUNDARIES = {
+  一人: "ひと り",
+  一橋大学: "ひと つばし だい がく",
+  名前: "な まえ",
+  埼玉: "さい たま",
+  方向: "かた む", // 「〜の方向け」
+  明石: "あか し",
+  株式会社: "かぶ しき がい しゃ",
+  榎本: "えの もと",
+  榎本大貴: "えの もと だい き",
+  母親: "はは おや",
+  神奈川: "か な がわ",
+  身近: "み ぢか",
+};
+
+function splitReading(base, reading) {
+  if (base.length === 1) return [reading];
+  const override = READING_BOUNDARIES[base]?.split(" ");
+  if (override?.join("") === reading) return override;
+  // 拗音は切らず、音読みの末尾に来る長音・撥音・促音などを前の音に含める。
+  return reading.match(/.[ゃゅょぁぃぅぇぉ]?(?:[いうんっくきちつ](?![ゃゅょぁぃぅぇぉ]))?/gu);
+}
+
 function rubyTag(base, reading) {
-  return `<ruby><rb>${base}</rb><rt aria-hidden="true">${reading}</rt></ruby>`;
+  const parts = splitReading(base, reading);
+  // 未知の読みは誤った位置で切らずに残し、生成結果の検査で知らせる。
+  if (parts.length !== base.length) {
+    return `<ruby style="grid-template-columns:${base.length}ic"><rb>${base}</rb><rt aria-hidden="true">${reading}</rt></ruby>`;
+  }
+  return parts.map((part, i) => {
+    const scale = part.length > 2 ? ` style="--ruby-scale:${(1.88 / part.length).toFixed(3)}"` : "";
+    return `<ruby><rb>${base[i]}</rb><rt aria-hidden="true"${scale}>${part}</rt></ruby>`;
+  }).join("");
 }
 
 function splitSurface(surface) {
@@ -127,132 +159,12 @@ function fallbackKanjiRuby(surface, hira) {
   return segs.map((seg) => (seg.kind === "kanji" ? rubyTag(seg.text, reading) : seg.text)).join("");
 }
 
-let activeTokenizer = null;
-let activeDict = [];
-
-function dictReading(surface, dict) {
-  const hit = dict.find(([key]) => key === surface);
-  return hit ? kataToHira(hit[1]).replace(/\s+/g, "") : "";
-}
-
-function kuromojiReading(surface, tokenizer) {
-  if (!tokenizer) return "";
-  const tokens = tokenizer.tokenize(surface);
-  if (tokens.map((token) => token.surface_form || "").join("") !== surface) return "";
-  const reading = tokens.map((token) => (token.reading && token.reading !== "*" ? token.reading : "")).join("");
-  return reading ? kataToHira(reading) : "";
-}
-
-function splitUnits(surface, tokenizer) {
-  const chars = [...surface];
-  let tokens = tokenizer ? tokenizer.tokenize(surface).map((token) => token.surface_form || "").filter(Boolean) : [];
-  if (tokens.join("") !== surface || tokens.length <= 1) {
-    const ending = ["大学", "学会", "県"].find((item) => surface.endsWith(item) && surface !== item);
-    if (ending) tokens = [surface.slice(0, -ending.length), ending];
-    else {
-      tokens = [];
-      for (let i = 0; i < chars.length; i += 2) tokens.push(chars.slice(i, i + 2).join(""));
-    }
-  }
-  const units = [];
-  for (const token of tokens) {
-    if ([...token].length <= 2) {
-      units.push(token);
-      continue;
-    }
-    const inner = tokenizer ? tokenizer.tokenize(token).map((item) => item.surface_form || "").filter(Boolean) : [];
-    if (inner.join("") === token && inner.length > 1 && inner.every((part) => [...part].length <= 2)) {
-      units.push(...inner);
-      continue;
-    }
-    const part = [...token];
-    for (let i = 0; i < part.length; i += 2) units.push(part.slice(i, i + 2).join(""));
-  }
-  return units;
-}
-
-const TAIL_READINGS = {
-  所: "しょ",
-  者: "しゃ",
-  色: "しょく",
-  上: "じょう",
-  外: "がい",
-  式: "しき",
-  県: "けん",
-  市: "し",
-  部: "ぶ",
-  科: "か",
-  症: "しょう",
-  賞: "しょう",
-  的: "てき",
-  道: "どう",
-  川: "かわ",
-  児: "じ",
-  会: "かい",
-  院: "いん",
-  環: "かん",
-  式: "しき",
-};
-
-function rendakuForms(reading) {
-  if (!reading) return [];
-  const first = reading[0];
-  const voiced = {
-    か: "が", き: "ぎ", く: "ぐ", け: "げ", こ: "ご",
-    さ: "ざ", し: "じ", す: "ず", せ: "ぜ", そ: "ぞ",
-    た: "だ", ち: "ぢ", つ: "づ", て: "で", と: "ど",
-    は: "ば", ひ: "び", ふ: "ぶ", へ: "べ", ほ: "ぼ",
-  };
-  const semi = { は: "ぱ", ひ: "ぴ", ふ: "ぷ", へ: "ぺ", ほ: "ぽ" };
-  const forms = [reading];
-  if (voiced[first]) forms.push(voiced[first] + reading.slice(1));
-  if (semi[first]) forms.push(semi[first] + reading.slice(1));
-  return forms;
-}
-
-function unitReading(unit, compoundTokens) {
-  const fromDict = dictReading(unit, activeDict);
-  if (fromDict) return fromDict;
-  const fromCompound = compoundTokens?.find((token) => token.surface_form === unit);
-  if (fromCompound?.reading && fromCompound.reading !== "*") return kataToHira(fromCompound.reading);
-  if ([...unit].length === 1 && TAIL_READINGS[unit]) return TAIL_READINGS[unit];
-  return kuromojiReading(unit, activeTokenizer);
-}
-
-function splitLongRubyHtml(html) {
-  return html.replace(/<ruby><rb>([^<]+)<\/rb><rt[^>]*>([^<]*)<\/rt><\/ruby>/g, (all, base, reading) => {
-    if ([...base].length <= 2 || ![...base].every(isKanjiChar)) return all;
-    if (base === "榎本大貴") return `${rubyTag("榎本", "えのもと")}${rubyTag("大貴", "だいき")}`;
-    const compoundTokens = activeTokenizer ? activeTokenizer.tokenize(base) : [];
-    const units = splitUnits(base, activeTokenizer);
-    if (units.length <= 1) return all;
-    const direct = units.map((unit) => unitReading(unit, compoundTokens));
-    if (direct.every(Boolean) && direct.join("") === reading && units.every((unit) => [...unit].length <= 2)) {
-      return units.map((unit, index) => rubyTag(unit, direct[index])).join("");
-    }
-    const assigned = Array(units.length).fill("");
-    let rest = reading;
-    for (let i = units.length - 1; i >= 1; i--) {
-      const unit = units[i];
-      const candidates = [direct[i], dictReading(unit, activeDict), TAIL_READINGS[unit] || ""].filter(Boolean).flatMap(rendakuForms);
-      const hit = candidates.find((candidate) => rest.endsWith(candidate) && rest.length > candidate.length);
-      if (!hit) return all;
-      assigned[i] = hit;
-      rest = rest.slice(0, -hit.length);
-    }
-    if (!rest) return all;
-    assigned[0] = rest;
-    if (units.some((unit) => [...unit].length > 2)) return all;
-    return units.map((unit, index) => rubyTag(unit, assigned[index])).join("");
-  });
-}
-
 function wrapRuby(surface, reading) {
   const hira = kataToHira(reading).replace(/\s+/g, "");
   if (!surface || !hira || !KANJI_RE.test(surface)) return surface;
   if (NO_RUBY_SURFACES.has(surface)) return surface;
   if (kataToHira(surface) === hira) return surface;
-  return splitLongRubyHtml(alignKanjiRuby(surface, hira) ?? fallbackKanjiRuby(surface, hira));
+  return alignKanjiRuby(surface, hira) ?? fallbackKanjiRuby(surface, hira);
 }
 
 function rubyOwnerNameOnly(text) {
@@ -357,17 +269,11 @@ function rubyPlain(text, tokenizer, dict) {
 
 function rubyJapanese(text, tokenizer, dict) {
   let html = "";
-  const shielded = [];
-  const masked = text.replace(/方向け/g, () => {
-    const key = `\uE000${shielded.length}\uE001`;
-    shielded.push(`<ruby><rb>方</rb><rt aria-hidden="true">かた</rt></ruby>向け`);
-    return key;
-  });
-  for (const part of applyDict(masked, dict)) {
+  for (const part of applyDict(text, dict)) {
     if (part.type === "dict") html += wrapRuby(part.surface, part.reading);
     else html += tokenizePlain(part.surface, tokenizer, dict);
   }
-  return html.replace(/\uE000(\d+)\uE001/g, (_, idx) => shielded[Number(idx)]);
+  return html;
 }
 
 function parseTag(chunk) {
@@ -395,8 +301,6 @@ export async function createRubyEngine(root) {
     kuromoji.builder({ dicPath }).build((err, built) => (err ? reject(err) : resolve(built)));
   });
   const dict = loadDict(path.join(root, "data/ruby-dict.json"));
-  activeTokenizer = tokenizer;
-  activeDict = dict;
   return { tokenizer, dict };
 }
 
