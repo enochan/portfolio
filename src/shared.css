@@ -347,6 +347,9 @@ html.mode-wide .def { line-height: 1.9; }
 html.mode-wider .def { line-height: 2.2; }
 .def-frame { display: block; font-size: 1rem; font-weight: 700; color: var(--ink-sub); line-height: 1.6; }
 .def .quote { display: block; margin: 6px 0; color: var(--accent); }
+.hero-def { margin: 0 0 12px; }
+.hero-def .def-frame { color: var(--on-cobalt); }
+.hero-def .def .quote { color: var(--yellow); margin: 2px 0; }
 .q-br { display: none; }
 
 .tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }
@@ -932,4 +935,13 @@ html.reduce-motion, html.reduce-motion *, html.reduce-motion *::before, html.red
     position: static;
     border-bottom-width: 1px;
   }
+}
+
+/* 導入部が2列のとき、考えは1行に収まる大きさにし、収まらない幅では意味の切れ目で折り返す。 */
+@container hero (min-width: 54em) {
+  .hero-def .def { font-size: 1.5rem; }
+  .hero-def .q-br { display: inline !important; }
+}
+@container hero (min-width: 59em) {
+  .hero-def .q-br { display: none !important; }
 }
