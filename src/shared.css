@@ -359,7 +359,7 @@ html.mode-wider .rec-list li { padding: 26px 0; }
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.2em 0.55em;
+  gap: 0.2em 0.75em;
   min-width: 0;
 }
 .kind-tag {
@@ -381,10 +381,29 @@ html.bg-dark.mode-contrast .kind-tag { border-color: #fff; color: #fff; backgrou
   overflow-wrap: anywhere;
 }
 .rec-meta-empty { min-height: 1.4em; min-width: 0.5em; }
-.rec-body {
-  flex: 1 1 calc(8 * 1.125rem);
-  min-width: min(100%, calc(8 * 1.125rem));
-  max-width: 100%;
+.rec-body { flex: 1 1 100%; min-width: 0; max-width: 100%; }
+/* 種類、日付、タイトルの列幅を一覧全体で共有し、行ごとに開始位置がずれないようにする。
+   全件ページは年ごとの一覧もまたいで揃える。狭い幅ではタイトルを次の行に置く。 */
+#activity, #timeline-section { container: activity / inline-size; }
+@supports (grid-template-columns: subgrid) {
+@container activity (min-width: 18em) {
+  #recent, #upcoming .rec-list, #timeline {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.75em;
+  }
+  #timeline .year, #timeline .rec-list, #recent > .rec-item, #upcoming .rec-item, #timeline .rec-item {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  #timeline .year > h3, .rec-item .rec-body { grid-column: 1 / -1; }
+  .rec-item .kind-tag { justify-self: start; }
+}
+@container activity (min-width: 36em) {
+  #recent, #upcoming .rec-list, #timeline { grid-template-columns: auto auto minmax(0, 1fr); }
+  .rec-item .rec-body { grid-column: auto; }
+}
 }
 .rec-title { font-size: 1.125rem; font-weight: 800; margin: 0; line-height: 1.5; overflow-wrap: break-word; text-wrap: pretty; }
 .rec-item .rec-title { min-width: 0; }
