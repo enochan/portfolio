@@ -393,6 +393,9 @@ html.mode-wider .rec-title { line-height: 2.25; }
 .rec-title a { display: inline; padding-block: 2px; }
 .rec-sub { font-size: 1rem; color: var(--ink-sub); margin: 5px 0 0; overflow-wrap: break-word; text-wrap: pretty; }
 .rec-item .rec-sub { margin: 0.2em 0 0; min-width: 0; }
+.project-body { max-width: var(--read); margin: 5px 0 0; }
+.project-link { margin: 0; }
+.project-link a { min-height: 44px; }
 .plus { display: grid; gap: 32px; }
 .plus > * { min-width: 0; }
 .more { margin: 16px 0 0; }

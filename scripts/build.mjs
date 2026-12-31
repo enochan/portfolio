@@ -429,6 +429,17 @@ ${items.map(render).join("\n")}
   </section>`;
 }
 
+function projectsHtml(projects) {
+  if (!Array.isArray(projects) || !projects.length) return "";
+  const items = projects.map((item) => `    <li><h3 class="rec-title">${phraseHtml(item.title)}</h3><p class="project-body">${phraseHtml(item.body)}</p><p class="project-link">${textLink(item.url, item.linkLabel)}</p></li>`);
+  return `<section id="projects" aria-labelledby="h-projects">
+    <h2 class="sec-title" id="h-projects">取り組み</h2>
+    <ul class="rec-list">
+${items.join("\n")}
+    </ul>
+   </section>`;
+}
+
 function keepHtml(text, parts) {
   if (parts.join("") !== text) return phraseHtml(text);
   return parts.map((part) => `<span class="ph">${esc(part)}</span>`).join("");
@@ -538,7 +549,7 @@ ${site.llms.intro}
 
 ## ページ
 
-${llmsLink("トップ", url, "プロフィール、考えていること、活動、これまでの歩み、関心のある分野、リンク")}
+${llmsLink("トップ", url, "プロフィール、考えていること、取り組み、活動、これまでの歩み、関心のある分野、リンク")}
 ${llmsLink("活動と研究の全件", url + "archive/", site.llms.archive)}
 ${llmsLink("プライバシーポリシー", url + "privacy/")}
 ${llmsLink("llms-full.txt", url + "llms-full.txt", "このサイトに載せている内容をまとめた Markdown")}
@@ -595,6 +606,7 @@ ${items.map(mdWorkLine).join("\n")}
     })
     .filter(Boolean)
     .join("\n");
+  const projects = optionalMdSection("取り組み", site.projects, (item) => `- ${item.title}：${item.body}[${item.linkLabel}](${item.url})`);
   const products = optionalMdSection("関わったプロダクト", site.products, (item) => `- ${item.name}：${item.role}。${item.description}`);
   const books = optionalMdSection("紹介したい本", site.recommendedBooks, (item) => `- ${item.title}${item.note ? "：" + item.note : ""}`);
   const apps = optionalMdSection("試してみる", site.apps, (item) => `- [${item.name}](${item.url})${item.description ? "：" + item.description : ""}`);
@@ -619,6 +631,7 @@ ${site.llms.intro}
 
 ${(site.themes || []).map((theme) => `- ${theme}`).join("\n")}
 
+${projects}
 ${products}${books}## 活動
 
 ${site.llms.talks}
@@ -727,6 +740,7 @@ const html = fill(template, {
   VISION: visionHtml(site),
   DEFINITION: definitionHtml(site.definition),
   INTERESTS: (site.themes || []).map((theme) => `    <li><span aria-hidden="true">#</span>${esc(theme)}</li>`).join("\n"),
+  PROJECTS: projectsHtml(site.projects),
   PRODUCTS: optionalSection("products", "関わったプロダクト", site.products, (item) => `    <li><p class="rec-title">${phraseHtml(item.name)}</p><p class="rec-sub">${phraseHtml(item.role)}</p><p>${phraseHtml(item.description)}</p></li>`),
   CAREER: phraseHtml(site.career),
   UPCOMING: upcomingBlock,
