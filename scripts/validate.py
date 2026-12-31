@@ -269,6 +269,9 @@ def validate_site(data: object, works: object, errors: list[str]) -> None:
         value = data.get(key)
         if not isinstance(value, list) or not value or not all(is_non_empty_str(item) for item in value):
             errors.append(f"data/site.json: `{key}` は空でない文字列の配列にしてください。")
+    statement = data.get("statement", [])
+    if not isinstance(statement, list) or not all(is_non_empty_str(item) for item in statement):
+        errors.append("data/site.json: `statement` は空でない文字列の配列にしてください。")
     layers = data.get("layers")
     if not isinstance(layers, list) or len(layers) != 3:
         errors.append("data/site.json: layers は3件にしてください。")
@@ -308,6 +311,7 @@ def validate_site(data: object, works: object, errors: list[str]) -> None:
             if isinstance(link, dict) and isinstance(link.get("url"), str) and "m.facebook.com" in link["url"]:
                 errors.append(f"data/site.json: links[{idx}] の Facebook は www.facebook.com にしてください。")
     for key, fields in (
+        ("projects", ("title", "body", "linkLabel", "url")),
         ("products", ("name", "role", "description")),
         ("recommendedBooks", ("title",)),
         ("apps", ("name", "url")),
@@ -641,6 +645,9 @@ def validate_dist(site: object, events: object, works: object, errors: list[str]
         products = site.get("products") if isinstance(site.get("products"), list) else []
         apps = site.get("apps") if isinstance(site.get("apps"), list) else []
         books = site.get("recommendedBooks") if isinstance(site.get("recommendedBooks"), list) else []
+        for item in site.get("projects") or []:
+            if item["title"] not in html_text or item["title"] not in llms_full:
+                errors.append(f"dist/: 取り組みがトップか llms-full.txt にありません: {item['title']}")
         if not products and ('id="products"' in html or ">プロダクト<" in html):
             errors.append("dist/index.html: プロダクトが空なのに欄かナビが出ています。")
         if not apps and 'id="apps"' in html:

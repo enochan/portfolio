@@ -160,8 +160,15 @@ function wrapTail(inner, count = 3) {
   return `${before}<span class="keep-tail">${tail}</span>`;
 }
 
+// ルビ付きの漢字は箱として扱われ禁則が効かないので、前後の約物と離れないようにする。
+function keepPunctuation(html) {
+  return html.replace(/<div class="statement">[\s\S]*?<\/div>|<p class="project-body">[\s\S]*?<\/p>/g, (block) =>
+    block.replace(/([「（]?)(<ruby>(?:(?!<\/ruby>)[\s\S])*<\/ruby>)([、。」）・]*)/g, (all, open, ruby, close) =>
+      open || close ? `<span class="punct-keep">${open}${ruby}${close}</span>` : all));
+}
+
 function keepLineTails(html) {
-  return html.replace(/(<h[34] class="rec-title"[^>]*>)([\s\S]*?)(<\/h[34]>)|(<p class="rec-sub">)([\s\S]*?)(<\/p>)|(<p class="career-lead">)([\s\S]*?)(<\/p>)|(<p class="def">)([\s\S]*?)(<\/p>)/g, (all, hOpen, hInner, hClose, pOpen, pInner, pClose, leadOpen, leadInner, leadClose, defOpen, defInner, defClose) => {
+  return keepPunctuation(html).replace(/(<h[34] class="rec-title"[^>]*>)([\s\S]*?)(<\/h[34]>)|(<p class="rec-sub">)([\s\S]*?)(<\/p>)|(<p class="career-lead">)([\s\S]*?)(<\/p>)|(<p class="def">)([\s\S]*?)(<\/p>)/g, (all, hOpen, hInner, hClose, pOpen, pInner, pClose, leadOpen, leadInner, leadClose, defOpen, defInner, defClose) => {
     if (hOpen) {
       // リンクの中に複数行の inline-block があると、下線が最終行にしか付かない。
       if (hInner.startsWith("<a ")) return all;
@@ -429,6 +436,27 @@ ${items.map(render).join("\n")}
   </section>`;
 }
 
+function statementHtml(paragraphs) {
+  if (!Array.isArray(paragraphs) || !paragraphs.length) return "";
+  return `<section id="thoughts" aria-labelledby="h-thoughts">
+    <h2 class="sec-title" id="h-thoughts">考えていること</h2>
+    <div class="statement">
+${paragraphs.map((text) => `     <p>${phraseHtml(text)}</p>`).join("\n")}
+    </div>
+   </section>`;
+}
+
+function projectsHtml(projects) {
+  if (!Array.isArray(projects) || !projects.length) return "";
+  const items = projects.map((item) => `    <li><h3 class="rec-title">${phraseHtml(item.title)}</h3><p class="project-body">${phraseHtml(item.body)}</p><p class="project-link">${textLink(item.url, item.linkLabel)}</p></li>`);
+  return `<section id="projects" aria-labelledby="h-projects">
+    <h2 class="sec-title" id="h-projects">取り組み</h2>
+    <ul class="rec-list">
+${items.join("\n")}
+    </ul>
+   </section>`;
+}
+
 function keepHtml(text, parts) {
   if (parts.join("") !== text) return phraseHtml(text);
   return parts.map((part) => `<span class="ph">${esc(part)}</span>`).join("");
@@ -538,7 +566,7 @@ ${site.llms.intro}
 
 ## ページ
 
-${llmsLink("トップ", url, "プロフィール、考えていること、活動、これまでの歩み、関心のある分野、リンク")}
+${llmsLink("トップ", url, "プロフィール、考えていること、取り組み、活動、これまでの歩み、関心のある分野、リンク")}
 ${llmsLink("活動と研究の全件", url + "archive/", site.llms.archive)}
 ${llmsLink("プライバシーポリシー", url + "privacy/")}
 ${llmsLink("llms-full.txt", url + "llms-full.txt", "このサイトに載せている内容をまとめた Markdown")}
@@ -595,6 +623,8 @@ ${items.map(mdWorkLine).join("\n")}
     })
     .filter(Boolean)
     .join("\n");
+  const statement = site.statement?.length ? `## 考えていること\n\n${site.statement.join("\n\n")}\n` : "";
+  const projects = optionalMdSection("取り組み", site.projects, (item) => `- ${item.title}：${item.body}[${item.linkLabel}](${item.url})`);
   const products = optionalMdSection("関わったプロダクト", site.products, (item) => `- ${item.name}：${item.role}。${item.description}`);
   const books = optionalMdSection("紹介したい本", site.recommendedBooks, (item) => `- ${item.title}${item.note ? "：" + item.note : ""}`);
   const apps = optionalMdSection("試してみる", site.apps, (item) => `- [${item.name}](${item.url})${item.description ? "：" + item.description : ""}`);
@@ -619,6 +649,8 @@ ${site.llms.intro}
 
 ${(site.themes || []).map((theme) => `- ${theme}`).join("\n")}
 
+${statement}
+${projects}
 ${products}${books}## 活動
 
 ${site.llms.talks}
@@ -727,6 +759,8 @@ const html = fill(template, {
   VISION: visionHtml(site),
   DEFINITION: definitionHtml(site.definition),
   INTERESTS: (site.themes || []).map((theme) => `    <li><span aria-hidden="true">#</span>${esc(theme)}</li>`).join("\n"),
+  STATEMENT: statementHtml(site.statement),
+  PROJECTS: projectsHtml(site.projects),
   PRODUCTS: optionalSection("products", "関わったプロダクト", site.products, (item) => `    <li><p class="rec-title">${phraseHtml(item.name)}</p><p class="rec-sub">${phraseHtml(item.role)}</p><p>${phraseHtml(item.description)}</p></li>`),
   CAREER: phraseHtml(site.career),
   UPCOMING: upcomingBlock,
