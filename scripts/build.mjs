@@ -160,8 +160,15 @@ function wrapTail(inner, count = 3) {
   return `${before}<span class="keep-tail">${tail}</span>`;
 }
 
+// ルビ付きの漢字は箱として扱われ禁則が効かないので、前後の約物と離れないようにする。
+function keepPunctuation(html) {
+  return html.replace(/<div class="statement">[\s\S]*?<\/div>|<p class="project-body">[\s\S]*?<\/p>/g, (block) =>
+    block.replace(/([「（]?)(<ruby>(?:(?!<\/ruby>)[\s\S])*<\/ruby>)([、。」）・]*)/g, (all, open, ruby, close) =>
+      open || close ? `<span class="punct-keep">${open}${ruby}${close}</span>` : all));
+}
+
 function keepLineTails(html) {
-  return html.replace(/(<h[34] class="rec-title"[^>]*>)([\s\S]*?)(<\/h[34]>)|(<p class="rec-sub">)([\s\S]*?)(<\/p>)|(<p class="career-lead">)([\s\S]*?)(<\/p>)|(<p class="def">)([\s\S]*?)(<\/p>)/g, (all, hOpen, hInner, hClose, pOpen, pInner, pClose, leadOpen, leadInner, leadClose, defOpen, defInner, defClose) => {
+  return keepPunctuation(html).replace(/(<h[34] class="rec-title"[^>]*>)([\s\S]*?)(<\/h[34]>)|(<p class="rec-sub">)([\s\S]*?)(<\/p>)|(<p class="career-lead">)([\s\S]*?)(<\/p>)|(<p class="def">)([\s\S]*?)(<\/p>)/g, (all, hOpen, hInner, hClose, pOpen, pInner, pClose, leadOpen, leadInner, leadClose, defOpen, defInner, defClose) => {
     if (hOpen) {
       // リンクの中に複数行の inline-block があると、下線が最終行にしか付かない。
       if (hInner.startsWith("<a ")) return all;

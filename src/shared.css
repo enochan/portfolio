@@ -416,6 +416,7 @@ html.mode-wider .rec-title { line-height: 2.25; }
 .statement p { margin: 0 0 1em; }
 /* ルビを漢字ごとに付けた長文では文節の自動判定が語の途中で折り返すため、行の幅いっぱいで折り返す */
 .statement p, .project-body { word-break: normal; }
+.punct-keep { white-space: nowrap; }
 .statement p:last-child { margin-bottom: 0; }
 .project-body { max-width: var(--read); margin: 5px 0 0; }
 .project-link { margin: 0; }
