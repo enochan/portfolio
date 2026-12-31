@@ -316,7 +316,8 @@ function eventCard(item, heading = "h3") {
 function workCard(item, heading = "h3") {
   const english = item.lang === "en" || (/[A-Za-z]/.test(item.title) && !/[\u3040-\u30ff\u4e00-\u9faf]/.test(item.title));
   const lang = english ? ' lang="en"' : "";
-  const title = english ? esc(item.title) : phraseHtml(item.title);
+  const text = english ? esc(item.title) : phraseHtml(item.title);
+  const title = item.url ? `<a href="${esc(item.url)}">${text}</a>` : text;
   const dateAttr = item.year ? ` data-date="${esc(item.year)}"` : "";
   return `<li class="rec-item" data-type="${esc(item.type || "")}"${dateAttr}>${tagHtml(workTag(item))}${dateSlotHtml(item.year, item.year, false)}<div class="rec-body"><${heading} class="rec-title"${lang}>${title}</${heading}>${line2RawHtml(workLine2Html(item))}</div></li>`;
 }
@@ -566,7 +567,8 @@ function mdEventLine(item) {
 
 function mdWorkLine(item) {
   const tag = workTag(item);
-  const bits = [tag, item.year, item.title].filter(Boolean);
+  const title = item.url ? `[${item.title}](${item.url})` : item.title;
+  const bits = [tag, item.year, title].filter(Boolean);
   const extra = workLine2(item);
   return `- ${bits.join(" ｜ ")}${extra ? ` — ${extra}` : ""}`;
 }

@@ -20,7 +20,7 @@ const events = [
 ];
 const works = [
   { type: "book", title: "書籍", year: "2025", featured: true },
-  { type: "paper", title: "Study", venue: "Journal", year: "2025", people: "共著", reviewed: true },
+  { type: "paper", title: "Study", venue: "Journal", year: "2025", people: "共著", reviewed: true, url: "https://example.com/study" },
   { type: "patent", title: "システム", number: "特許123", people: "榎本大貴" },
 ];
 
@@ -42,7 +42,7 @@ function fixture(dir) {
     `製作 ｜ 2026年12月1日 ｜ [${make.title}](${make.url}) — ${make.detail}`,
     "登壇 ｜ 2026年12月2日 ｜ 事業所 & AI 2026-12-02 — 神奈川県",
     "執筆 ｜ 2026年11月27日 ｜ [AI](https://example.com/) — Zenn",
-    "論文 ｜ 2025 ｜ Study — Journal ｜ 共著 ｜ 査読あり",
+    "論文 ｜ 2025 ｜ [Study](https://example.com/study) — Journal ｜ 共著 ｜ 査読あり",
     "特許 ｜ システム — 特許123 ｜ 榎本大貴",
   ]) assert.ok(llms.includes(line), line);
 }
