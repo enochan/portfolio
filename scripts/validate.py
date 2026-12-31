@@ -269,6 +269,9 @@ def validate_site(data: object, works: object, errors: list[str]) -> None:
         value = data.get(key)
         if not isinstance(value, list) or not value or not all(is_non_empty_str(item) for item in value):
             errors.append(f"data/site.json: `{key}` は空でない文字列の配列にしてください。")
+    statement = data.get("statement", [])
+    if not isinstance(statement, list) or not all(is_non_empty_str(item) for item in statement):
+        errors.append("data/site.json: `statement` は空でない文字列の配列にしてください。")
     layers = data.get("layers")
     if not isinstance(layers, list) or len(layers) != 3:
         errors.append("data/site.json: layers は3件にしてください。")

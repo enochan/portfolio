@@ -429,6 +429,16 @@ ${items.map(render).join("\n")}
   </section>`;
 }
 
+function statementHtml(paragraphs) {
+  if (!Array.isArray(paragraphs) || !paragraphs.length) return "";
+  return `<section id="thoughts" aria-labelledby="h-thoughts">
+    <h2 class="sec-title" id="h-thoughts">考えていること</h2>
+    <div class="statement">
+${paragraphs.map((text) => `     <p>${phraseHtml(text)}</p>`).join("\n")}
+    </div>
+   </section>`;
+}
+
 function projectsHtml(projects) {
   if (!Array.isArray(projects) || !projects.length) return "";
   const items = projects.map((item) => `    <li><h3 class="rec-title">${phraseHtml(item.title)}</h3><p class="project-body">${phraseHtml(item.body)}</p><p class="project-link">${textLink(item.url, item.linkLabel)}</p></li>`);
@@ -606,6 +616,7 @@ ${items.map(mdWorkLine).join("\n")}
     })
     .filter(Boolean)
     .join("\n");
+  const statement = site.statement?.length ? `## 考えていること\n\n${site.statement.join("\n\n")}\n` : "";
   const projects = optionalMdSection("取り組み", site.projects, (item) => `- ${item.title}：${item.body}[${item.linkLabel}](${item.url})`);
   const products = optionalMdSection("関わったプロダクト", site.products, (item) => `- ${item.name}：${item.role}。${item.description}`);
   const books = optionalMdSection("紹介したい本", site.recommendedBooks, (item) => `- ${item.title}${item.note ? "：" + item.note : ""}`);
@@ -631,6 +642,7 @@ ${site.llms.intro}
 
 ${(site.themes || []).map((theme) => `- ${theme}`).join("\n")}
 
+${statement}
 ${projects}
 ${products}${books}## 活動
 
@@ -740,6 +752,7 @@ const html = fill(template, {
   VISION: visionHtml(site),
   DEFINITION: definitionHtml(site.definition),
   INTERESTS: (site.themes || []).map((theme) => `    <li><span aria-hidden="true">#</span>${esc(theme)}</li>`).join("\n"),
+  STATEMENT: statementHtml(site.statement),
   PROJECTS: projectsHtml(site.projects),
   PRODUCTS: optionalSection("products", "関わったプロダクト", site.products, (item) => `    <li><p class="rec-title">${phraseHtml(item.name)}</p><p class="rec-sub">${phraseHtml(item.role)}</p><p>${phraseHtml(item.description)}</p></li>`),
   CAREER: phraseHtml(site.career),

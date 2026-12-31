@@ -412,6 +412,11 @@ html.mode-wider .rec-title { line-height: 2.25; }
 .rec-title a { display: inline; padding-block: 2px; }
 .rec-sub { font-size: 1rem; color: var(--ink-sub); margin: 5px 0 0; overflow-wrap: break-word; text-wrap: pretty; }
 .rec-item .rec-sub { margin: 0.2em 0 0; min-width: 0; }
+.statement { max-width: var(--read); }
+.statement p { margin: 0 0 1em; }
+/* ルビを漢字ごとに付けた長文では文節の自動判定が語の途中で折り返すため、行の幅いっぱいで折り返す */
+.statement p, .project-body { word-break: normal; }
+.statement p:last-child { margin-bottom: 0; }
 .project-body { max-width: var(--read); margin: 5px 0 0; }
 .project-link { margin: 0; }
 .project-link a { min-height: 44px; }
