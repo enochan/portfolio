@@ -30,6 +30,7 @@ WORK_ALLOWED = WORK_REQUIRED | {
     "work",
     "note",
     "lang",
+    "url",
     "featured",
 }
 
@@ -204,6 +205,8 @@ def validate_works(data: object, errors: list[str]) -> None:
         for key in ("venue", "people", "work", "note", "number", "lang"):
             if key in item and not is_non_empty_str(item[key]):
                 errors.append(f"{prefix}.{key}: 空の値は入れず、使わない場合はキーごと省略してください。")
+        if "url" in item and not is_valid_http_url(item["url"]):
+            errors.append(f"{prefix}.url: http または https の URL を指定してください。")
         if "reviewed" in item and not isinstance(item["reviewed"], bool):
             errors.append(f"{prefix}.reviewed: true または false で指定してください。")
         if "featured" in item and not isinstance(item["featured"], bool):

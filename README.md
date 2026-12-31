@@ -102,7 +102,7 @@ Asia/Tokyo の今日より後の日付は、トップでは「今後の予定」
 
 - 論文・受賞・書籍は `type`、`year`、`title`
 - 特許は `type`、`number`、`title`
-- 任意: `venue`、`people`、`work`、`note`、`reviewed`、`lang`、`featured`
+- 任意: `venue`、`people`、`work`、`note`、`reviewed`、`lang`、`url`、`featured`。`url` を指定するとタイトルがリンクになる
 
 トップの「活動」には、直近の活動と研究を日付の新しい順で混ぜて出します。研究は、`featured: true` の業績です。1件も指定がなければ、年の新しい順に数件出します。年しか分からないものは、その年の中で後ろに置きます。特許に年がない場合は、一覧の後ろになります。
 
