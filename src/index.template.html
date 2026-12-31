@@ -34,9 +34,7 @@
   <div class="hero-grid">
    <div>
     <h1 class="poster-headline" id="hero-title">{{VISION}}</h1>
-    <div class="hero-def" id="statement">
-     <p class="def">{{DEFINITION}}</p>
-    </div>
+    <div id="statement"><p class="def">{{DEFINITION}}</p></div>
    </div>
    <div class="id-strip">
     {{PHOTO}}
@@ -49,15 +47,6 @@
  </div>
 </section>
 <main id="main" tabindex="-1">
- <section class="band-yellow" id="interests" aria-labelledby="h-interests">
-  <div class="band-inner">
-   <h2 class="sec-title" id="h-interests">関心のある分野</h2>
-   <ul class="tags">
-{{INTERESTS}}
-   </ul>
-  </div>
- </section>
-
  {{PRODUCTS}}
 
  <div class="band-white">
@@ -93,6 +82,10 @@
     </ul>
     <h3>所属学会</h3>
     <p>{{SOCIETIES}}</p>
+    <h3 id="interests">関心のある分野</h3>
+    <ul class="tags">
+{{INTERESTS}}
+    </ul>
    </div>
   </div>
  </section>
