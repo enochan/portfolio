@@ -1,0 +1,62 @@
+name: Deploy
+run-name: ${{ inputs.stage }} に配信（${{ inputs.branches || 'main' }}）
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: 配信先
+        type: choice
+        options: [dev, prod]
+        default: dev
+      branches:
+        description: dev で main に重ねるブランチ（空白区切り。prod では空にする）
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-deploy-${{ inputs.stage }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: ${{ inputs.stage == 'prod' && 'denomoto.ai' || 'dev.denomoto.ai' }}
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      STAGE: ${{ inputs.stage }}
+      BRANCHES: ${{ inputs.branches }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # マージ前の内容は dev にだけ出せる。このリポジトリのブランチに限る。
+      - name: 確認したいブランチを重ねる
+        if: inputs.branches != ''
+        run: |
+          test "$STAGE" = dev || { echo "prod では branches を空にしてください"; exit 1; }
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          for branch in $BRANCHES; do
+            git fetch origin "refs/heads/$branch"
+            git merge --no-edit FETCH_HEAD
+          done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install fonttools==4.69.1 brotli==1.2.1
+      - run: npm ci
+      - run: npm run check
+      # トークンは配信の手順にだけ渡す。
+      - run: node scripts/deploy.mjs "$STAGE"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'

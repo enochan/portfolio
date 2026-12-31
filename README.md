@@ -233,6 +233,15 @@ npx wrangler whoami
 7. 各コマンドは Worker、ドメイン、D1、Turnstile を確認してからバージョンを切り替え、配信された HTML、テキスト、JSON、フォントと問い合わせ設定を検証します。既存の独自ドメインの紐付けは変更しません。配信せずに設定を確認する場合はコマンドの末尾に ` -- --dry-run` を付けます。
 8. 問題があれば、Cloudflare の Workers の画面から直前のバージョンへ戻せます。
 
+### 手元のパソコンを使わずに配信する
+
+GitHub の [Actions の Deploy](https://github.com/enochan/portfolio/actions/workflows/deploy.yml) で「Run workflow」を押し、配信先を選びます。押したときだけ動き、マージでは配信しません。
+
+- `dev`: https://dev.denomoto.ai/ に出します。`branches` にブランチ名を空白区切りで書くと、`main` に重ねて、マージ前の内容を確認できます。
+- `prod`: 最新の `main` を検証して https://denomoto.ai/ に出します。
+
+最初に1回だけ、Cloudflare の API トークンを、リポジトリの [Actions のシークレット](https://github.com/enochan/portfolio/settings/secrets/actions)に `CLOUDFLARE_API_TOKEN` という名前で登録します。トークンの権限は、Worker `denomoto-portfolio` と `denomoto-portfolio-dev` だけを対象にした Editor で足ります。D1 や DNS の権限は付けません。トークンをチャットやファイルに書かないでください。
+
 `main` 宛ての PR では GitHub Actions の `Portfolio checks` が `npm test` と両環境の配信リハーサルを実行します。テスト用データは一時ディレクトリでビルドします。レイアウトや操作の検査が失敗したときの画像は Actions の `screenshots` で7日間確認できます。
 
 GitHub Pages（https://enochan.github.io/portfolio/）は、独自ドメインへ切り替えたあと、リポジトリの Settings → Pages で止めてください。止めるまでは、古い公開が残ることがあります。
