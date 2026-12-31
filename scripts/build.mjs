@@ -442,11 +442,9 @@ function visionHtml(site) {
 
 function definitionHtml(definition) {
   const quote = String(definition);
-  const cut = quote.indexOf("に");
-  const quoted = cut >= 0
-    ? `「${esc(quote.slice(0, cut + 1))}<br class="q-br">${esc(quote.slice(cut + 1))}」`
-    : `「${esc(quote)}」`;
-  return `<span class="def-frame">アクセシビリティとは、</span><span class="quote">${quoted}</span><span class="def-frame">だと考えます。</span>`;
+  const cut = quote.indexOf("に") + 1;
+  const parts = ["アクセシビリティとは、", `「${quote.slice(0, cut)}`, `${quote.slice(cut)}」`, "だと考えます。"];
+  return keepHtml(parts.join(""), parts);
 }
 
 function roleHtml(lines) {
@@ -540,7 +538,7 @@ ${site.llms.intro}
 
 ## ページ
 
-${llmsLink("トップ", url, "プロフィール、考えていること、関心のある分野、活動、これまでの歩み、リンク")}
+${llmsLink("トップ", url, "プロフィール、考えていること、活動、これまでの歩み、関心のある分野、リンク")}
 ${llmsLink("活動と研究の全件", url + "archive/", site.llms.archive)}
 ${llmsLink("プライバシーポリシー", url + "privacy/")}
 ${llmsLink("llms-full.txt", url + "llms-full.txt", "このサイトに載せている内容をまとめた Markdown")}

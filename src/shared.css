@@ -342,19 +342,14 @@ html.mode-wider .id-role { line-height: 2.35; }
 .band-cobalt .sec-title { color: var(--yellow); }
 .read { max-width: var(--read); }
 
-.def { font-size: 1.5rem; font-weight: 800; line-height: 1.5; margin: 0; letter-spacing: -.01em; overflow-wrap: break-word; }
-html.mode-wide .def { line-height: 1.9; }
-html.mode-wider .def { line-height: 2.2; }
-.def-frame { display: block; font-size: 1rem; font-weight: 700; color: var(--ink-sub); line-height: 1.6; }
-.def .quote { display: block; margin: 6px 0; color: var(--accent); }
-.q-br { display: none; }
+/* カタカナ語になじみのない人への、ひとことの補足。ビジョンより控えめな、本文に近い見た目にする。 */
+.def {
+  font-size: 1rem; font-weight: 400; line-height: 1.7; letter-spacing: -.01em; margin: 0 0 12px;
+  color: var(--on-cobalt); overflow-wrap: break-word; text-wrap: balance;
+}
+html.mode-wide .def { line-height: 2; }
+html.mode-wider .def { line-height: 2.35; }
 
-.tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }
-.tags li { font-size: 1.375rem; font-weight: 800; line-height: 1.4; white-space: nowrap; }
-html.mode-wide .tags { gap: 14px 18px; }
-html.mode-wide .tags li { line-height: 1.8; }
-html.mode-wider .tags { gap: 16px 20px; }
-html.mode-wider .tags li { line-height: 2.1; }
 
 .rec-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
 .rec-list li { padding: 15px 0; border-bottom: 1px solid var(--rule); }
@@ -433,7 +428,10 @@ html.mode-wider .career-list li { padding: 26px 0; }
 .facts { margin-top: 22px; max-width: var(--read); }
 .facts h3 { font-size: 1rem; margin: 0 0 8px; color: var(--yellow); }
 .facts ul { margin: 0 0 16px; padding-inline-start: 1.2em; color: var(--cobalt-sub); }
-.facts p { margin: 0; color: var(--cobalt-sub); }
+.facts p { margin: 0 0 16px; color: var(--cobalt-sub); }
+/* 関心のある分野は、学歴や所属学会と同じ強さで読ませる。 */
+.facts .tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1em; }
+.tags li { white-space: nowrap; }
 
 .f-links { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 20px; margin: 0; padding: 0; list-style: none; }
 .f-links-logos { align-items: center; column-gap: 20px; row-gap: 2.25rem; padding-bottom: 2.25rem; }
@@ -541,8 +539,6 @@ html.mode-contrast .settings-btn[aria-expanded="true"] { background: var(--yello
 html.bg-dark .settings-btn[aria-expanded="true"] { color: #111318; }
 html.mode-contrast .photo, html.mode-contrast .photo-box { background: transparent; border: 2px solid #fff; }
 html.mode-contrast .rec-list li { border-bottom-width: 2px; }
-html.mode-contrast .tags { gap: 10px; }
-html.mode-contrast .tags li { border: 2px solid #000; padding: 2px 8px; white-space: normal; }
 html.mode-contrast .f-links a.link-logo-only { text-decoration: none; background: #000000; }
 html.mode-contrast .tag.req { background: #0A1E7A; color: #FFFFFF; border-color: #0A1E7A; }
 html.mode-contrast .tag.opt { background: #FFFFFF; color: #000000; border-color: #000000; border-width: 3px; }
@@ -717,7 +713,6 @@ html.mode-contrast .opt-btn { border-width: 2px; border-color: #000; }
   .poster-headline { font-size: min(1.75rem, calc((100vw - 34px) / 9.1)); }
   .nav-end { gap: 0.35em 0.5em; }
   .settings-btn { padding: 6px 8px; }
-  .def { font-size: min(1.375rem, 7vw); }
   .settings-panel { width: calc(100vw - 8px); bottom: 4px; padding: 6px 8px 8px; }
   .settings-head { flex-wrap: wrap; }
   .opt-btn { padding: 5px 7px; font-size: 1rem; }
@@ -729,12 +724,7 @@ html.mode-contrast .opt-btn { border-width: 2px; border-color: #000; }
   html:not(.mode-large) .poster-headline { font-size: 1.625rem; }
   html:not(.mode-large) .poster-headline .keep { display: inline-block; max-width: 100%; white-space: normal; }
 }
-@media (min-width: 351px) {
-  html:not(.mode-large) .q-br { display: inline; }
-}
 @media (max-width: 350px) {
-  .def { font-size: 1.25rem; }
-  html.mode-large .def { font-size: min(1.265rem, calc((100vw - 34px) / 12.2)); }
   .opt-state { line-height: 1.2; }
 }
 @media (max-width: 520px) {
@@ -744,7 +734,6 @@ html.mode-contrast .opt-btn { border-width: 2px; border-color: #000; }
   .settings-grid { grid-template-columns: 1fr; gap: 4px; }
   .opt-btn { min-height: 32px; padding: 2px 8px; line-height: 1.25; }
 }
-html.mode-large .def { font-size: min(1.5rem, calc((100vw - 42px) / 12.2)); }
 html.mode-xlarge .tags li { white-space: normal; }
 html.mode-xlarge .nowrap { white-space: normal; }
 
@@ -755,11 +744,8 @@ html.mode-xlarge .nowrap { white-space: normal; }
   html:not(.mode-large) .poster-headline,
   .poster-headline { font-size: clamp(2.4rem, 4.2vw, 3.6rem); line-height: 1.28; max-width: none; }
   html:not(.mode-large) .poster-headline .keep { white-space: normal; }
-  html:not(.mode-large) .q-br,
-  .q-br { display: none; }
   .id-name { font-size: 1.75rem; }
-  .def { font-size: 2rem; }
-  .tags li { font-size: 1.75rem; }
+  .def { font-size: 1.0625rem; }
   .archive-split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
 }
 
@@ -791,7 +777,6 @@ html.mode-ruby .id-name,
 html.mode-ruby .id-role,
 html.mode-ruby .sec-title,
 html.mode-ruby .def,
-html.mode-ruby .def-frame,
 html.mode-ruby .tags li,
 html.mode-ruby .kind-tag,
 html.mode-ruby .tag,
@@ -819,8 +804,7 @@ html.mode-ruby .kind-tag,
 html.mode-ruby .tag,
 html.mode-ruby .reset-btn,
 html.mode-ruby .close-btn,
-html.mode-ruby .opt-btn,
-html.mode-contrast.mode-ruby .tags li {
+html.mode-ruby .opt-btn {
   padding-top: max(0.5em, 7px);
 }
 html.mode-ruby .settings-btn { padding-top: .65em; }
