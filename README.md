@@ -235,9 +235,12 @@ npx wrangler whoami
 
 ### 手元のパソコンを使わずに配信する
 
-GitHub の [Actions の Deploy](https://github.com/enochan/portfolio/actions/workflows/deploy.yml) で「Run workflow」を押すと、最新の `main` を検証して本番に配信します。押したときだけ動き、マージでは配信しません。中では `npm run deploy:prod` と同じ処理をします。
+GitHub の [Actions の Deploy](https://github.com/enochan/portfolio/actions/workflows/deploy.yml) で「Run workflow」を押し、配信先を選びます。押したときだけ動き、マージでは配信しません。
 
-最初に1回だけ、Cloudflare の API トークンを、リポジトリの [Actions のシークレット](https://github.com/enochan/portfolio/settings/secrets/actions)に `CLOUDFLARE_API_TOKEN` という名前で登録します。トークンの権限は、Worker `denomoto-portfolio` だけを対象にした Editor で足ります。D1 や DNS の権限は付けません。トークンをチャットやファイルに書かないでください。
+- `dev`: https://dev.denomoto.ai/ に出します。`branches` にブランチ名を空白区切りで書くと、`main` に重ねて、マージ前の内容を確認できます。
+- `prod`: 最新の `main` を検証して https://denomoto.ai/ に出します。
+
+最初に1回だけ、Cloudflare の API トークンを、リポジトリの [Actions のシークレット](https://github.com/enochan/portfolio/settings/secrets/actions)に `CLOUDFLARE_API_TOKEN` という名前で登録します。トークンの権限は、Worker `denomoto-portfolio` と `denomoto-portfolio-dev` だけを対象にした Editor で足ります。D1 や DNS の権限は付けません。トークンをチャットやファイルに書かないでください。
 
 `main` 宛ての PR では GitHub Actions の `Portfolio checks` が `npm test` と両環境の配信リハーサルを実行します。テスト用データは一時ディレクトリでビルドします。レイアウトや操作の検査が失敗したときの画像は Actions の `screenshots` で7日間確認できます。
 
