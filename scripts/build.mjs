@@ -163,7 +163,7 @@ function wrapTail(inner, count = 3) {
 // ルビ付きの漢字は箱として扱われ禁則が効かないので、前後の約物と離れないようにする。
 function keepPunctuation(html) {
   return html.replace(/<div class="statement">[\s\S]*?<\/div>|<p class="project-body">[\s\S]*?<\/p>/g, (block) =>
-    block.replace(/([「（]?)(<ruby>(?:(?!<\/ruby>)[\s\S])*<\/ruby>)([、。」）・]*)/g, (all, open, ruby, close) =>
+    block.replace(/([「『（]?)(<ruby>(?:(?!<\/ruby>)[\s\S])*<\/ruby>)([、。」』）・]*)/g, (all, open, ruby, close) =>
       open || close ? `<span class="punct-keep">${open}${ruby}${close}</span>` : all));
 }
 
