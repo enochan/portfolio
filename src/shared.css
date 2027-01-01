@@ -421,6 +421,21 @@ html.mode-wider .rec-title { line-height: 2.25; }
 .project-body { max-width: var(--read); margin: 5px 0 0; }
 .project-link { margin: 0; }
 .project-link a { min-height: 44px; }
+/* 取り組みは左右に互い違いに置く。上から下への並びは読み上げの順と同じ。
+   段を1つずつ重ねて置くので、件数や文字の大きさが変わっても重ならない。とても狭い幅ではずらさない。 */
+#projects { container: projects / inline-size; }
+.rec-list.stagger { border-top: 0; display: grid; gap: 1.75rem; }
+.stagger > li { border-top: 2px solid var(--ink); border-bottom: 0; padding-bottom: 0; min-width: 0; }
+@container projects (min-width: 18em) {
+  .stagger > li { width: calc(100% - 2rem); }
+  .stagger > li:nth-child(even) { justify-self: end; }
+}
+@container projects (min-width: 44em) {
+  .rec-list.stagger { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 3.5rem; }
+  .stagger > li { width: auto; grid-column: 1; grid-row-end: span 2; }
+  .stagger > li:nth-child(even) { grid-column: 2; justify-self: stretch; }
+  .stagger > li:nth-child(2) { grid-row-start: 2; }
+}
 .plus { display: grid; gap: 32px; }
 .plus > * { min-width: 0; }
 .more { margin: 16px 0 0; }
