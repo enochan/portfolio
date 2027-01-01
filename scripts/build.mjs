@@ -451,7 +451,7 @@ function projectsHtml(projects) {
   const items = projects.map((item) => `    <li><h3 class="rec-title">${phraseHtml(item.title)}</h3><p class="project-body">${phraseHtml(item.body)}</p><p class="project-link">${textLink(item.url, item.linkLabel)}</p></li>`);
   return `<section id="projects" aria-labelledby="h-projects">
     <h2 class="sec-title" id="h-projects">取り組み</h2>
-    <ul class="rec-list">
+    <ul class="rec-list stagger">
 ${items.join("\n")}
     </ul>
    </section>`;
